@@ -238,7 +238,7 @@ F-001-003 로그인                                ← 상위 작업 (기능명�
 - `우선순위: 상`을 먼저 구현하고 먼저 리뷰합니다. 일정이 밀리면 `우선순위: 하`부터 범위 조정을 논의합니다.
 - PR에는 이슈와 같은 라벨을 붙입니다. 이슈에 없던 도메인을 더 바꿨다면 그 라벨을 추가합니다.
 - 진행 상태(대기, 진행 중)는 라벨로 만들지 않고 노션 WBS 보드에서 관리합니다.
-- GitHub 기본 라벨(`bug`, `enhancement` 등)은 쓰지 않습니다. [10절](#10-github-저장소-설정)에서 지웁니다.
+- GitHub 기본 라벨(`bug`, `enhancement` 등)은 쓰지 않습니다. [10절](#10-github-저장소-설정)에서 지웠습니다.
 
 ---
 
@@ -489,7 +489,7 @@ admin 1명이 한 번만 합니다. 아래 상태는 2026-12-08에 확인한 것
 - [x] 같은 화면의 **Allow squash merging** 드롭다운이 **Default to pull request title and commit details**입니다 — 설정되어 있습니다
 - [x] 같은 화면의 **Automatically delete head branches**가 켜져 있습니다
 - [ ] (선택) **Always suggest updating pull request branches**를 켭니다 (지금은 꺼져 있습니다)
-- [ ] 라벨 11개를 만들고 GitHub 기본 라벨을 지웁니다 (아래 명령)
+- [x] 라벨 11개를 만들고 GitHub 기본 라벨을 지웠습니다 — 2026-12-08에 아래 명령으로 했습니다. 라벨을 다시 맞출 때도 같은 명령을 씁니다
 - [ ] (논의) ruleset의 **Require conversation resolution before merging**을 켭니다
 - [ ] (논의) 자동 검사(코드 검사·빌드, 시크릿 검사, PR 규칙 검사)와 리뷰 자동 요청(`.github/CODEOWNERS`) — 추가하기로 하면 별도 이슈로 만들고, 검사는 ruleset의 필수 검사로 지정합니다
 
@@ -511,7 +511,7 @@ gh label create "우선순위: 상" --color B60205 --description "기능명세�
 gh label create "우선순위: 중" --color FBCA04 --description "기능명세서 우선순위 중" --force -R $REPO
 gh label create "우선순위: 하" --color C2E0C6 --description "기능명세서 우선순위 하" --force -R $REPO
 
-# GitHub 기본 라벨 삭제 — 기본 라벨을 붙인 이슈(#1, #2)에는 새 라벨을 먼저 붙입니다
+# GitHub 기본 라벨 삭제
 for l in "accessibility" "bug" "documentation" "duplicate" "enhancement" "good first issue" \
          "help wanted" "invalid" "question" "wontfix"; do
   gh label delete "$l" --yes -R $REPO
