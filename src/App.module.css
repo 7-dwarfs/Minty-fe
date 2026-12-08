@@ -3,3 +3,9 @@
   margin-inline: auto;
   padding-block: 4rem;
 }
+
+.examples {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.5rem;
+}
