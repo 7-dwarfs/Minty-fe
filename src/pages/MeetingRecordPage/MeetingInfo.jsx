@@ -11,7 +11,7 @@ export default function MeetingInfo({ meeting }) {
       <dl className={styles.infoGrid}>
         <div><dt>회의명</dt><dd>{meeting.title}</dd></div>
         <div><dt>일시 · 한국 시간</dt><dd>{formatMeetingPeriod(meeting.startAt, meeting.endAt)}</dd></div>
-        <div><dt>방식 · 장소</dt><dd>{meeting.meetingType === 'ONLINE' ? '온라인' : '오프라인'} · {meeting.roomName || meeting.location || '온라인'}</dd></div>
+        <div><dt>장소</dt><dd>{meeting.roomName || meeting.location || '-'}</dd></div>
         <div><dt>호스트</dt><dd>{meeting.host?.name || '-'}</dd></div>
       </dl>
       <div className={styles.participantSection}>

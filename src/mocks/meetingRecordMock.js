@@ -8,7 +8,6 @@ const participants = [
 const meeting = {
   meetingId: 1,
   title: '주간 서비스 기획 회의',
-  meetingType: 'OFFLINE',
   status: 'ENDED',
   startAt: '2026-12-15T14:00:00',
   endAt: '2026-12-15T15:00:00',
