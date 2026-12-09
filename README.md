@@ -52,6 +52,32 @@ npm run dev
 | `npm run build` | 배포용 빌드 (`dist/` 생성) |
 | `npm run preview` | 빌드 후 결과 미리보기 |
 
+## 디렉토리 구조 (초안)
+
+> 아래 구조는 현재 저장소에 실제 구현·설계된 상태가 아니며, 팀 협의를 위한 **초안**입니다. 팀원들과 합의한 뒤 확정합니다.
+
+WBS 4개 도메인(`F-001`~`F-004`) 기준으로 코드를 분리하는 `app` + `shared` + `features` 구조 초안입니다.
+
+```text
+src/
+├── main.jsx                       # React 마운트, 전역 스타일/토큰 import
+├── app/                           # 앱 전역 진입점 및 레이아웃 셸
+│   ├── App.jsx                    # 최상위 Provider 조립
+│   ├── router.jsx                 # 전체 라우트 정의 및 레이아웃 매핑
+│   ├── guards/                    # 인증·프로필 단계별 라우트 가드
+│   └── layouts/                   # AuthLayout, WorkspaceLayout, MeetingRoomLayout
+├── shared/                        # 도메인 무관 공통 자산
+│   ├── api/                       # 공통 Axios 인스턴스, 에러 처리
+│   ├── components/                # 공통 UI (Button, Input, Card, Badge, Modal, Sidebar 등)
+│   ├── styles/                    # 디자인 토큰(CSS 변수), 리셋, 인쇄(PDF) 스타일
+│   └── utils/                     # 날짜·시간 포맷, 공통 검증 함수
+└── features/                      # WBS 4개 도메인 단위 격리 (필요에 따라 api/ services/ hooks/ components/ pages/ 구성)
+    ├── auth/                      # F-001 인증/인가 (회원 가입, 프로필 생성·편집, 로그인·로그아웃·탈퇴)
+    ├── schedule/                  # F-002 회의 생성 (회의 예약, 캘린더 연동, 알림)
+    ├── meeting/                   # F-003 회의 기록 (회의 목록 표출, 음성 녹음, WebRTC 송출, 실시간 채팅)
+    └── minutes/                   # F-004 회의 종료 (회의 내용, AI 회의록, 열람, PDF 추출, 수정)
+```
+
 ## 환경변수 및 Git 관리
 
 - `node_modules/`, 빌드 결과물, 로그, 캐시, 개인 에디터 설정은 Git에서 제외합니다.
