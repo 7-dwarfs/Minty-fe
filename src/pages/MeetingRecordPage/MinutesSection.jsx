@@ -56,7 +56,7 @@ export default function MinutesSection({ minutes, onReload }) {
       {status === 'COMPLETED' ? <MinutesContent minutes={minutes} /> : isMinutesInProgress(status) ? (
         <div className={styles.generation}>
           <RecordStatus title={status === 'PENDING' ? 'AI 회의록 요약을 기다리는 중입니다' : 'AI 회의록을 만드는 중입니다'}>
-            완료되면 핵심 요약과 결정 사항, 실행 과제를 확인할 수 있습니다.
+            완료되면 핵심 요약과 결정 사항, 실행 과제가 자동으로 표시됩니다.
           </RecordStatus>
           <button type="button" className={styles.button} onClick={onReload}>새로고침</button>
         </div>
