@@ -46,7 +46,7 @@ const transcript = {
 }
 
 const minutes = {
-  status: 'DONE',
+  status: 'COMPLETED',
   summary: '서비스 첫 출시를 앞두고 회의 예약과 AI 회의록 열람을 우선 제공하기로 했습니다. 회의록은 핵심 요약, 주요 결정 사항, 실행 과제로 구성하며, 이번 주 사용성 점검 결과를 바탕으로 안내 문구와 화면을 개선합니다.',
   decisions: [
     { decisionId: 1, content: '첫 출시 범위는 회의 예약과 AI 회의록 열람으로 확정합니다.', sortOrder: 1 },
@@ -94,7 +94,7 @@ export async function getMeetingRecordMock(meetingId, { signal } = {}) {
   const record = { meeting: { ...meeting, meetingId: Number(meetingId) }, transcript, minutes }
   if (String(meetingId) === '2') {
     record.transcript = { status: 'PROCESSING', segments: null }
-    record.minutes = { ...emptyMinutes, status: 'GENERATING' }
+    record.minutes = { ...emptyMinutes, status: 'PROCESSING' }
   }
   if (String(meetingId) === '3') {
     record.minutes = { ...emptyMinutes, status: 'FAILED' }

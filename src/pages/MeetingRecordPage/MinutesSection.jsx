@@ -1,5 +1,6 @@
 import { formatKoreanDate, formatKoreanDateTime } from './formatRecord.js'
 import RecordStatus from './RecordStatus.jsx'
+import { isMinutesInProgress } from './minutesStatus.js'
 import styles from './MeetingRecordPage.module.css'
 
 function MinutesContent({ minutes }) {
@@ -50,11 +51,13 @@ export default function MinutesSection({ minutes, onReload }) {
     <section className={styles.card} aria-labelledby="minutes-title">
       <div className={styles.sectionHeading}>
         <h2 id="minutes-title"><span className={styles.sparkle} aria-hidden="true">✦</span> AI 회의록</h2>
-        {status === 'DONE' && <span className={styles.badge}>AI 요약 완료</span>}
+        {status === 'COMPLETED' && <span className={styles.badge}>AI 요약 완료</span>}
       </div>
-      {status === 'DONE' ? <MinutesContent minutes={minutes} /> : status === 'GENERATING' ? (
+      {status === 'COMPLETED' ? <MinutesContent minutes={minutes} /> : isMinutesInProgress(status) ? (
         <div className={styles.generation}>
-          <RecordStatus title="AI 회의록을 만드는 중입니다">완료되면 핵심 요약과 결정 사항, 실행 과제를 확인할 수 있습니다.</RecordStatus>
+          <RecordStatus title={status === 'PENDING' ? 'AI 회의록 요약을 기다리는 중입니다' : 'AI 회의록을 만드는 중입니다'}>
+            완료되면 핵심 요약과 결정 사항, 실행 과제를 확인할 수 있습니다.
+          </RecordStatus>
           <button type="button" className={styles.button} onClick={onReload}>새로고침</button>
         </div>
       ) : status === 'FAILED' ? (
