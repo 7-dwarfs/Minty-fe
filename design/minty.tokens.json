@@ -1,0 +1,955 @@
+{
+  "$meta": {
+    "name": "Minty design tokens",
+    "readAt": "2026-12-10",
+    "figmaState": "팀이 2026-12-10에 Figma의 디자인 시스템을 최종본으로 확정했다. 이 값은 그날 저녁에 읽은 상태다",
+    "sources": {
+      "figma": "팀 Figma 파일의 '민-트-최종본' 페이지. Figma MCP의 읽기 도구로만 읽었다(파일은 바꾸지 않음)",
+      "variables": "색·간격·모서리는 Figma 변수이고 글꼴은 Figma 글꼴 스타일이다. 내용 없는 프레임을 뺀 화면 64개, 공통 컴포넌트 영역, 컬러 사용 규칙 프레임, 디자인 가이드 프레임, 아이콘 프레임 2개에서 쓰인 변수를 모두 모았다",
+      "designGuide": "'Minty 디자인 가이드 (먼저 읽어주세요)' 프레임. 팀이 쓴 규칙이다. 색·상호작용·모달·입력 오류·레이아웃·간격·글자·로고·회의록 표시 규칙은 이 프레임을 가장 먼저 따른다",
+      "colorRules": "'컬러 사용 규칙 (2026-12-09 확정)' 프레임. 색의 뜻과 쓰는 곳·쓰지 않는 곳은 이 프레임을 따른다. 회색(Neutral/0 ~ 900)의 뜻은 '그 밖의 모든 상태'이고 쓰는 곳은 예정됨·수정됨·배포됨 배지(흰 바탕 + 회색 테두리), 평소 알림 버튼, 회의 없을 때 회의실 입장, 모달 「취소」(닫기)다",
+      "observed": "간격과 모서리 토큰은 디자인 가이드의 단위와 Figma Spacing·Radius 변수를 따른다. 간격은 2·4·6·8·10·12·14·16·18·20·24·28·32·40px, 모서리는 변수에서 읽은 2·8·12·16px과 Full(9999px)이다. 가이드의 20px에는 연결할 Radius 변수가 없어 토큰을 만들지 않았다. 화면 코드(디자인 컨텍스트) 64개, 요소 10615개에서 직접 적힌 값과 변수 연결 횟수를 따로 셌다. 문서용 프레임과 내용 없는 프레임은 세지 않았다. 그림자는 화면과 공통 컴포넌트에서 읽었고 focus-ring과 pressed는 공통 컴포넌트의 상태 변형에만 있다",
+      "screenCount": 64,
+      "screens": [
+        "내 프로필 수정",
+        "내 프로필 수정 (이름 표시)",
+        "내 프로필 수정 - 입력 오류",
+        "내 프로필 입력",
+        "내 프로필- 보기 전용",
+        "내 프로필- 사이드바 접힘",
+        "로그인 페이지 A안",
+        "로그인 페이지 B안",
+        "실시간 화상회의",
+        "실시간 화상회의 - 주최자 음소거 중",
+        "실시간 화상회의 - 참여자 화면",
+        "실시간 화상회의 - 화면 송출 중단 중",
+        "실시간 화상회의 - 회의 종료 확인",
+        "알림 드롭다운 (펼침 상태)",
+        "캘린더 - 사이드바 접힘",
+        "캘린더 페이지",
+        "캘린더 페이지 - 회의 중",
+        "프로필 입력 모달 - 소속 검색 (결과)",
+        "프로필 입력 모달 - 소속 검색 (기본)",
+        "프로필 입력 모달 - 양식 오류",
+        "홈 대시보드 - 사이드바 접힘",
+        "홈 대시보드 - 알림 모두 읽음",
+        "홈 대시보드 - 알림 버튼 클릭",
+        "홈 대시보드 - 알림 없음",
+        "홈 대시보드 - 알림 전체 보기 (펼침)",
+        "홈 대시보드 - 회의 초대 토스트 (초대받은 사용자)",
+        "홈 대시보드 - 회의실 입장 확인 (모달)",
+        "홈 대시보드 페이지",
+        "화상회의 - 사이드바 접힘",
+        "회의 목록 - 사이드바 접힘",
+        "회의 목록 - 지난 회의 + 예약",
+        "회의 목록 - 지난 회의 + 예약 + 진행 중",
+        "회의 목록 - 지난 회의만",
+        "회의 목록 - 회의 없음",
+        "회의 목록 - 회의실 입장 확인 (모달)",
+        "회의 상세 페이지",
+        "회의 예약 - 사이드바 접힘",
+        "회의 예약 완료 페이지",
+        "회의 예약 페이지 - 내부 회의",
+        "회의 예약 페이지 - 내부 회의 (회의실 고르는 중)",
+        "회의 예약 페이지 - 시간 입력 오류 (400)",
+        "회의 예약 페이지 - 외부 회의",
+        "회의 예약 페이지 - 외부 회의 (장소 검색 중)",
+        "회의 예약 페이지 - 입력 오류",
+        "회의 예약 페이지 - 처음 (빈 폼)",
+        "회의 예약 페이지 - 회의실 시간 겹침 (409)",
+        "회의 일정 수정 모달 페이지",
+        "회의 일정 수정 모달 페이지 - 시간 입력 오류 (400)",
+        "회의 일정 수정 모달 페이지 - 참석자 초대",
+        "회의 취소 확인 모달 페이지",
+        "회의록 - 배포 완료",
+        "회의록 - 배포 완료 - 의견 (읽기 전용)",
+        "회의록 - 배포 완료 - 히스토리",
+        "회의록 - 사이드바 접힘",
+        "회의록 - 예정",
+        "회의록 - 요약 대기",
+        "회의록 - 요약 실패",
+        "회의록 - 요약 완료",
+        "회의록 - 요약 완료 - 하이라이트·의견",
+        "회의록 - 요약 완료 - 히스토리",
+        "회의록 - 요약 중 (스피너)",
+        "회의록 - 진행 중",
+        "회의록 상세 - 기본",
+        "회의록 상세 - 사이드바 접힘"
+      ]
+    },
+    "naming": "Figma 이름의 '/'와 공백을 '-'로 바꾸고 소문자로 쓴다(Key/Deep Mint → key-deep-mint). 글꼴은 'Minty/'를 뺀다(Minty/Body M 14/Regular → body-m-14-regular)",
+    "counts": {
+      "figmaColorVariables": 44,
+      "color": 47,
+      "colorAlias": 1,
+      "colorExternal": 3,
+      "colorPrimitive": 20,
+      "colorSemantic": 23,
+      "typography": 35,
+      "radius": 5,
+      "spacing": 14,
+      "elevation": 5
+    },
+    "collisions": [
+      "Figma 변수 Bg/Surface와 bg/surface는 CSS 이름이 같다(bg-surface). 값이 같은 #FFFFFF라 bg-surface 하나로 합쳤다. 다른 이름 충돌은 없다"
+    ],
+    "fontFamily": {
+      "sans": {
+        "value": "Noto Sans KR",
+        "usage": "본문 글꼴 스타일 27개"
+      },
+      "icon": {
+        "value": "Material Symbols Rounded",
+        "usage": "아이콘 글꼴 스타일 8개(16·18·20·22·24·26·32·44px, 줄 높이 = 크기). 채움은 FILL 0, 알림 종만 FILL 1"
+      }
+    },
+    "excluded": {
+      "dark": "Figma 변수에서 다크 값을 읽지 못했다. MCP 읽기 도구는 변수의 현재 모드 값만 준다. 다크 테마는 코드에서 처리한다",
+      "motion": "요약 중 화면 스피너의 호(Arc)에 Figma 애니메이션이 있지만 시간·가속 값은 읽지 않았다. 그래서 움직임 토큰은 만들지 않았다",
+      "vectorIcons": "카드용 아이콘 프레임 2개(Phosphor Bold, 일러스트)와 로고는 벡터 컴포넌트라 토큰이 아니다"
+    },
+    "outsideTokens": {
+      "radius": {
+        "note": "가이드 단위 밖 모서리와 Radius 변수 없는 값(값: 화면 코드에서 직접 적힌 횟수). 가이드는 20px도 적었지만 --radius-20 변수는 읽히지 않았다. 6px은 작은 버튼·페이지 번호·하이라이트 줄·캘린더 칩, 3·4px은 표 필터·체크박스 등에서 쓰였다. 원을 지름의 절반쯤으로 적은 값도 남아 있다",
+        "values": {
+          "20px": 5,
+          "18px": 15,
+          "17px": 26,
+          "10px": 5,
+          "28px": 1,
+          "6px": 125,
+          "14px": 3,
+          "4px": 2,
+          "3px": 1
+        }
+      },
+      "spacing": {
+        "note": "가이드 단위 밖 간격(값: 화면 코드에서 직접 적힌 횟수). 56px은 가이드의 로그인 카드 여백에도 남아 있지만 새 간격 단위에는 없다. 78·144·232·264·352px은 제목 줄의 좌우 여백이다",
+        "values": {
+          "15px": 47,
+          "33px": 7,
+          "57px": 11,
+          "56px": 6,
+          "17px": 13,
+          "7px": 147,
+          "13.5px": 10,
+          "14.5px": 10,
+          "25px": 12,
+          "44px": 2,
+          "36px": 2,
+          "23px": 3,
+          "5px": 33,
+          "78px": 5,
+          "3px": 103,
+          "11px": 2,
+          "144px": 5,
+          "232px": 17,
+          "72px": 1,
+          "9px": 37,
+          "22px": 1,
+          "264px": 1,
+          "352px": 3
+        }
+      },
+      "shadow": {
+        "note": "토큰 밖 그림자(역할: 화면 코드 수). 색은 Figma가 준 8자리 16진수(#RRGGBBAA)다",
+        "values": {
+          "0px 12px 16px #00000029": "회의실 입장 확인 모달(대화상자 토큰과 다름): 2",
+          "0px 0px 0px 1px #154D3D": "소속 검색 입력칸의 포커스 테두리(팔레트에 없는 초록 #154D3D): 6",
+          "0px 8px 24px 0px #00000024": "참석자 검색 결과 드롭다운: 1",
+          "0px 6px 16px 0px #0000001F": "회의실 목록 드롭다운(공통 컴포넌트 '검색 결과'와 같은 값): 1",
+          "0px 1px 3px 0px #00000014": "보기 전환 토글의 선택된 쪽: 1",
+          "0px 1px 2px 0px #0000000D": "'사진 표시' 토글의 손잡이: 2",
+          "0px 4px 12px 0px #0000002E": "회의록 글자 선택 도구 막대: 1",
+          "0px 6px 8px #0000001F": "외부 회의 장소 검색 결과 드롭다운: 1",
+          "0px 4px 12px 0px #0000001F": "선택한 장소 카드의 지도 확대·축소 버튼: 1",
+          "0px 4px 6px -1px #0000001A, 0px 2px 4px -2px #0000001A": "로그인 카드, 내 프로필 수정의 소속 검색 목록: 7",
+          "0px 10px 15px -3px #0000001A, 0px 4px 6px -4px #0000001A": "프로필 입력 모달: 3",
+          "0px 1px 3px 0px #0000000A, 0px 4px 12px 0px #00000014": "프로필 입력의 소속 검색 목록: 2"
+        }
+      },
+      "rawColors": {
+        "note": "변수에 연결되지 않고 화면에 직접 적힌 색(역할: 화면 코드 수). 8자리 값은 #RRGGBBAA다",
+        "values": {
+          "#FFFFFF1A": "사이드바 구분선(흰색 10%): 145",
+          "#1D1C1D": "제목·글자(Text/Primary와 같은 값): 109",
+          "#FFFFFFCC": "사이드바 하위 메뉴 글자(흰색 80%): 100",
+          "#DDD": "헤더 아래 테두리(0.943px), 홈의 카드·필터 테두리 등(Border/Default와 같은 값): 95",
+          "#F8F8F8": "화면 프레임 바탕(Bg/Page·Neutral/50과 같은 값): 44",
+          "#616061": "글자(Text/Secondary와 같은 값): 34",
+          "#1E293B": "소속 검색 목록 글자(팔레트에 없는 남색 회색): 15",
+          "#FFFFFF38": "주황 회의실 입장 버튼의 아이콘 바탕(흰색 22%): 8",
+          "#868686": "홈에서 진행 중인 회의 카드의 테두리(Border/Strong과 같은 값): 10",
+          "#E6F4EF": "내 프로필의 소속 배지 바탕(옅은 민트): 6",
+          "#E4F1ED": "회의 예약의 선택된 장소 옵션 바탕(옅은 민트): 10",
+          "#24292F": "GitHub 로그인 버튼(external.github): 5",
+          "#FEE500": "카카오 로그인 버튼(external.kakao): 5",
+          "#FFFFFF99": "사이드바 아바타 테두리(흰색 60%): 5",
+          "#191919": "카카오 로그인 글자(external.on-kakao): 4",
+          "#A7C4B8": "로그인 B안의 소개 문단 글자와 GitHub 버튼 테두리: 2",
+          "#1D4D3E": "로그인 B안의 작은 배지 바탕: 1",
+          "#9BD2BD4D": "로그인 B안의 작은 배지 테두리: 1",
+          "#9BD2BD": "로그인 B안의 큰 문구 둘째 줄: 1"
+        }
+      },
+      "fontSize": {
+        "note": "글꼴 스타일에 없는 글자 크기(값: 화면 코드 수). Icon 스타일과 크기가 같은 아이콘도 스타일 연결 없이 직접 적힌 곳이 있다",
+        "values": {
+          "33px": 7,
+          "17px": 19,
+          "29px": 3,
+          "30px": 2
+        },
+        "extra": "17px Medium은 Action 버튼 글자, 33px Bold는 로그인·프로필 입력 화면의 로고 옆 Minty, 29px Bold는 내 프로필 수정의 아바타 이름, 30px은 회의실 입장 확인 모달의 아이콘이다. Icon 16·18·20·22·24·26·32·44 스타일은 새로 생겼지만 같은 크기여도 줄 높이를 normal로 둔 아이콘이 남아 있다. 알림 제목도 15px Bold에 줄 높이 22px로 스타일과 다르다"
+      }
+    }
+  },
+  "color": {
+    "external": {
+      "github": {
+        "value": "#24292F",
+        "usage": "GitHub 로그인 버튼 바탕. 글자는 neutral-0. Figma 변수가 아니라 로그인 카드에 직접 적힌 외부 서비스 브랜드 색"
+      },
+      "kakao": {
+        "value": "#FEE500",
+        "usage": "카카오 로그인 버튼 바탕. Figma 변수가 아니라 로그인 카드에 직접 적힌 외부 서비스 브랜드 색"
+      },
+      "on-kakao": {
+        "value": "#191919",
+        "usage": "카카오 로그인 버튼 글자. Figma 변수가 아니라 로그인 카드에 직접 적힌 외부 서비스 브랜드 색"
+      }
+    },
+    "primitive": {
+      "neutral-0": {
+        "value": "#FFFFFF",
+        "figma": "Neutral/0",
+        "usage": "흰색. 회의가 없을 때 회의실 입장 버튼의 비디오 아이콘 상자, 내 프로필·프로필 입력 화면의 카드·입력칸 바탕, 색 있는 면 위의 흰 글자(선택된 필터, 예정됨 배지, 알림 아이콘). Figma 화면 64개 중 64개에서 사용"
+      },
+      "neutral-50": {
+        "value": "#F8F8F8",
+        "figma": "Neutral/50",
+        "usage": "Bg/Page와 같은 값. 로그인 A안·프로필 입력 화면의 바탕, 화상회의 화면 공유 영역의 쪽 번호 글자. Figma 화면 64개 중 9개에서 사용"
+      },
+      "neutral-100": {
+        "value": "#F1F1F1",
+        "figma": "Neutral/100",
+        "usage": "Bg/Subtle과 같은 값. 비활성 버튼 바탕(PDF로 내보내기, 배포, 배포 완료), 회의 목록의 개수 배지, '알림 버튼 클릭' 화면의 예약 초대 알림 아이콘 면, 회의록 안내 배지와 히스토리의 버전 배지, 의견 개수, 잠긴 의견 입력칸, 내 프로필의 읽기 전용 입력칸, 소속 검색 버튼. Figma 화면 64개 중 31개에서 사용"
+      },
+      "neutral-200": {
+        "value": "#EBEBEB",
+        "figma": "Neutral/200",
+        "usage": "Active/Selected Bg와 같은 값. 로그인 카드 테두리, 빈 회의 예약 폼의 비활성 '회의 예약하기' 버튼 바탕, 회의록에서 선택 중인 줄의 바탕. Figma 화면 64개 중 7개에서 사용"
+      },
+      "neutral-300": {
+        "value": "#DDDDDD",
+        "figma": "Neutral/300",
+        "usage": "Border/Default와 같은 값. 내 프로필·프로필 입력 화면의 카드·입력칸·보조 버튼 테두리, 꺼진 '사진 표시' 토글, 알림 드롭다운의 스크롤 막대. Figma 화면 64개 중 10개에서 사용"
+      },
+      "neutral-400": {
+        "value": "#B5B5B5",
+        "figma": "Neutral/400",
+        "usage": "Text/Disabled와 같은 값. 비활성 버튼의 글자와 아이콘(PDF로 내보내기, 배포, 배포 완료), 비활성 입력칸의 글자. 공통 컴포넌트의 비활성 상태는 Neutral/100 바탕에 Neutral/400 글자다. Figma 화면 64개 중 17개에서 사용"
+      },
+      "neutral-500": {
+        "value": "#868686",
+        "figma": "Neutral/500",
+        "usage": "Text/Tertiary·Border/Strong과 같은 값. 프로필 입력의 placeholder, 회의록 '예정'·'요약 대기' 화면의 큰 상태 아이콘. Figma 화면 64개 중 5개에서 사용"
+      },
+      "neutral-700": {
+        "value": "#616061",
+        "figma": "Neutral/700",
+        "usage": "Text/Secondary와 같은 값. 평소 알림 종 아이콘, 읽은 알림의 제목, 내 프로필·프로필 입력 화면의 보조 글자. Figma 화면 64개 중 35개에서 사용"
+      },
+      "neutral-900": {
+        "value": "#1D1C1D",
+        "figma": "Neutral/900",
+        "usage": "Text/Primary와 같은 값. 읽지 않은 알림이 있을 때의 알림 종 아이콘, 홈 회의 카드의 '수정됨' 배지 테두리·글자, 회의록 글자 선택 도구 막대의 바탕, 화상회의 화면 공유 영역의 바탕, 로그인·내 프로필·프로필 입력 화면의 제목·글자. Figma 화면 64개 중 45개에서 사용"
+      },
+      "key-mint": {
+        "value": "#368277",
+        "figma": "Key/Mint",
+        "usage": "주요 실행. 컬러 사용 규칙의 예는 새 회의 예약, 프로필 저장, 모달 「예」이고 화면당 주요 버튼은 1개다. 화면에서는 내 프로필·프로필 입력 화면의 주요 버튼(프로필 저장 등), 회의실 입장 확인 모달의 아이콘 원, 회의 없음 화면의 새 회의 예약 버튼, 의견의 아바타(내 아바타의 바탕, 다른 사람 아바타의 글자), 히스토리의 현재 버전 점과 '이 버전 보기' 글자에 연결돼 있다. 회의실 목록의 「예약 가능」 글자에도 연결됐다. 컬러 규칙은 상태 배지·알림에는 쓰지 않는다고 정했다. Figma 화면 64개 중 17개에서 사용"
+      },
+      "key-deep-mint": {
+        "value": "#1F4A44",
+        "figma": "Key/Deep Mint",
+        "usage": "브랜드, 현재 위치, 선택된 항목, 켜진 토글. 사이드바, 아바타, 오늘 날짜 원, 선택 카드 테두리, 선택된 필터 칩·페이지 번호·히스토리 버튼, 포커스 링과 포커스 테두리, 편집 중인 요약 상자 테두리, 회의 '예정됨' 배지, 회의록 '배포됨'·'추가됨' 배지, 의견 수 표시. 버튼·상태에는 쓰지 않는다(컬러 사용 규칙). Figma 화면 64개 중 64개에서 사용"
+      },
+      "key-orange": {
+        "value": "#C2410C",
+        "figma": "Key/Orange",
+        "usage": "지금 진행 중. 화상회의 툴바의 송출 중 버튼(흰 바탕 + 주황 테두리·글자, 툴바에만 쓰는 예외), '알림 버튼 클릭' 화면의 회의 시작 알림 아이콘 면, 회의록 '진행 중' 화면의 큰 아이콘. 주황 채움은 같은 값의 Status/Live 변수로 연결돼 있다. 작은 점·숫자(레드를 쓴다)와 위험 동작에는 쓰지 않는다. Figma 화면 64개 중 16개에서 사용"
+      },
+      "key-red": {
+        "value": "#DC2626",
+        "figma": "Key/Red",
+        "usage": "주의(위험·오류·읽지 않음). 회의 취소·삭제, 입력 오류 문구, 알림 숫자 배지·읽지 않음 점, 캘린더 일요일, 'AI 요약 실패' 배지와 아이콘. 진행 중 표시와 장식에는 쓰지 않는다. Figma 화면 64개 중 26개에서 사용"
+      },
+      "key-blue": {
+        "value": "#2563EB",
+        "figma": "Key/Blue",
+        "usage": "AI 전용. 'AI 요약 완료'·'AI 요약 중' 배지, 히스토리의 AI 항목 아이콘. 공통 컴포넌트의 'AI 초안' 배지에도 쓴다. 링크·일반 정보·진행 중에는 쓰지 않는다. Figma 화면 64개 중 16개에서 사용"
+      },
+      "event-gray": {
+        "value": "#6B7280",
+        "figma": "Event/Gray",
+        "usage": "일정 색(기본값). 캘린더 칩 앞 8px 점, 회의 일정 수정 모달의 일정 색 원. Figma 화면 64개 중 23개에서 사용"
+      },
+      "event-mint": {
+        "value": "#368277",
+        "figma": "Event/Mint",
+        "usage": "일정 색. 캘린더 칩 앞 8px 점, 회의 일정 수정 모달의 일정 색 원. Figma 화면 64개 중 14개에서 사용"
+      },
+      "event-sky": {
+        "value": "#0369A1",
+        "figma": "Event/Sky",
+        "usage": "일정 색. 캘린더 칩 앞 8px 점, 회의 일정 수정 모달의 일정 색 원. AI 블루와 겹치던 Blue를 12/09에 Sky로 바꿨다. Figma 화면 64개 중 6개에서 사용"
+      },
+      "event-purple": {
+        "value": "#7C3AED",
+        "figma": "Event/Purple",
+        "usage": "일정 색. 캘린더 칩 앞 8px 점, 회의 일정 수정 모달의 일정 색 원. Figma 화면 64개 중 6개에서 사용"
+      },
+      "event-pink": {
+        "value": "#DB2777",
+        "figma": "Event/Pink",
+        "usage": "일정 색. 캘린더 칩 앞 8px 점, 회의 일정 수정 모달의 일정 색 원. Figma 화면 64개 중 6개에서 사용"
+      },
+      "event-amber": {
+        "value": "#CA8A04",
+        "figma": "Event/Amber",
+        "usage": "일정 색. 캘린더 칩 앞 8px 점, 회의 일정 수정 모달의 일정 색 원. Figma 화면 64개 중 6개에서 사용"
+      }
+    },
+    "semantic": {
+      "text-primary": {
+        "value": "#1D1C1D",
+        "figma": "Text/Primary",
+        "usage": "기본 글자. 제목, 본문, 입력된 값, 표의 회의명, 보조(Secondary) 버튼 글자. Figma 화면 64개 중 58개에서 사용",
+        "sameValueAs": "neutral-900"
+      },
+      "text-secondary": {
+        "value": "#616061",
+        "figma": "Text/Secondary",
+        "usage": "2차 글자. 설명, 정보 라벨, 표의 담당자·기한·장소·일시, 의견 본문, 뒤로가기 화살표, 푸터 링크, 꺼진 화상회의 툴바 버튼의 글자. Figma 화면 64개 중 64개에서 사용",
+        "sameValueAs": "neutral-700"
+      },
+      "text-tertiary": {
+        "value": "#868686",
+        "figma": "Text/Tertiary",
+        "usage": "3차 글자. placeholder, 표 머리글, 날짜·참석자 같은 보조 정보, 다른 달 날짜, 비활성 회의실 입장 글자, 회의록 안내 문구, 모달 닫기(✕), 푸터 저작권. Figma 화면 64개 중 63개에서 사용",
+        "sameValueAs": "neutral-500"
+      },
+      "text-disabled": {
+        "value": "#B5B5B5",
+        "figma": "Text/Disabled",
+        "usage": "비활성 글자. 빈 회의 예약 폼의 '회의 예약하기'. 공통 컴포넌트의 비활성 상태는 같은 값의 Neutral/400을 쓴다. Figma 화면 64개 중 2개에서 사용",
+        "sameValueAs": "neutral-400"
+      },
+      "text-on-primary": {
+        "value": "#FFFFFF",
+        "figma": "Text/On Primary",
+        "usage": "색 있는 면(민트·딥 민트·주황·레드·블루) 위의 글자와 아이콘. Figma 화면 64개 중 59개에서 사용",
+        "sameValueAs": "neutral-0"
+      },
+      "text-on-brand": {
+        "value": "#FFFFFF",
+        "figma": "text/on-brand",
+        "usage": "Text/On Primary와 같은 흰색. 소문자 그룹 이름으로 따로 만들어진 변수. 홈 대시보드의 회의 카드에 있는 주황 '회의실 입장' 버튼 글자. Figma 화면 64개 중 8개에서 사용",
+        "sameValueAs": "neutral-0"
+      },
+      "bg-surface": {
+        "value": "#FFFFFF",
+        "figma": "Bg/Surface",
+        "usage": "기본 면. 카드, 헤더, 푸터, 모달, 드롭다운, 입력칸, 표의 행 바탕. 같은 값의 소문자 변수 bg/surface도 화면 58개에서 쓰였다. Figma 화면 64개 중 64개에서 사용",
+        "sameValueAs": "neutral-0",
+        "figmaAlias": [
+          "bg/surface"
+        ]
+      },
+      "bg-subtle": {
+        "value": "#F1F1F1",
+        "figma": "Bg/Subtle",
+        "usage": "옅은 회색 면이자 하나뿐인 hover 색. 마우스를 올린 항목(표의 행, 알림 항목, Secondary 버튼, 필터 칩)의 바탕, 검색창, 표 머리글, 보기 전환 토글, 비활성 회의실 입장 버튼, 모달 정보 상자, 하이라이트한 줄, 꺼진 화상회의 툴바 버튼. Figma 화면 64개 중 48개에서 사용",
+        "sameValueAs": "neutral-100"
+      },
+      "bg-page": {
+        "value": "#F8F8F8",
+        "figma": "Bg/Page",
+        "usage": "화면 바탕 변수. 화상회의의 실시간 채팅 말 바탕, 화면 공유 안의 수치 카드, Text Field '읽기 전용' 상태와 일부 회의 예약 프레임의 바탕에 연결돼 있다. 변수 없이 같은 값 #f8f8f8을 적은 화면 프레임도 있고, 로그인 A안·프로필 입력 화면은 Neutral/50을 쓴다. Figma 화면 64개 중 21개에서 사용",
+        "sameValueAs": "neutral-50"
+      },
+      "overlay-dim": {
+        "value": "#00000040",
+        "figma": "Overlay/Dim",
+        "usage": "모달 뒤의 막. 검정 25%(#00000040). 이 변수 하나만 바꾸면 모든 모달 배경 밝기가 함께 바뀐다(디자인 가이드). Figma 화면 64개 중 10개에서 사용"
+      },
+      "border-default": {
+        "value": "#DDDDDD",
+        "figma": "Border/Default",
+        "usage": "기본 테두리 1px. 카드, 입력칸, 보조 버튼, 표와 행, 구분선. Figma 화면 64개 중 64개에서 사용",
+        "sameValueAs": "neutral-300"
+      },
+      "border-strong": {
+        "value": "#868686",
+        "figma": "Border/Strong",
+        "usage": "진한 테두리. 캘린더 요일 줄 아래 선, 의견 입력칸 테두리, 일정 색 원에 마우스를 올렸을 때의 바깥 링. Figma 화면 64개 중 12개에서 사용",
+        "sameValueAs": "neutral-500"
+      },
+      "active-default": {
+        "value": "#368277",
+        "figma": "Active/Default",
+        "usage": "주요 버튼 바탕(새 회의 예약, 배포, 다시 요약하기, 회의 종료, 배포된 회의록의 PDF로 내보내기, Action Primary, 의견 등록)과 필수 입력 표시(*). Figma 화면 64개 중 58개에서 사용"
+      },
+      "active-selected-bg": {
+        "value": "#EBEBEB",
+        "figma": "Active/Selected Bg",
+        "usage": "선택·강조 면. 참석자 칩 바탕, 역할 배지(주최자·참석자) 바탕, 의견의 다른 사람 아바타, 캘린더 이전·다음 버튼의 hover 면, 월간 캘린더 카드 테두리. Figma 화면 64개 중 26개에서 사용",
+        "sameValueAs": "neutral-200"
+      },
+      "rail-bg": {
+        "value": "#1F4A44",
+        "figma": "Rail/Bg",
+        "usage": "사이드바 바탕. Figma 화면 64개 중 50개에서 사용"
+      },
+      "rail-icon": {
+        "value": "#FFFFFF",
+        "figma": "Rail/Icon",
+        "usage": "사이드바 글자와 아이콘. 화면 송출을 멈춘 화상회의 영역의 Minty 글자에도 쓰였다. Figma 화면 64개 중 50개에서 사용",
+        "sameValueAs": "neutral-0"
+      },
+      "rail-active-bg": {
+        "value": "#2F5F58",
+        "figma": "Rail/Active Bg",
+        "usage": "사이드바에서 선택된 메뉴와 아바타의 면. Figma 화면 64개 중 50개에서 사용"
+      },
+      "rail-focus-ring": {
+        "value": "#FFFFFF",
+        "figma": "Rail/Focus Ring",
+        "usage": "사이드바 메뉴·하위 메뉴가 포커스를 받았을 때의 흰 2px 테두리. 공통 컴포넌트의 포커스 상태에만 있다. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)",
+        "sameValueAs": "neutral-0"
+      },
+      "status-live": {
+        "value": "#C2410C",
+        "figma": "Status/Live",
+        "usage": "진행 중 채움(주황 바탕 + 흰 글자). 회의가 있을 때 헤더의 회의실 입장 버튼, 진행 중·녹음 중 배지, 화상회의의 REC 배지와 '음성 녹음 중' 버튼, 진행 중인 회의의 '회의실 입장' 버튼. Figma 화면 64개 중 24개에서 사용"
+      },
+      "status-live-bg": {
+        "value": "#C2410C",
+        "figma": "Status/Live Bg",
+        "usage": "회의 목록 표에 있는 '진행 중' 배지의 바탕. Status/Live와 값이 같다. Figma 화면 64개 중 2개에서 사용"
+      },
+      "status-live-text": {
+        "value": "#FFFFFF",
+        "figma": "Status/Live Text",
+        "usage": "회의 목록 표에 있는 '진행 중' 배지의 글자. Text/On Primary와 값이 같다. Figma 화면 64개 중 2개에서 사용",
+        "sameValueAs": "neutral-0"
+      },
+      "status-unread-badge": {
+        "value": "#DC2626",
+        "figma": "Status/Unread Badge",
+        "usage": "헤더 알림 종의 읽지 않은 알림 숫자 배지. Figma 화면 64개 중 39개에서 사용"
+      },
+      "status-danger": {
+        "value": "#DC2626",
+        "figma": "Status/Danger",
+        "usage": "회의실 시간 겹침(409), 회의 예약·일정 수정의 시간 입력 오류(400) 안내 문구. 레드는 오류·위험이라는 기존 컬러 규칙을 따른다. Figma 화면 64개 중 3개에서 사용",
+        "sameValueAs": "key-red"
+      }
+    },
+    "alias": {
+      "primary": {
+        "value": "#368277",
+        "aliasOf": "active-default",
+        "usage": "design.md 형식이 요구하는 대표 색 이름. Figma에는 없고 active-default(주요 실행, 민트)와 같은 값이다"
+      }
+    }
+  },
+  "typography": {
+    "display-64-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "64px",
+      "lineHeight": 1.2,
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "lineHeightUnit": "글자 크기에 대한 배수",
+      "lineHeightFigma": "1.2000000476837158",
+      "figma": "Minty/Display 64/Bold",
+      "usage": "로그인 B안의 큰 소개 문구. Figma 화면 64개 중 1개에서 사용"
+    },
+    "display-56-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "56px",
+      "lineHeight": "72px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Display 56/Bold",
+      "usage": "컬러 사용 규칙 프레임의 제목. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "heading-xl-40-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "40px",
+      "lineHeight": "52px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Heading XL 40/Bold",
+      "usage": "디자인 가이드 프레임의 큰 제목. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "headline-28-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "28px",
+      "lineHeight": "36px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Headline 28/Bold",
+      "usage": "화면 제목(회의 일정 및 목록, 회의 예약하기, 전체 회의 목록, 캘린더, 내 프로필 수정), 회의 상세 카드의 회의명, 화상회의 화면 공유 안의 수치. Figma 화면 64개 중 42개에서 사용"
+    },
+    "heading-24-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "24px",
+      "lineHeight": "32px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Heading 24/Bold",
+      "usage": "회의록 화면의 회의명, 회의 상세·회의 일정 수정의 제목, 확인 대화상자 제목, 회의 예약 완료 문구, 로그인 카드 제목. Figma 화면 64개 중 25개에서 사용"
+    },
+    "lead-24-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "24px",
+      "lineHeight": 1.5,
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "글자 크기에 대한 배수",
+      "figma": "Minty/Lead 24/Regular",
+      "usage": "로그인 B안의 소개 문단. Figma 화면 64개 중 1개에서 사용"
+    },
+    "title-l-22-semibold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "22px",
+      "lineHeight": "30px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Title L 22/SemiBold",
+      "usage": "홈 회의 카드의 회의명, 캘린더의 월 표시, 회의실 입장 확인 모달 제목, 내 프로필 카드의 구역 제목. Figma 화면 64개 중 26개에서 사용"
+    },
+    "lead-20-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "20px",
+      "lineHeight": "30px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "figma": "Minty/Lead 20/Regular",
+      "usage": "컬러 사용 규칙·디자인 가이드 프레임의 설명 문단. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "title-m-18-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "18px",
+      "lineHeight": "26px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Title M 18/Bold",
+      "usage": "입력칸 라벨(회의명, 일시, 회의 장소, 참석자 초대), 카드·패널 제목(전체 회의 기록, 실시간 미리보기, 회의 알림), 화상회의 화면의 회의명. Figma 화면 64개 중 40개에서 사용"
+    },
+    "title-m-18-medium": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "18px",
+      "lineHeight": "26px",
+      "letterSpacing": "0px",
+      "fontWeight": 500,
+      "figmaStyle": "Medium",
+      "figma": "Minty/Title M 18/Medium",
+      "usage": "회의 예약의 시작·종료 시간 사이 줄표, 내 프로필의 입력칸 라벨. Figma 화면 64개 중 18개에서 사용"
+    },
+    "title-m-18-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "18px",
+      "lineHeight": "26px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "figma": "Minty/Title M 18/Regular",
+      "usage": "컬러 사용 규칙 표의 본문. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "title-s-16-semibold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Title S 16/SemiBold",
+      "usage": "컬러 사용 규칙 프레임에만 있다. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "title-s-16-medium": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "fontWeight": 500,
+      "figmaStyle": "Medium",
+      "figma": "Minty/Title S 16/Medium",
+      "usage": "컬러 사용 규칙 프레임에만 있다. 화면은 같은 크기의 Body 16/Medium을 쓴다. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "body-16-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "16px",
+      "lineHeight": 1.5,
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "lineHeightUnit": "글자 크기에 대한 배수",
+      "figma": "Minty/Body 16/Bold",
+      "usage": "카드 안의 구역 제목(AI 구조화 회의록, 회의록의 번호 붙은 구역, 의견, 변경 히스토리), 요일과 오늘 날짜, 홈 캘린더의 날짜별 목록 제목. Figma 화면 64개 중 48개에서 사용"
+    },
+    "body-16-medium": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "16px",
+      "lineHeight": 1.5,
+      "letterSpacing": "0px",
+      "fontWeight": 500,
+      "figmaStyle": "Medium",
+      "lineHeightUnit": "글자 크기에 대한 배수",
+      "figma": "Minty/Body 16/Medium",
+      "usage": "캘린더 날짜 숫자, 홈의 회의 상태 필터, 회의 상세의 정보 라벨과 값. Figma 화면 64개 중 30개에서 사용"
+    },
+    "body-16-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "16px",
+      "lineHeight": 1.5,
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "글자 크기에 대한 배수",
+      "figma": "Minty/Body 16/Regular",
+      "usage": "본문과 입력값. 검색창, 홈 회의 카드의 장소·참석자, 회의 상세의 안건, 확인 대화상자의 설명. Figma 화면 64개 중 30개에서 사용"
+    },
+    "body-l-15-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "15px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Body L 15/Bold",
+      "usage": "디자인 가이드 프레임에만 있다. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "body-l-15-medium": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "15px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "fontWeight": 500,
+      "figmaStyle": "Medium",
+      "figma": "Minty/Body L 15/Medium",
+      "usage": "사이드바 메뉴(대시보드, 회의, 캘린더). Figma 화면 64개 중 50개에서 사용"
+    },
+    "body-l-15-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "15px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "figma": "Minty/Body L 15/Regular",
+      "usage": "디자인 가이드 프레임과 공통 컴포넌트 영역에만 있다. 화면 프레임에서는 쓰지 않음(공통 컴포넌트나 문서용 프레임에만 있음)"
+    },
+    "label-14-medium": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "letterSpacing": "0px",
+      "fontWeight": 500,
+      "figmaStyle": "Medium",
+      "figma": "Minty/Label 14/Medium",
+      "usage": "버튼 글자(새 회의 예약, 회의실 입장, 히스토리, 배포, PDF로 내보내기, 화상회의 툴바 버튼), 사이드바의 사용자 이름, 회의 목록 표의 회의명. Figma 화면 64개 중 62개에서 사용"
+    },
+    "body-m-14-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Body M 14/Bold",
+      "usage": "장소 옵션 제목(내부 회의, 외부 회의), 참석자 칩의 아바타 글자, 캘린더 페이지의 요일, 의견 스레드의 인용 줄, 소셜 로그인 버튼 글자. Figma 화면 64개 중 25개에서 사용"
+    },
+    "body-m-14-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "14px",
+      "lineHeight": "22px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "figma": "Minty/Body M 14/Regular",
+      "usage": "회의록 본문과 실행 과제 표, 안내 문구, 의견 본문, 입력 글자와 placeholder, 사이드바 하위 메뉴. Figma 화면 64개 중 53개에서 사용"
+    },
+    "caption-13-medium": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "letterSpacing": "0px",
+      "fontWeight": 500,
+      "figmaStyle": "Medium",
+      "figma": "Minty/Caption 13/Medium",
+      "usage": "회의 목록 표의 작은 버튼 글자(일정 보기, 회의실 입장). Figma 화면 64개 중 4개에서 사용"
+    },
+    "caption-13-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "figma": "Minty/Caption 13/Regular",
+      "usage": "회의 목록 표의 일시, 히스토리 항목의 설명. Figma 화면 64개 중 6개에서 사용"
+    },
+    "small-12-bold": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "letterSpacing": "0px",
+      "fontWeight": 700,
+      "figmaStyle": "Bold",
+      "figma": "Minty/Small 12/Bold",
+      "usage": "배지 글자(AI 요약 완료, 요약 대기, 예정됨, 역할·개수·버전 배지), 선택된 필터 칩, 의견 작성자 이름. Figma 화면 64개 중 19개에서 사용"
+    },
+    "small-12-medium": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "letterSpacing": "0px",
+      "fontWeight": 500,
+      "figmaStyle": "Medium",
+      "figma": "Minty/Small 12/Medium",
+      "usage": "아바타 이니셜, 알림 숫자, 표 머리글(과제 내용, 담당자, 기한), 화상회의의 REC 배지와 보조 글자, 선택 안 된 필터 칩, 공통 컴포넌트의 회의록 상태 배지. Figma 화면 64개 중 57개에서 사용"
+    },
+    "small-12-regular": {
+      "fontFamily": "Noto Sans KR",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "figma": "Minty/Small 12/Regular",
+      "usage": "푸터, 사이드바의 '프로필 설정', 회의록 화면의 일시·참석자 줄, 의견·히스토리의 시각. Figma 화면 64개 중 54개에서 사용"
+    },
+    "icon-16": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "16px",
+      "lineHeight": "16px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 16",
+      "usage": "회의 예약의 안내·상태 아이콘. Figma 화면 64개 중 7개에서 사용"
+    },
+    "icon-18": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "18px",
+      "lineHeight": "18px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 18",
+      "usage": "회의 예약과 일정 수정 모달의 버튼·참석자 아이콘. Figma 화면 64개 중 10개에서 사용"
+    },
+    "icon-20": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "20px",
+      "lineHeight": "20px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 20",
+      "usage": "회의 예약·완료·취소·일정 수정과 알림 드롭다운의 아이콘. Figma 화면 64개 중 15개에서 사용"
+    },
+    "icon-22": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "22px",
+      "lineHeight": "22px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 22",
+      "usage": "회의 예약 완료·상세·취소와 일정 수정 모달의 정보 아이콘. Figma 화면 64개 중 6개에서 사용"
+    },
+    "icon-24": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "24px",
+      "lineHeight": "24px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 24",
+      "usage": "회의 상세·취소와 일정 수정 모달의 뒤로가기·정보 아이콘. Figma 화면 64개 중 5개에서 사용"
+    },
+    "icon-26": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "26px",
+      "lineHeight": "26px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 26",
+      "usage": "회의 일정 수정 모달의 닫기 아이콘. Figma 화면 64개 중 3개에서 사용"
+    },
+    "icon-32": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "32px",
+      "lineHeight": "32px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 32",
+      "usage": "빈 회의 예약 폼과 사이드바를 접은 예약 화면의 미리보기 아이콘. Figma 화면 64개 중 2개에서 사용"
+    },
+    "icon-44": {
+      "fontFamily": "Material Symbols Rounded",
+      "fontSize": "44px",
+      "lineHeight": "44px",
+      "letterSpacing": "0px",
+      "fontWeight": 400,
+      "figmaStyle": "Regular",
+      "lineHeightUnit": "px",
+      "figma": "Minty/Icon 44",
+      "usage": "회의 예약 완료 화면의 확인 아이콘. Figma 화면 64개 중 1개에서 사용"
+    }
+  },
+  "radius": {
+    "sm": {
+      "value": "2px",
+      "figma": "var(--radius-2)",
+      "usage": "알림 드롭다운의 스크롤 막대. Figma 화면 64개 중 1개에서 사용. 화면 코드에서 직접 적힌 값 0곳, 변수 연결 1곳"
+    },
+    "md": {
+      "value": "8px",
+      "figma": "var(--radius-8)",
+      "usage": "버튼·입력칸. 디자인 가이드: 버튼·입력칸 8. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 624곳, 변수 연결 194곳"
+    },
+    "lg": {
+      "value": "12px",
+      "figma": "var(--radius-12)",
+      "usage": "카드·패널·모달 정보 상자·로그인 카드·프로필 입력 모달. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 99곳, 변수 연결 26곳"
+    },
+    "xl": {
+      "value": "16px",
+      "figma": "var(--radius-16)",
+      "usage": "확인 대화상자·일정 수정 모달·알림 드롭다운·회의 목록 카드. Figma 화면 64개 중 5개에서 사용. 화면 코드에서 직접 적힌 값 15곳, 변수 연결 5곳"
+    },
+    "full": {
+      "value": "9999px",
+      "figma": "var(--radius-full)",
+      "usage": "배지·칩·아바타·알림 숫자·검색창·토글. 디자인 가이드: 알약 모양은 Full. Figma 화면 64개 중 16개에서 사용. 화면 코드에서 직접 적힌 값 111곳, 변수 연결 108곳. 같은 완전 둥근 끝을 직접 999px로 적은 곳 215곳과 16248.376px로 적은 곳 4곳도 있다"
+    }
+  },
+  "spacing": {
+    "space-2": {
+      "value": "2px",
+      "usage": "배지 안 위아래, 제목과 보조 글자 사이, 알림 제목과 시각 사이. Figma 화면 64개 중 10개에서 사용. 화면 코드에서 직접 적힌 값 142곳, 간격 변수 연결 35곳",
+      "figma": "var(--spacing-2)"
+    },
+    "space-4": {
+      "value": "4px",
+      "usage": "참석자 칩 안쪽(왼쪽·위아래), 라벨과 필수 표시 사이, 제목과 날짜 줄 사이. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 520곳, 간격 변수 연결 244곳",
+      "figma": "var(--spacing-4)"
+    },
+    "space-6": {
+      "value": "6px",
+      "usage": "칩 안 아바타와 이름 사이, 버튼의 아이콘과 글자 사이, 안내 문구의 아이콘과 글자 사이. Figma 화면 64개 중 16개에서 사용. 화면 코드에서 직접 적힌 값 227곳, 간격 변수 연결 152곳",
+      "figma": "var(--spacing-6)"
+    },
+    "space-8": {
+      "value": "8px",
+      "usage": "사이드바 메뉴 위아래, 버튼 묶음 사이, 아이콘과 글자 사이, 줄 머리 기호와 글자 사이. Figma 화면 64개 중 16개에서 사용. 화면 코드에서 직접 적힌 값 665곳, 간격 변수 연결 204곳",
+      "figma": "var(--spacing-8)"
+    },
+    "space-10": {
+      "value": "10px",
+      "usage": "배지 좌우, 라벨과 입력칸 사이, 회의록 구역 제목과 내용 사이. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 515곳, 간격 변수 연결 233곳",
+      "figma": "var(--spacing-10)"
+    },
+    "space-12": {
+      "value": "12px",
+      "usage": "사이드바와 메뉴 좌우, 알림 항목 안의 요소 사이, 버튼 묶음 사이, 상태 안내 영역의 요소 사이. Figma 화면 64개 중 16개에서 사용. 화면 코드에서 직접 적힌 값 547곳, 간격 변수 연결 294곳",
+      "figma": "var(--spacing-12)"
+    },
+    "space-14": {
+      "value": "14px",
+      "usage": "입력칸 좌우, 필터 칩 좌우, 요약 상자 위아래, 장소 옵션 위아래. Figma 화면 64개 중 13개에서 사용. 화면 코드에서 직접 적힌 값 152곳, 간격 변수 연결 72곳",
+      "figma": "var(--spacing-14)"
+    },
+    "space-16": {
+      "value": "16px",
+      "usage": "버튼 좌우, 표의 행 좌우, 제목 줄 위아래, 푸터 위아래와 링크 사이, 로그인 카드의 버튼 사이. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 478곳, 간격 변수 연결 91곳",
+      "figma": "var(--spacing-16)"
+    },
+    "space-18": {
+      "value": "18px",
+      "usage": "회의록 카드의 구역 사이, 검색창 왼쪽, 화상회의 툴바 버튼 좌우, 회의 상세 정보 줄 위아래. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 51곳, 간격 변수 연결 50곳",
+      "figma": "var(--spacing-18)"
+    },
+    "space-20": {
+      "value": "20px",
+      "usage": "회의실 입장 버튼 오른쪽, 헤더 버튼 묶음 사이, 의견·히스토리 패널 안쪽, 회의록 카드와 패널 사이, 하위 메뉴 들여쓰기. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 196곳, 간격 변수 연결 82곳",
+      "figma": "var(--spacing-20)"
+    },
+    "space-24": {
+      "value": "24px",
+      "usage": "카드 안쪽, 본문 구역 사이, Action 버튼 좌우, 확인 대화상자의 요소 사이. Figma 화면 64개 중 14개에서 사용. 화면 코드에서 직접 적힌 값 194곳, 간격 변수 연결 110곳",
+      "figma": "var(--spacing-24)"
+    },
+    "space-28": {
+      "value": "28px",
+      "usage": "회의록 카드 좌우·아래, 회의 목록 카드 위아래, 홈 캘린더 카드와 실시간 미리보기 패널 안쪽, 홈·내 프로필 본문 위. Figma 화면 64개 중 13개에서 사용. 화면 코드에서 직접 적힌 값 54곳, 간격 변수 연결 13곳",
+      "figma": "var(--spacing-28)"
+    },
+    "space-32": {
+      "value": "32px",
+      "usage": "본문 여백(회의 목록, 회의록, 캘린더, 회의 예약), 헤더·푸터 좌우, 카드 안쪽, 로그인 카드의 제목과 버튼 사이. 디자인 가이드: 폼의 마지막 입력 항목과 저장 버튼 사이. Figma 화면 64개 중 15개에서 사용. 화면 코드에서 직접 적힌 값 64곳, 간격 변수 연결 83곳",
+      "figma": "var(--spacing-32)"
+    },
+    "space-40": {
+      "value": "40px",
+      "usage": "홈·내 프로필의 본문 좌우 여백, 확인 대화상자 안쪽, 로그인·가입 화면의 로고와 카드 사이, 회의 상세 정보 줄의 열 사이. Figma 화면 64개 중 6개에서 사용. 화면 코드에서 직접 적힌 값 21곳, 간격 변수 연결 18곳",
+      "figma": "var(--spacing-40)"
+    }
+  },
+  "elevation": {
+    "dialog": {
+      "value": "0px 12px 40px 0px #0000002E",
+      "usage": "확인 대화상자(회의 취소, 회의 종료)와 회의 일정 수정 모달. 검정 약 18%. 화면 코드 5곳"
+    },
+    "dropdown": {
+      "value": "0px 8px 24px 0px #0000001A",
+      "usage": "알림 드롭다운과 회의 초대 토스트. 검정 약 10%. 화면 코드 6곳"
+    },
+    "card": {
+      "value": "0px 1px 1px #0000000D",
+      "usage": "내 프로필 화면의 카드, 로그인 B안의 소셜 로그인 버튼. 검정 약 5%. 화면 코드 14곳"
+    },
+    "focus-ring": {
+      "value": "0px 0px 0px 2px #FFFFFF, 0px 0px 0px 4px #1F4A44",
+      "usage": "포커스 링. Bg/Surface 2px 간격 바깥에 Key/Deep Mint 2px 링. 공통 컴포넌트의 Focus 상태(Action 버튼, 새 회의 예약 버튼, 필터 칩, 일정 색 원, 체크박스)"
+    },
+    "pressed": {
+      "value": "inset 0px 2px 4px 0px #0000002E",
+      "usage": "누르는 순간의 안쪽 그림자. 검정 약 18%. 공통 컴포넌트의 Pressed 상태(Action 버튼, 새 회의 예약 버튼)"
+    }
+  }
+}
