@@ -8,7 +8,6 @@ import { getRecordView } from './minutesStatus.js'
 import { meetingDetailPath } from '../../routes.js'
 import styles from './MeetingRecordPage.module.css'
 
-// 오류는 HTTP 상태가 아니라 data.code로 구분한다.
 const errorTexts = {
   INVALID_INPUT: { title: '잘못된 요청이에요', description: '주소를 다시 확인해 주세요.' },
   UNAUTHORIZED: { title: '로그인이 필요해요', description: '다시 로그인한 뒤 이용해 주세요.' },

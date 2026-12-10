@@ -79,7 +79,6 @@ const emptyMinutes = {
   content: null, version: null, lastEditor: null, updatedAt: null, failedAt: null, publishedAt: null,
 }
 
-// 예시 회의: 1 완료, 2 요약 중, 3 요약 실패, 4 요약 대기, 5 예정, 6 진행 중, 7 배포 완료
 function buildRecord(id) {
   const record = { meeting: { ...meeting, meetingId: id }, transcript, minutes: completedMinutes }
   if (id === 2) {

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { getMeetingRecord } from '../../api/meetingRecordApi.js'
 import { isMinutesInProgress } from './minutesStatus.js'
 
-// AI 요약이 끝나기 전(대기·요약 중)에는 이 간격으로 다시 조회해 완료나 실패를 화면에 반영한다.
 const SUMMARY_POLL_MS = 5000
 const BLOCKING_STATUSES = [401, 403, 404]
 

@@ -9,7 +9,6 @@ const minutesBadges = {
   FAILED: { icon: 'error', label: 'AI 요약 실패', className: styles.badgeRed },
 }
 
-// 제목 줄의 상태 배지: 예정·진행 중 회의는 회의 상태, 끝난 회의는 회의록 상태를 보여 준다.
 function StatusBadges({ meeting, minutes }) {
   if (meeting.status === 'SCHEDULED') return <span className={`${styles.badge} ${styles.badgeScheduled}`}>예정됨</span>
   if (meeting.status === 'IN_PROGRESS') return <span className={`${styles.badge} ${styles.badgeLive}`}>진행 중</span>

@@ -1,6 +1,5 @@
 import styles from './MeetingRecordPage.module.css'
 
-// Material Symbols Rounded 글꼴의 아이콘 이름을 그대로 쓴다.
 export default function Icon({ name, size = 18, className = '' }) {
   return (
     <span

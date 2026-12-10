@@ -1,7 +1,6 @@
 import Icon from './Icon.jsx'
 import styles from './MeetingRecordPage.module.css'
 
-// 회의록 카드 안의 상태 안내: 원 안 아이콘(또는 스피너), 제목, 설명, 안내 배지, 버튼 순서.
 export default function RecordStatus({ icon, iconClass = '', logo = false, spinner = false, title, description, badge, children, isError = false }) {
   return (
     <div className={styles.state} role={isError ? 'alert' : 'status'}>

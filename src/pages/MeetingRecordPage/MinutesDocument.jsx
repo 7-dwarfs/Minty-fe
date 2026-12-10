@@ -1,6 +1,5 @@
 import styles from './MeetingRecordPage.module.css'
 
-// 회의록 문서 JSON(ProseMirror/TipTap 형식)을 읽기 전용으로 그린다.
 // 모르는 노드는 조용히 빼지 않고 안내 문구로 남긴다.
 
 function renderText(node, key) {
