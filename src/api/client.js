@@ -18,6 +18,7 @@ export function toApiError(error) {
     status: error.response?.status ?? error.status ?? 0,
     code: body?.data?.code ?? error.code ?? 'UNKNOWN_ERROR',
     message: body?.message ?? error.message ?? '요청을 처리하지 못했습니다',
+    detail: body?.data?.detail ?? null,
   }
 }
 

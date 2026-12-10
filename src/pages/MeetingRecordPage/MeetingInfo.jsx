@@ -1,32 +1,39 @@
-import { formatMeetingPeriod } from './formatRecord.js'
+import Icon from './Icon.jsx'
+import { formatMeetingRange, formatParticipants } from './formatRecord.js'
 import styles from './MeetingRecordPage.module.css'
 
-const roleLabels = { HOST: '호스트', ATTENDEE: '참석자' }
+const minutesBadges = {
+  PENDING: { icon: 'schedule', label: '요약 대기', className: styles.badgeNeutral },
+  PROCESSING: { icon: 'autorenew', label: 'AI 요약 중', className: styles.badgeBlue },
+  COMPLETED: { icon: 'check_circle', label: 'AI 요약 완료', className: styles.badgeBlue },
+  FAILED: { icon: 'error', label: 'AI 요약 실패', className: styles.badgeRed },
+}
 
-export default function MeetingInfo({ meeting }) {
-  const participants = meeting.participants ?? []
+// 제목 줄의 상태 배지: 예정·진행 중 회의는 회의 상태, 끝난 회의는 회의록 상태를 보여 준다.
+function StatusBadges({ meeting, minutes }) {
+  if (meeting.status === 'SCHEDULED') return <span className={`${styles.badge} ${styles.badgeScheduled}`}>예정됨</span>
+  if (meeting.status === 'IN_PROGRESS') return <span className={`${styles.badge} ${styles.badgeLive}`}>진행 중</span>
+  const badge = minutesBadges[minutes?.status]
   return (
-    <section className={styles.card} aria-labelledby="meeting-info-title">
-      <h2 id="meeting-info-title">회의 정보</h2>
-      <dl className={styles.infoGrid}>
-        <div><dt>회의명</dt><dd>{meeting.title}</dd></div>
-        <div><dt>일시 · 한국 시간</dt><dd>{formatMeetingPeriod(meeting.startAt, meeting.endAt)}</dd></div>
-        <div><dt>장소</dt><dd>{meeting.roomName || meeting.location || '-'}</dd></div>
-        <div><dt>호스트</dt><dd>{meeting.host?.name || '-'}</dd></div>
-      </dl>
-      <div className={styles.participantSection}>
-        <h3>참석자 <span className={styles.count}>{participants.length}명</span></h3>
-        {participants.length ? (
-          <ul className={styles.participants}>
-            {participants.map((participant) => (
-              <li key={participant.participantId}>
-                <span className={styles.avatar} aria-hidden="true">{participant.name?.slice(0, 1)}</span>
-                <span>{participant.name} <span className={styles.role}>{roleLabels[participant.role] || '참석자'}</span></span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className={styles.muted}>참석자 정보가 없습니다.</p>}
+    <>
+      {badge && <span className={`${styles.badge} ${styles.badgeOutline} ${badge.className}`}><Icon name={badge.icon} size={14} />{badge.label}</span>}
+      {minutes?.publishedAt && <span className={`${styles.badge} ${styles.badgeOutline} ${styles.badgeDeepMint}`}><Icon name="verified" size={14} />배포됨</span>}
+    </>
+  )
+}
+
+export default function MeetingInfo({ meeting, minutes }) {
+  const participants = formatParticipants(meeting.participants)
+  return (
+    <div className={styles.titleText}>
+      <div className={styles.titleLine}>
+        <h1>{meeting.title}</h1>
+        <StatusBadges meeting={meeting} minutes={minutes} />
       </div>
-    </section>
+      <p className={styles.meta}>
+        {formatMeetingRange(meeting.startAt, meeting.endAt)}
+        {participants && <> <span aria-hidden="true">·</span> 참석자: {participants}</>}
+      </p>
+    </div>
   )
 }

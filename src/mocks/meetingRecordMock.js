@@ -18,51 +18,90 @@ const meeting = {
   participants,
 }
 
-const contents = [
-  '오늘은 서비스 출시 준비 상황을 공유하고 다음 주 실행 과제를 정하겠습니다.',
-  '회의 예약 화면의 기본 흐름을 완성했습니다. 이번 주에 사용성을 점검하겠습니다.',
-  '회의록은 핵심 요약, 결정 사항, 실행 과제 순서로 제공하면 좋겠습니다.',
-  '실행 과제에는 담당자와 기한을 함께 표시하겠습니다.',
-  '첫 출시는 회의 예약과 AI 회의록 열람에 집중하는 것으로 정하겠습니다.',
-  '사용성 점검 결과를 금요일까지 정리하겠습니다.',
-  '저는 회의록 안내 문구를 검토하겠습니다. 기한은 점검 후에 정하겠습니다.',
-  '결정 사항을 반영하고 다음 회의에서 진행 상황을 확인하겠습니다.',
-]
-
 const transcript = {
   status: 'DONE',
-  segments: contents.map((content, index) => {
-    return {
-      segmentId: index + 1,
-      recordingId: 1,
-      startMs: index * 62000,
-      endMs: index * 62000 + 5200,
-      content,
-    }
-  }),
+  segments: [
+    '오늘은 서비스 출시 준비 상황을 공유하고 다음 주 실행 과제를 정하겠습니다.',
+    '회의 예약 화면의 기본 흐름을 완성했습니다. 이번 주에 사용성을 점검하겠습니다.',
+    '실행 과제에는 담당자와 기한을 함께 표시하겠습니다.',
+  ].map((content, index) => ({
+    segmentId: index + 101,
+    recordingId: 21,
+    startMs: index * 62000,
+    endMs: index * 62000 + 5200,
+    content,
+  })),
 }
 
-const minutes = {
+const text = (value) => ({ type: 'text', text: value })
+const paragraph = (value) => ({ type: 'paragraph', content: [text(value)] })
+const heading = (value) => ({ type: 'heading', attrs: { level: 2 }, content: [text(value)] })
+const bullets = (items) => ({
+  type: 'bulletList',
+  content: items.map((item) => ({ type: 'listItem', content: [paragraph(item)] })),
+})
+const cell = (type, value) => ({ type, content: [paragraph(value)] })
+const row = (type, values) => ({ type: 'tableRow', content: values.map((value) => cell(type, value)) })
+
+const minutesContent = {
+  type: 'doc',
+  content: [
+    heading('1. 회의 핵심 요약'),
+    paragraph('서비스 첫 출시를 앞두고 회의 예약과 AI 회의록 열람을 우선 제공하기로 했습니다.'),
+    heading('2. 주요 결정 사항'),
+    bullets([
+      '첫 출시 범위는 회의 예약과 AI 회의록 열람으로 확정합니다.',
+      '실행 과제에 담당자와 기한을 표시하고 다음 회의에서 진행 상황을 확인합니다.',
+    ]),
+    heading('3. 실행 과제 (Action Items)'),
+    {
+      type: 'table',
+      content: [
+        row('tableHeader', ['과제 내용', '담당자', '기한']),
+        row('tableCell', ['회의 예약 화면 사용성 점검 결과 정리', '김철수', '12.18']),
+        row('tableCell', ['회의록 안내 문구 검토', '이영희', '-']),
+      ],
+    },
+  ],
+}
+
+const completedMinutes = {
   status: 'COMPLETED',
-  summary: '서비스 첫 출시를 앞두고 회의 예약과 AI 회의록 열람을 우선 제공하기로 했습니다. 회의록은 핵심 요약, 주요 결정 사항, 실행 과제로 구성하며, 이번 주 사용성 점검 결과를 바탕으로 안내 문구와 화면을 개선합니다.',
-  decisions: [
-    { decisionId: 1, content: '첫 출시 범위는 회의 예약과 AI 회의록 열람으로 확정합니다.', sortOrder: 1 },
-    { decisionId: 2, content: '회의록은 핵심 요약, 주요 결정 사항, 실행 과제 순서로 제공합니다.', sortOrder: 2 },
-    { decisionId: 3, content: '실행 과제에 담당자와 기한을 표시하고 다음 회의에서 진행 상황을 확인합니다.', sortOrder: 3 },
-  ],
-  actionItems: [
-    { actionItemId: 1, content: '회의 예약 화면 사용성 점검 결과 정리', assigneeParticipantId: 11, assigneeName: '김철수', dueDate: '2026-12-18', sortOrder: 1 },
-    { actionItemId: 2, content: '회의록 안내 문구 검토', assigneeParticipantId: 12, assigneeName: '이영희', dueDate: null, sortOrder: 2 },
-    { actionItemId: 3, content: '출시 전 전체 흐름 최종 점검', assigneeParticipantId: null, assigneeName: null, dueDate: '2026-12-20', sortOrder: 3 },
-  ],
+  content: minutesContent,
   version: 3,
   lastEditor: { participantId: 11, name: '김철수' },
   updatedAt: '2026-12-16T09:30:00',
+  failedAt: null,
+  publishedAt: null,
 }
 
 const emptyMinutes = {
-  summary: null, decisions: null, actionItems: null,
-  version: null, lastEditor: null, updatedAt: null,
+  content: null, version: null, lastEditor: null, updatedAt: null, failedAt: null, publishedAt: null,
+}
+
+// 예시 회의: 1 완료, 2 요약 중, 3 요약 실패, 4 요약 대기, 5 예정, 6 진행 중, 7 배포 완료
+function buildRecord(id) {
+  const record = { meeting: { ...meeting, meetingId: id }, transcript, minutes: completedMinutes }
+  if (id === 2) {
+    record.transcript = { status: 'PROCESSING', segments: null }
+    record.minutes = { ...emptyMinutes, status: 'PROCESSING' }
+  }
+  if (id === 3) {
+    record.minutes = { ...emptyMinutes, status: 'FAILED', failedAt: '2026-12-15T15:42:00', updatedAt: '2026-12-15T15:42:00' }
+  }
+  if (id === 4) record.minutes = { ...emptyMinutes, status: 'PENDING' }
+  if (id === 5) {
+    record.meeting = { ...record.meeting, status: 'SCHEDULED', startAt: '2026-12-25T16:30:00', endAt: '2026-12-25T17:30:00' }
+    record.transcript = { status: null, segments: null }
+    record.minutes = { ...emptyMinutes, status: null }
+  }
+  if (id === 6) {
+    record.meeting = { ...record.meeting, status: 'IN_PROGRESS' }
+    record.transcript = { status: null, segments: null }
+    record.minutes = { ...emptyMinutes, status: null }
+  }
+  if (id === 7) record.minutes = { ...completedMinutes, publishedAt: '2026-12-16T10:00:00' }
+  return record
 }
 
 function waitForMock(signal) {
@@ -85,16 +124,8 @@ export async function getMeetingRecordMock(meetingId, { signal } = {}) {
   if (String(meetingId) === '403') {
     throw { status: 403, code: 'MEETING_ACCESS_DENIED', message: '이 회의의 기록을 볼 권한이 없습니다' }
   }
-  if (!['1', '2', '3'].includes(String(meetingId))) {
+  if (!['1', '2', '3', '4', '5', '6', '7'].includes(String(meetingId))) {
     throw { status: 404, code: 'MEETING_NOT_FOUND', message: '회의를 찾을 수 없습니다' }
   }
-  const record = { meeting: { ...meeting, meetingId: Number(meetingId) }, transcript, minutes }
-  if (String(meetingId) === '2') {
-    record.transcript = { status: 'PROCESSING', segments: null }
-    record.minutes = { ...emptyMinutes, status: 'PROCESSING' }
-  }
-  if (String(meetingId) === '3') {
-    record.minutes = { ...emptyMinutes, status: 'FAILED' }
-  }
-  return structuredClone(record)
+  return structuredClone(buildRecord(Number(meetingId)))
 }

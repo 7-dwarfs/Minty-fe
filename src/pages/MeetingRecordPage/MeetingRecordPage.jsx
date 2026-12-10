@@ -1,55 +1,70 @@
-import { Link, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import useMeetingRecord from './useMeetingRecord.js'
 import MeetingInfo from './MeetingInfo.jsx'
 import MinutesSection from './MinutesSection.jsx'
-import TranscriptSection from './TranscriptSection.jsx'
 import RecordStatus from './RecordStatus.jsx'
+import Icon from './Icon.jsx'
+import { getRecordView } from './minutesStatus.js'
 import styles from './MeetingRecordPage.module.css'
 
-function errorTitle(error) {
-  if (error?.status === 404) return '회의를 찾을 수 없습니다'
-  if (error?.status === 403) return '이 회의의 기록을 볼 권한이 없습니다'
-  return '기록을 불러오지 못했습니다'
+// 오류는 HTTP 상태가 아니라 data.code로 구분한다.
+const errorTexts = {
+  INVALID_INPUT: { title: '잘못된 요청이에요', description: '주소를 다시 확인해 주세요.' },
+  UNAUTHORIZED: { title: '로그인이 필요해요', description: '다시 로그인한 뒤 이용해 주세요.' },
+  MEETING_ACCESS_DENIED: { title: '이 회의의 기록을 볼 수 없어요', description: '열람 권한이 없는 회의예요.' },
+  MEETING_NOT_FOUND: { title: '회의를 찾을 수 없어요', description: '삭제되었거나 없는 회의예요.' },
 }
+const retryableText = { title: '회의 기록을 불러오지 못했어요', description: '잠시 후 다시 시도해 주세요.' }
 
 export default function MeetingRecordPage() {
   const { meetingId } = useParams()
   const { record, status, error, reload } = useMeetingRecord(meetingId)
+  const navigate = useNavigate()
+  const location = useLocation()
+  // 목록에서 들어왔으면 이전 화면으로, 직접 열었으면 첫 화면으로 돌아간다.
+  const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
+  const view = record ? getRecordView(record) : null
+  const errorText = errorTexts[error?.code]
 
   return (
     <div className={styles.page}>
-      <aside className={styles.rail} aria-label="Minty 홈">
-        <Link to="/" className={styles.logo} aria-label="Minty 홈으로">M</Link>
-        <span className={styles.railLabel} aria-hidden="true">회의 기록</span>
-      </aside>
-      <div className={styles.workspace}>
-        <header className={styles.header}>
-          <div className={styles.headingGroup}>
-            <Link to="/" className={styles.backLink} aria-label="첫 화면으로 돌아가기">←</Link>
-            <div>
-              <p className={styles.eyebrow}>회의 기록</p>
-              <h1>{record?.meeting.title || '회의 기록 열람'}</h1>
-            </div>
-          </div>
-          {/* TODO(#20): 수정 버튼, TODO(#13): PDF로 저장 버튼을 이 영역에 추가 */}
+      <header className={styles.titleRow}>
+        <div className={styles.titleInner}>
+          <button type="button" className={styles.backButton} onClick={goBack} aria-label="이전 화면으로 돌아가기">
+            <Icon name="arrow_back" size={24} />
+          </button>
+          {record ? <MeetingInfo meeting={record.meeting} minutes={record.minutes} /> : (
+            <div className={styles.titleText}><h1>회의 기록</h1></div>
+          )}
+          {/* TODO(#20): 히스토리·배포 버튼, TODO(#13): PDF로 내보내기 버튼을 이 영역에 추가 */}
           <div className={styles.toolbar} data-record-toolbar="" />
-        </header>
-        <main className={styles.content} aria-busy={status === 'loading'}>
-          {status === 'loading' && <section className={styles.card} aria-labelledby="loading-title">
-            <h2 id="loading-title">회의 기록 불러오기</h2>
-            <RecordStatus title="회의 기록을 불러오는 중입니다" />
-          </section>}
-          {status === 'error' && <section className={styles.card} aria-labelledby="error-title">
-            <h2 id="error-title">회의 기록 안내</h2>
-            <RecordStatus title={errorTitle(error)} isError onReload={reload} />
-          </section>}
-          {status === 'success' && <>
-            <MeetingInfo meeting={record.meeting} />
-            <MinutesSection minutes={record.minutes} onReload={reload} />
-            <TranscriptSection transcript={record.transcript} />
-          </>}
-        </main>
-      </div>
+        </div>
+      </header>
+      <main className={styles.content} aria-busy={status === 'loading'}>
+        {status === 'loading' && (
+          <section className={styles.minutesCard} aria-label="회의 기록 불러오는 중">
+            <RecordStatus spinner title="회의 기록을 불러오고 있어요" />
+          </section>
+        )}
+        {status === 'error' && (
+          <section className={styles.minutesCard} aria-label="회의 기록 안내">
+            <RecordStatus
+              icon="error"
+              iconClass={styles.iconRed}
+              title={(errorText ?? retryableText).title}
+              description={(errorText ?? retryableText).description}
+              isError
+            >
+              {!errorText && (
+                <button type="button" className={styles.stateButtonSecondary} onClick={reload}>
+                  <Icon name="refresh" size={18} />다시 시도
+                </button>
+              )}
+            </RecordStatus>
+          </section>
+        )}
+        {status === 'success' && <MinutesSection record={record} view={view} />}
+      </main>
     </div>
   )
 }

@@ -1,70 +1,88 @@
-import { formatKoreanDate, formatKoreanDateTime } from './formatRecord.js'
+import Icon from './Icon.jsx'
+import MinutesDocument from './MinutesDocument.jsx'
 import RecordStatus from './RecordStatus.jsx'
-import { isMinutesInProgress } from './minutesStatus.js'
+import { daysUntil, formatFailedAt, formatStartNotice } from './formatRecord.js'
 import styles from './MeetingRecordPage.module.css'
 
-function MinutesContent({ minutes }) {
-  const decisions = [...(minutes.decisions ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)
-  const actionItems = [...(minutes.actionItems ?? [])].sort((a, b) => a.sortOrder - b.sortOrder)
-  return (
-    <>
-      <div className={styles.minutesBlock}>
-        <h3>핵심 요약</h3>
-        <p className={styles.summary}>{minutes.summary || '등록된 핵심 요약이 없습니다.'}</p>
-      </div>
-      <div className={styles.minutesBlock}>
-        <h3>주요 결정 사항</h3>
-        {decisions.length ? <ol className={styles.decisions}>
-          {decisions.map((decision) => <li key={decision.decisionId}>{decision.content}</li>)}
-        </ol> : <p className={styles.muted}>등록된 결정 사항이 없습니다.</p>}
-      </div>
-      <div className={styles.minutesBlock}>
-        <h3>실행 과제</h3>
-        <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="실행 과제 표">
-          <table className={styles.actionTable}>
-            <caption className={styles.srOnly}>실행 과제별 담당자와 기한</caption>
-            <thead><tr><th scope="col">과제 내용</th><th scope="col">담당자</th><th scope="col">기한</th></tr></thead>
-            <tbody>
-              {actionItems.map((item) => (
-                <tr key={item.actionItemId}>
-                  <td>{item.content}</td>
-                  <td>{item.assigneeName || '-'}</td>
-                  <td>{item.dueDate ? formatKoreanDate(item.dueDate) : '-'}</td>
-                </tr>
-              ))}
-              {!actionItems.length && <tr><td colSpan={3}>등록된 실행 과제가 없습니다.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      {minutes.lastEditor && <p className={styles.editInfo}>
-        <span>수정됨 ({minutes.lastEditor.name})</span>
-        {minutes.updatedAt && <time dateTime={minutes.updatedAt}>{formatKoreanDateTime(minutes.updatedAt)}</time>}
-      </p>}
-    </>
-  )
+function StateContent({ view, record }) {
+  const { meeting, minutes } = record
+  switch (view) {
+    case 'scheduled': {
+      const days = daysUntil(meeting.startAt)
+      return (
+        <RecordStatus
+          icon="event_upcoming"
+          iconClass={styles.iconMuted}
+          title="아직 회의가 시작되지 않았어요"
+          description={`회의는 ${formatStartNotice(meeting.startAt)}에 시작해요. 회의가 끝나면 AI가 회의록을 작성해 이곳에 보여드려요.`}
+          badge={days > 0 ? `시작까지 ${days}일 남음` : days === 0 ? '오늘 시작해요' : null}
+        />
+      )
+    }
+    case 'inProgress':
+      return (
+        <RecordStatus
+          icon="radio_button_checked"
+          iconClass={styles.iconOrange}
+          title="회의가 진행 중이에요"
+          description="회의록은 회의가 끝난 뒤 AI가 요약해서 작성돼요. 지금 회의에 참여하려면 회의실에 입장하세요."
+        >
+          {/* TODO: 회의실 입장 경로는 화상회의 담당 기능에서 확정되면 연결 */}
+          <button type="button" className={`${styles.stateButton} ${styles.buttonDisabled}`} disabled>
+            <Icon name="login" size={18} />회의실 입장
+          </button>
+        </RecordStatus>
+      )
+    case 'pending':
+      return (
+        <RecordStatus
+          icon="hourglass_top"
+          iconClass={styles.iconMuted}
+          title="AI 요약을 기다리고 있어요"
+          description="회의가 끝나 요약 대기열에 등록됐어요. 차례가 되면 자동으로 요약이 시작돼요."
+        />
+      )
+    case 'processing':
+      return <RecordStatus spinner title="AI가 회의 내용을 요약하고 있어요" description="잠시만 기다려 주세요." />
+    case 'failed': {
+      const failedAt = formatFailedAt(minutes.failedAt || minutes.updatedAt)
+      return (
+        <RecordStatus
+          icon="error"
+          iconClass={styles.iconRed}
+          title="AI 요약에 실패했어요"
+          description="요약 또는 저장 과정에서 문제가 발생했어요. 발언 기록은 안전하게 보관되어 있으니 다시 요약을 요청해 주세요."
+          badge={failedAt ? `실패 시각 ${failedAt}` : null}
+          isError
+        >
+          {/* 재요약 API가 생기기 전까지 비활성으로 두고 요청을 보내지 않는다. */}
+          <button type="button" className={`${styles.stateButton} ${styles.buttonDisabled}`} disabled>
+            <Icon name="refresh" size={18} />다시 요약하기
+          </button>
+        </RecordStatus>
+      )
+    }
+    default:
+      return <RecordStatus icon="edit_note" iconClass={styles.iconMuted} title="아직 생성된 회의록이 없어요" />
+  }
 }
 
-export default function MinutesSection({ minutes, onReload }) {
-  const status = minutes?.status
+export default function MinutesSection({ record, view }) {
+  const { minutes } = record
   return (
-    <section className={styles.card} aria-labelledby="minutes-title">
-      <div className={styles.sectionHeading}>
-        <h2 id="minutes-title"><span className={styles.sparkle} aria-hidden="true">✦</span> AI 회의록</h2>
-        {status === 'COMPLETED' && <span className={styles.badge}>AI 요약 완료</span>}
+    <section className={styles.minutesCard} aria-labelledby="minutes-title">
+      <div className={styles.minutesHeader}>
+        <h2 id="minutes-title">AI 구조화 회의록</h2>
+        <span className={styles.templateName}>표준 회의록 템플릿</span>
       </div>
-      {status === 'COMPLETED' ? <MinutesContent minutes={minutes} /> : isMinutesInProgress(status) ? (
-        <div className={styles.generation}>
-          <RecordStatus title={status === 'PENDING' ? 'AI 회의록 요약을 기다리는 중입니다' : 'AI 회의록을 만드는 중입니다'}>
-            완료되면 핵심 요약과 결정 사항, 실행 과제가 자동으로 표시됩니다.
-          </RecordStatus>
-          <button type="button" className={styles.button} onClick={onReload}>새로고침</button>
-        </div>
-      ) : status === 'FAILED' ? (
-        <RecordStatus title="AI 회의록 생성에 실패했습니다" isError onReload={onReload}>잠시 후 다시 조회해 주세요.</RecordStatus>
-      ) : (
-        <RecordStatus title="아직 생성된 AI 회의록이 없습니다" />
-      )}
+      {view === 'completed' ? (
+        <>
+          <MinutesDocument content={minutes.content} />
+          {minutes.lastEditor && <p className={styles.editInfo}>
+            <span>수정됨 ({minutes.lastEditor.name})</span>
+          </p>}
+        </>
+      ) : <StateContent view={view} record={record} />}
     </section>
   )
 }
