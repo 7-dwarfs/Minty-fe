@@ -14,8 +14,7 @@ export default function TranscriptSection({ transcript }) {
           <ol className={styles.segments}>
             {segments.map((segment) => (
               <li key={segment.segmentId}>
-                <div className={styles.speaker}>
-                  <strong>{segment.speakerName || '알 수 없는 화자'}</strong>
+                <div className={styles.segmentMeta}>
                   <span className={styles.timestamp} aria-label={`경과 시간 ${formatElapsedTime(segment.startMs)}`}>{formatElapsedTime(segment.startMs)}</span>
                 </div>
                 <p>{segment.content}</p>

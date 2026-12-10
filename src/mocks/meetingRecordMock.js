@@ -32,12 +32,9 @@ const contents = [
 const transcript = {
   status: 'DONE',
   segments: contents.map((content, index) => {
-    const speaker = participants[index % participants.length]
     return {
       segmentId: index + 1,
       recordingId: 1,
-      speakerParticipantId: speaker.participantId,
-      speakerName: speaker.name,
       startMs: index * 62000,
       endMs: index * 62000 + 5200,
       content,

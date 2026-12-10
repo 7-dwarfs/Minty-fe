@@ -120,8 +120,7 @@
 .transcript summary { cursor: pointer; color: var(--primary); font-weight: 500; padding-block: var(--space-sm); }
 .segments { margin: var(--space-lg) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-lg); }
 .segments li { padding-left: var(--space-md); border-left: 2px solid var(--outline); }
-.speaker { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); }
-.speaker strong { font-weight: 500; color: var(--primary); }
+.segmentMeta { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm); }
 .segments p { white-space: pre-wrap; }
 .timestamp { font: 500 var(--label-size)/var(--label-line) var(--font-mono); color: var(--muted); }
 .muted { color: var(--muted); }
