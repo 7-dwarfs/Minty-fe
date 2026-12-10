@@ -178,7 +178,14 @@
 }
 .stateButtonSecondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
 .stateButtonSecondary:hover { background: var(--bg-subtle); }
+.stateButton, .stateButtonSecondary { text-decoration: none; }
+.buttonLive { background: var(--key-orange); color: var(--text-on-primary); }
+.buttonLive:hover { text-decoration: underline; }
 .buttonDisabled, .buttonDisabled:hover { background: var(--neutral-100); color: var(--neutral-400); cursor: not-allowed; }
+
+/* 임시 로고. 공통 로고 컴포넌트가 생기면 교체한다. */
+.logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--key-deep-mint); color: var(--text-on-primary); font-size: 20px; line-height: 28px; font-weight: 700; }
+.processingNotice { margin-top: var(--space-16) !important; color: var(--text-secondary); font-size: 14px; line-height: 22px; text-align: center; }
 
 .spinner {
   width: 96px;

@@ -1,7 +1,9 @@
+import { Link } from 'react-router'
 import Icon from './Icon.jsx'
 import MinutesDocument from './MinutesDocument.jsx'
 import RecordStatus from './RecordStatus.jsx'
 import { daysUntil, formatFailedAt, formatStartNotice } from './formatRecord.js'
+import { meetingRoomPath } from '../../routes.js'
 import styles from './MeetingRecordPage.module.css'
 
 function StateContent({ view, record }) {
@@ -27,10 +29,9 @@ function StateContent({ view, record }) {
           title="회의가 진행 중이에요"
           description="회의록은 회의가 끝난 뒤 AI가 요약해서 작성돼요. 지금 회의에 참여하려면 회의실에 입장하세요."
         >
-          {/* TODO: 회의실 입장 경로는 화상회의 담당 기능에서 확정되면 연결 */}
-          <button type="button" className={`${styles.stateButton} ${styles.buttonDisabled}`} disabled>
+          <Link to={meetingRoomPath(meeting.meetingId)} className={`${styles.stateButton} ${styles.buttonLive}`}>
             <Icon name="login" size={18} />회의실 입장
-          </button>
+          </Link>
         </RecordStatus>
       )
     case 'pending':
@@ -43,7 +44,7 @@ function StateContent({ view, record }) {
         />
       )
     case 'processing':
-      return <RecordStatus spinner title="AI가 회의 내용을 요약하고 있어요" description="잠시만 기다려 주세요." />
+      return <RecordStatus logo spinner />
     case 'failed': {
       const failedAt = formatFailedAt(minutes.failedAt || minutes.updatedAt)
       return (
@@ -70,19 +71,23 @@ function StateContent({ view, record }) {
 export default function MinutesSection({ record, view }) {
   const { minutes } = record
   return (
-    <section className={styles.minutesCard} aria-labelledby="minutes-title">
-      <div className={styles.minutesHeader}>
-        <h2 id="minutes-title">AI 구조화 회의록</h2>
-        <span className={styles.templateName}>표준 회의록 템플릿</span>
-      </div>
-      {view === 'completed' ? (
-        <>
-          <MinutesDocument content={minutes.content} />
-          {minutes.lastEditor && <p className={styles.editInfo}>
-            <span>수정됨 ({minutes.lastEditor.name})</span>
-          </p>}
-        </>
-      ) : <StateContent view={view} record={record} />}
-    </section>
+    <>
+      <section className={styles.minutesCard} aria-labelledby="minutes-title">
+        <div className={styles.minutesHeader}>
+          <h2 id="minutes-title">AI 구조화 회의록</h2>
+          <span className={styles.templateName}>표준 회의록 템플릿</span>
+        </div>
+        {view === 'completed' ? (
+          <>
+            <MinutesDocument content={minutes.content} />
+            {minutes.lastEditor && <p className={styles.editInfo}>
+              <span>수정됨 ({minutes.lastEditor.name})</span>
+            </p>}
+          </>
+        ) : <StateContent view={view} record={record} />}
+      </section>
+      {/* 안내 문구는 요약 내용과 헷갈리지 않게 요약 상자 밖에 일반 글자로 둔다. */}
+      {view === 'processing' && <p className={styles.processingNotice} role="status">AI가 요약하고 있어요</p>}
+    </>
   )
 }

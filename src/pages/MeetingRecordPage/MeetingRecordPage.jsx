@@ -1,10 +1,11 @@
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import useMeetingRecord from './useMeetingRecord.js'
 import MeetingInfo from './MeetingInfo.jsx'
 import MinutesSection from './MinutesSection.jsx'
 import RecordStatus from './RecordStatus.jsx'
 import Icon from './Icon.jsx'
 import { getRecordView } from './minutesStatus.js'
+import { meetingDetailPath } from '../../routes.js'
 import styles from './MeetingRecordPage.module.css'
 
 // 오류는 HTTP 상태가 아니라 data.code로 구분한다.
@@ -37,7 +38,11 @@ export default function MeetingRecordPage() {
             <div className={styles.titleText}><h1>회의 기록</h1></div>
           )}
           {/* TODO(#20): 히스토리·배포 버튼, TODO(#13): PDF로 내보내기 버튼을 이 영역에 추가 */}
-          <div className={styles.toolbar} data-record-toolbar="" />
+          <div className={styles.toolbar} data-record-toolbar="">
+            {(record?.meeting.status === 'SCHEDULED' || record?.meeting.status === 'IN_PROGRESS') && (
+              <Link to={meetingDetailPath(meetingId)} className={styles.stateButtonSecondary}>회의 상세 보기</Link>
+            )}
+          </div>
         </div>
       </header>
       <main className={styles.content} aria-busy={status === 'loading'}>
