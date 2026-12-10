@@ -24,6 +24,10 @@ export function toApiError(error) {
 
 export function unwrapApiResponse(response) {
   const body = response.data
+  // 서버가 꺼져 있으면 개발 서버가 HTML을 200으로 돌려준다.
+  if (typeof body?.status !== 'number') {
+    throw toApiError({ status: response.status, code: 'INVALID_RESPONSE', message: '서버 응답을 읽지 못했습니다' })
+  }
   if (body.status >= 400) {
     throw toApiError({ response: { status: body.status, data: body } })
   }
