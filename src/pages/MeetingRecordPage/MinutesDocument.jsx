@@ -1,5 +1,11 @@
 import styles from './MeetingRecordPage.module.css'
 
+const highlightClasses = {
+  orange: styles.highlightOrange,
+  blue: styles.highlightBlue,
+  teal: styles.highlightTeal,
+}
+
 // 모르는 노드는 조용히 빼지 않고 안내 문구로 남긴다.
 
 function renderText(node, key) {
@@ -10,7 +16,10 @@ function renderText(node, key) {
     else if (mark.type === 'underline') element = <u>{element}</u>
     else if (mark.type === 'strike') element = <s>{element}</s>
     else if (mark.type === 'code') element = <code>{element}</code>
-    else if (mark.type === 'highlight') element = <mark className={styles.highlight}>{element}</mark>
+    else if (mark.type === 'highlight') {
+      const colorClass = Object.hasOwn(highlightClasses, mark.attrs?.color) ? highlightClasses[mark.attrs.color] : ''
+      element = <mark className={`${styles.highlight} ${colorClass}`}>{element}</mark>
+    }
   }
   return <span key={key}>{element}</span>
 }
@@ -29,7 +38,7 @@ function renderNode(node, key) {
       return <Tag key={key} className={styles.docHeading}>{renderChildren(node)}</Tag>
     }
     case 'bulletList': return <ul key={key} className={styles.docList}>{renderChildren(node)}</ul>
-    case 'orderedList': return <ol key={key} className={styles.docList} start={node.attrs?.start ?? 1}>{renderChildren(node)}</ol>
+    case 'orderedList': return <ol key={key} className={styles.docList} start={node.attrs?.start ?? 1} type={node.attrs?.type}>{renderChildren(node)}</ol>
     case 'listItem': return <li key={key}>{renderChildren(node)}</li>
     case 'taskList': return <ul key={key} className={`${styles.docList} ${styles.docTaskList}`}>{renderChildren(node)}</ul>
     case 'taskItem': return (
