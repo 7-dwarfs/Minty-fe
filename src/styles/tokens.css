@@ -1,0 +1,122 @@
+/* design/minty.tokens.json의 값을 옮긴 파일. 값은 토큰 파일을 먼저 고친 뒤 여기에 맞춘다. */
+:root {
+  /* 색: 기본 단계 */
+  --neutral-0: #FFFFFF;
+  --neutral-50: #F8F8F8;
+  --neutral-100: #F1F1F1;
+  --neutral-200: #EBEBEB;
+  --neutral-300: #DDDDDD;
+  --neutral-400: #B5B5B5;
+  --neutral-500: #868686;
+  --neutral-700: #616061;
+  --neutral-900: #1D1C1D;
+  --key-mint: #368277;
+  --key-deep-mint: #1F4A44;
+  --key-orange: #C2410C;
+  --key-red: #DC2626;
+  --key-blue: #2563EB;
+  --event-gray: #6B7280;
+  --event-mint: #368277;
+  --event-sky: #0369A1;
+  --event-purple: #7C3AED;
+  --event-pink: #DB2777;
+  --event-amber: #CA8A04;
+  /* 색: 의미 */
+  --text-primary: #1D1C1D;
+  --text-secondary: #616061;
+  --text-tertiary: #868686;
+  --text-disabled: #B5B5B5;
+  --text-on-primary: #FFFFFF;
+  --text-on-brand: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F1F1;
+  --bg-page: #F8F8F8;
+  --overlay-dim: #00000040;
+  --border-default: #DDDDDD;
+  --border-strong: #868686;
+  --active-default: #368277;
+  --active-selected-bg: #EBEBEB;
+  --rail-bg: #1F4A44;
+  --rail-icon: #FFFFFF;
+  --rail-active-bg: #2F5F58;
+  --rail-focus-ring: #FFFFFF;
+  --status-live: #C2410C;
+  --status-live-bg: #C2410C;
+  --status-live-text: #FFFFFF;
+  --status-unread-badge: #DC2626;
+  --status-danger: #DC2626;
+  --primary: var(--active-default);
+  /* 색: 외부 서비스 */
+  --github: #24292F;
+  --kakao: #FEE500;
+  --on-kakao: #191919;
+
+  /* 글꼴 */
+  --font-family: 'Noto Sans KR', system-ui, sans-serif;
+  --font-family-icon: 'Material Symbols Rounded';
+  --font-display-64-bold: 700 64px/1.2 var(--font-family);
+  --font-display-56-bold: 700 56px/72px var(--font-family);
+  --font-heading-xl-40-bold: 700 40px/52px var(--font-family);
+  --font-headline-28-bold: 700 28px/36px var(--font-family);
+  --font-heading-24-bold: 700 24px/32px var(--font-family);
+  --font-lead-24-regular: 400 24px/1.5 var(--font-family);
+  --font-title-l-22-semibold: 700 22px/30px var(--font-family);
+  --font-lead-20-regular: 400 20px/30px var(--font-family);
+  --font-title-m-18-bold: 700 18px/26px var(--font-family);
+  --font-title-m-18-medium: 500 18px/26px var(--font-family);
+  --font-title-m-18-regular: 400 18px/26px var(--font-family);
+  --font-title-s-16-semibold: 700 16px/24px var(--font-family);
+  --font-title-s-16-medium: 500 16px/24px var(--font-family);
+  --font-body-16-bold: 700 16px/1.5 var(--font-family);
+  --font-body-16-medium: 500 16px/1.5 var(--font-family);
+  --font-body-16-regular: 400 16px/1.5 var(--font-family);
+  --font-body-l-15-bold: 700 15px/24px var(--font-family);
+  --font-body-l-15-medium: 500 15px/24px var(--font-family);
+  --font-body-l-15-regular: 400 15px/24px var(--font-family);
+  --font-label-14-medium: 500 14px/20px var(--font-family);
+  --font-body-m-14-bold: 700 14px/20px var(--font-family);
+  --font-body-m-14-regular: 400 14px/22px var(--font-family);
+  --font-caption-13-medium: 500 13px/18px var(--font-family);
+  --font-caption-13-regular: 400 13px/18px var(--font-family);
+  --font-small-12-bold: 700 12px/16px var(--font-family);
+  --font-small-12-medium: 500 12px/16px var(--font-family);
+  --font-small-12-regular: 400 12px/16px var(--font-family);
+  --font-icon-16: 400 16px/16px var(--font-family-icon);
+  --font-icon-18: 400 18px/18px var(--font-family-icon);
+  --font-icon-20: 400 20px/20px var(--font-family-icon);
+  --font-icon-22: 400 22px/22px var(--font-family-icon);
+  --font-icon-24: 400 24px/24px var(--font-family-icon);
+  --font-icon-26: 400 26px/26px var(--font-family-icon);
+  --font-icon-32: 400 32px/32px var(--font-family-icon);
+  --font-icon-44: 400 44px/44px var(--font-family-icon);
+
+  /* 모서리 */
+  --radius-sm: 2px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* 간격 */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+
+  /* 그림자 */
+  --elevation-dialog: 0px 12px 40px 0px #0000002E;
+  --elevation-dropdown: 0px 8px 24px 0px #0000001A;
+  --elevation-card: 0px 1px 1px #0000000D;
+  --elevation-focus-ring: 0px 0px 0px 2px #FFFFFF, 0px 0px 0px 4px #1F4A44;
+  --elevation-pressed: inset 0px 2px 4px 0px #0000002E;
+}

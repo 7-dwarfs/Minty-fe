@@ -433,7 +433,9 @@ Refs #4
 4. PR 템플릿의 검증 결과가 채워져 있음
 5. 최신 `main`을 반영한 상태에서 `npm run lint`와 `npm run build`가 통과함
 
-이 저장소에는 아직 PR에서 자동으로 도는 검사(GitHub Actions 워크플로)와 ruleset이 없어서, 위 조건을 GitHub가 막지 않습니다. 작성자가 확인하고 리뷰어가 다시 확인합니다. 브랜치 이름, PR 제목, 커밋 메시지, 비밀값도 리뷰로 확인합니다. 자동 검사를 추가할지는 [11절](#11-논의가-필요한-항목)에서 정합니다.
+`main` 대상 PR에서는 GitHub Actions가 코드 검사·빌드, 비밀값, PR 규칙을 검사합니다. `main`에 push할 때도 코드 검사·빌드와 비밀값 검사가 실행됩니다. PR 규칙 검사는 브랜치 이름, PR 제목, 이슈 번호와 커밋 제목의 일부 형식을 확인하며, 협업 규칙 전체를 검증하지는 않습니다. Dependabot PR은 PR 규칙 검사에서 제외됩니다.
+
+워크플로를 추가해도 필수 검사 지정이나 ruleset이 자동으로 설정되지는 않습니다. 작성자와 리뷰어는 검사 결과와 위 병합 조건을 확인합니다. 저장소 설정은 [10절](#10-github-저장소-설정)을 참고합니다.
 
 ### 방법
 
@@ -484,14 +486,14 @@ admin 1명이 한 번만 합니다. 아래 상태는 2026-12-08에 확인한 것
   - 이름 `main-ruleset`, Enforcement status **Active**, Target branches **Include default branch**
   - **Restrict deletions**, **Block force pushes**
   - **Require a pull request before merging**: Required approvals **2**, **Dismiss stale pull request approvals when new commits are pushed**, Allowed merge methods **Squash**만
-  - 백엔드 저장소와 같은 값입니다. 백엔드의 필수 검사(Require status checks to pass)는 이 저장소에 검사가 없어 넣지 않습니다
+  - 필수 검사(Require status checks to pass) 지정 여부는 팀에서 논의합니다. 워크플로 추가만으로 필수 검사로 지정되지는 않습니다
 - [ ] **Settings → General → Pull Requests:** **Allow merge commits**와 **Allow rebase merging**의 체크를 해제합니다. 지금은 둘 다 켜져 있어 다른 병합 방식도 고를 수 있습니다
 - [x] 같은 화면의 **Allow squash merging** 드롭다운이 **Default to pull request title and commit details**입니다 — 설정되어 있습니다
 - [x] 같은 화면의 **Automatically delete head branches**가 켜져 있습니다
 - [ ] (선택) **Always suggest updating pull request branches**를 켭니다 (지금은 꺼져 있습니다)
 - [x] 라벨 11개를 만들고 GitHub 기본 라벨을 지웠습니다 — 2026-12-08에 아래 명령으로 했습니다. 라벨을 다시 맞출 때도 같은 명령을 씁니다
 - [ ] (논의) ruleset의 **Require conversation resolution before merging**을 켭니다
-- [ ] (논의) 자동 검사(코드 검사·빌드, 시크릿 검사, PR 규칙 검사)와 리뷰 자동 요청(`.github/CODEOWNERS`) — 추가하기로 하면 별도 이슈로 만들고, 검사는 ruleset의 필수 검사로 지정합니다
+- [ ] (논의) 자동 검사 3개의 ruleset 필수 검사 지정과 리뷰 자동 요청(`.github/CODEOWNERS`)
 
 ```bash
 REPO=7-dwarfs/Minty-fe
@@ -536,7 +538,7 @@ gh api repos/$REPO/rulesets --jq '.[] | {name, enforcement}'
 |---|---|---|
 | 승인 수 | 2명 (현재 설정) | 2주 안에 WBS 기능 18개를 병합해야 합니다. 리뷰 대기가 길어지면 1명(부 담당)으로 낮추는 안이 있습니다 |
 | 승인 뒤 push 시 승인 초기화 | 유지 (ruleset 설정 후) | 다른 PR이 먼저 병합되어 `main`을 받으면 그때마다 승인 2개가 초기화됩니다. 병합 순서를 정하거나 이 설정을 끄는 안이 있습니다 |
-| 자동 검사 | 없음. 작성자가 `npm run lint`·`npm run build`를 실행하고 리뷰어가 확인 | 백엔드처럼 PR마다 코드 검사·빌드, 시크릿 검사, PR 규칙 검사를 돌릴지 정합니다. 공개 저장소라 GitHub 표준 러너 사용 시간은 무료입니다 |
+| 자동 검사 | PR에서 코드 검사·빌드, 시크릿 검사, PR 규칙 검사 실행 | ruleset에서 필수 검사로 지정할지 정합니다 |
 | 저장소 설정 시점 | 이 문서가 병합된 뒤 admin이 [10절](#10-github-저장소-설정)대로 설정 | 그 전에는 `main` 직접 push, 승인 없는 병합, squash 아닌 병합을 GitHub가 막지 않습니다 |
 | 리뷰 응답 시간 | 같은 날 안에 첫 응답 | 팀 코어 타임에 맞춰 조정합니다 |
 | 대화 해결 필수 | 켜기 | `[필수]` 코멘트를 놓치지 않지만, 사소한 코멘트도 해결 처리를 해야 병합됩니다 |
@@ -545,7 +547,7 @@ gh api repos/$REPO/rulesets --jq '.[] | {name, enforcement}'
 | 리뷰어 지정 | PR 작성자가 부 담당과 FE 팀원 1명을 지정 | 백엔드처럼 `CODEOWNERS`로 자동 요청할지 정합니다. 전원에게 요청이 가면 서로 미루기 쉬워, 누가 먼저 볼지 정해 두는 편이 빠릅니다 |
 | 규칙 문서 두 벌 | 백엔드와 같은 규칙을 저장소마다 한 벌씩 둠 | 두 저장소에 함께 적용되는 규칙을 바꿀 때 두 문서를 함께 고쳐야 합니다. 조직 `.github` 저장소에 공통 템플릿과 규칙을 두면 한 곳에서 관리할 수 있습니다 |
 | 규칙 기준 문서 | 이 문서 (`docs/CONTRIBUTING.md`). README는 요약, `AGENTS.md`와 커밋 메시지 검토 스킬은 이 문서의 위치만 가리킴 | 규칙을 바꾸면 README 요약도 함께 고쳐야 합니다. 요약을 줄여 링크만 남기는 안이 있습니다 |
-| 스킬 복사본 검사 | 스킬을 고친 사람이 `node scripts/sync-agent-skills.js`를 실행, 리뷰어가 확인 | 자동 검사를 추가하면 `--check` 단계를 넣어, 복사본 갱신을 빠뜨린 PR을 막을 수 있습니다 |
+| 스킬 복사본 검사 | 스킬을 고친 사람이 `node scripts/sync-agent-skills.js`를 실행, 리뷰어가 확인 | 자동 검사에 `--check` 단계를 추가할지 정합니다 |
 | 역할분류와 하위 작업 | [부록 A](#부록-a-기능-목록과-fe-하위-작업-초안)는 노션 WBS의 FE 하위 작업 기준 | 역할분류가 비어 있거나 FE 몫이 정해지지 않은 기능이 있습니다. WBS가 바뀌면 이 문서의 예시도 맞춰 고칩니다 |
 | 공통 하위 작업의 저장소 | Minty-be에 하나 | 통합 테스트를 FE 쪽에서 주도한다면 Minty-fe가 나을 수 있습니다 |
 | 관리 업무의 이슈 | 데일리 스크럼·회의록 작성·일정 관리는 이슈 없이 노션에서 관리 | 팀 규칙 "모든 작업은 이슈 먼저"의 예외로 둘지 정합니다. 이슈로 만들면 2주 내내 열려 있게 됩니다 |
@@ -608,7 +610,7 @@ gh api repos/$REPO/rulesets --jq '.[] | {name, enforcement}'
 | 항목 | Minty-be | Minty-fe (이 문서) | 이유 |
 |---|---|---|---|
 | push 전 확인 | `./gradlew build` | `npm run lint`, `npm run build` (의존성이 바뀌면 먼저 `npm ci`) | 저장소의 빌드 도구가 다릅니다 |
-| 자동 검사 | 필수 검사 3개 (빌드·테스트, 시크릿 검사, PR 규칙 검사) | 없음. 작성자가 실행하고 리뷰어가 확인 | 이 저장소에는 아직 워크플로가 없습니다. 추가할지는 [11절](#11-논의가-필요한-항목)에서 정합니다 |
+| 자동 검사 | 필수 검사 3개 (빌드·테스트, 시크릿 검사, PR 규칙 검사) | 코드 검사·빌드, 시크릿 검사, PR 규칙 검사. 필수 검사 지정은 논의 중 | 빌드 도구와 저장소 설정이 다릅니다 |
 | ruleset | 설정됨 | 없음 ([10절](#10-github-저장소-설정)에서 설정) | 설정 전에는 승인 2명, squash 병합, `main` 직접 push 금지를 각자 지킵니다 |
 | 리뷰어 요청 | `CODEOWNERS`가 자동으로 요청 | PR 작성자가 직접 지정 | 이 저장소에는 `CODEOWNERS`가 없습니다 |
 | 다른 저장소 담당자 확인 | API 요청·응답 형식이 바뀌면 FE 담당자 | BE API를 새로 연동하거나 명세와 다른 요청·응답이 필요하면 BE 담당자 | 두 저장소가 API 명세서를 기준으로 맞춥니다 |
