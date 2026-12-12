@@ -13,6 +13,8 @@ client.interceptors.request.use((config) => {
 })
 
 export function toApiError(error) {
+  if (typeof error.status === 'number' && typeof error.code === 'string'
+    && typeof error.message === 'string' && Object.hasOwn(error, 'detail')) return error
   const body = error.response?.data
   return {
     status: error.response?.status ?? error.status ?? 0,
