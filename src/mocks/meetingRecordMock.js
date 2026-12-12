@@ -73,10 +73,11 @@ const completedMinutes = {
   updatedAt: '2026-12-16T09:30:00',
   failedAt: null,
   publishedAt: null,
+  publishedBy: null,
 }
 
 const emptyMinutes = {
-  content: null, version: null, lastEditor: null, updatedAt: null, failedAt: null, publishedAt: null,
+  content: null, version: null, lastEditor: null, updatedAt: null, failedAt: null, publishedAt: null, publishedBy: null,
 }
 
 function buildRecord(id) {
@@ -99,7 +100,10 @@ function buildRecord(id) {
     record.transcript = { status: null, segments: null }
     record.minutes = { ...emptyMinutes, status: null }
   }
-  if (id === 7) record.minutes = { ...completedMinutes, publishedAt: '2026-12-16T10:00:00' }
+  if (id === 7) record.minutes = { ...completedMinutes, publishedAt: '2026-12-16T10:00:00', publishedBy: { ...meeting.host } }
+  const viewer = participants.find((participant) => participant.participantId === meeting.host.participantId)
+  const canEdit = record.minutes.status === 'COMPLETED' && !record.minutes.publishedAt
+  record.viewer = { participantId: viewer.participantId, name: viewer.name, canEdit, canPublish: canEdit && viewer.role === 'HOST' }
   return record
 }
 
