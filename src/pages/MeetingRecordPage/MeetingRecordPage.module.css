@@ -107,9 +107,8 @@
 .docQuote { margin: 0; padding-left: var(--space-16); color: var(--text-secondary); }
 .docRule { width: 100%; margin: var(--space-8) 0; border: 0; border-top: 1px solid var(--border-default); }
 .highlight { background: var(--bg-subtle); color: inherit; border-radius: var(--space-4); }
-.highlightOrange { background: var(--key-orange); color: var(--text-on-primary); }
-.highlightBlue { background: var(--key-blue); color: var(--text-on-primary); }
-.highlightTeal { background: var(--key-mint); color: var(--text-on-primary); }
+/* 하이라이트한 글은 색과 관계없이 회색 바탕(Figma 446:4278). */
+.highlightOrange, .highlightBlue, .highlightTeal { background: var(--bg-subtle); color: inherit; }
 .docUnsupported { color: var(--text-tertiary); font: var(--font-small-12-regular); }
 .docTableWrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); }
 .docTable { width: 100%; border-collapse: collapse; text-align: left; }
