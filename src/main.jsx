@@ -9,7 +9,7 @@ import './index.css'
 
 const router = createBrowserRouter([
   { path: '/', element: <App /> },
-  { path: '/meetings/:meetingId/record', element: <MeetingRecordPage /> },
+  { path: '/meetings/:meetingId/minutes', element: <MeetingRecordPage /> },
 ])
 
 createRoot(document.getElementById('root')).render(
