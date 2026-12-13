@@ -12,6 +12,23 @@ client.interceptors.request.use((config) => {
   return config
 })
 
+client.interceptors.response.use((response) => {
+  const responseType = response.config.responseType
+  const expectsJson = !responseType || responseType === 'json'
+  const contentType = response.headers.get('content-type') ?? ''
+  if (expectsJson && contentType.split(';')[0].trim().toLowerCase() === 'text/html') {
+    const path = new URL(client.getUri(response.config), 'http://localhost').pathname
+    const error = toApiError({
+      status: response.status,
+      code: 'API_RESPONSE_NOT_JSON',
+      message: `Expected JSON but received HTML for ${path}. Check the /api prefix, dev proxy, and VITE_API_BASE_URL.`,
+    })
+    if (import.meta.env.DEV) console.error(error)
+    throw error
+  }
+  return response
+})
+
 export function toApiError(error) {
   if (typeof error.status === 'number' && typeof error.code === 'string'
     && typeof error.message === 'string' && Object.hasOwn(error, 'detail')) return error
@@ -26,7 +43,6 @@ export function toApiError(error) {
 
 export function unwrapApiResponse(response) {
   const body = response.data
-  // 서버가 꺼져 있으면 개발 서버가 HTML을 200으로 돌려준다.
   if (typeof body?.status !== 'number') {
     throw toApiError({ status: response.status, code: 'INVALID_RESPONSE', message: '서버 응답을 읽지 못했습니다' })
   }
