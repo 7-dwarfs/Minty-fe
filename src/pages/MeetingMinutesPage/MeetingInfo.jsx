@@ -1,6 +1,6 @@
 import Icon from './Icon.jsx'
-import { formatMeetingRange, formatParticipants } from './formatRecord.js'
-import styles from './MeetingRecordPage.module.css'
+import { formatMeetingRange, formatParticipants } from './formatMinutesView.js'
+import styles from './MeetingMinutesPage.module.css'
 
 const minutesBadges = {
   PENDING: { icon: 'schedule', label: '요약 대기', className: styles.badgeNeutral },

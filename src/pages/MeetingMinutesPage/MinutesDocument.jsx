@@ -1,4 +1,4 @@
-import styles from './MeetingRecordPage.module.css'
+import styles from './MeetingMinutesPage.module.css'
 
 const highlightClasses = {
   orange: styles.highlightOrange,

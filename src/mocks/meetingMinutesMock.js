@@ -80,31 +80,31 @@ const emptyMinutes = {
   content: null, version: null, lastEditor: null, updatedAt: null, failedAt: null, publishedAt: null, publishedBy: null,
 }
 
-function buildRecord(id) {
-  const record = { meeting: { ...meeting, meetingId: id }, transcript, minutes: completedMinutes }
+function buildMinutesView(id) {
+  const minutesView = { meeting: { ...meeting, meetingId: id }, transcript, minutes: completedMinutes }
   if (id === 2) {
-    record.transcript = { status: 'PROCESSING', segments: null }
-    record.minutes = { ...emptyMinutes, status: 'PROCESSING' }
+    minutesView.transcript = { status: 'PROCESSING', segments: null }
+    minutesView.minutes = { ...emptyMinutes, status: 'PROCESSING' }
   }
   if (id === 3) {
-    record.minutes = { ...emptyMinutes, status: 'FAILED', failedAt: '2026-12-15T15:42:00', updatedAt: '2026-12-15T15:42:00' }
+    minutesView.minutes = { ...emptyMinutes, status: 'FAILED', failedAt: '2026-12-15T15:42:00', updatedAt: '2026-12-15T15:42:00' }
   }
-  if (id === 4) record.minutes = { ...emptyMinutes, status: 'PENDING' }
+  if (id === 4) minutesView.minutes = { ...emptyMinutes, status: 'PENDING' }
   if (id === 5) {
-    record.meeting = { ...record.meeting, status: 'SCHEDULED', startAt: '2026-12-25T16:30:00', endAt: '2026-12-25T17:30:00' }
-    record.transcript = { status: null, segments: null }
-    record.minutes = { ...emptyMinutes, status: null }
+    minutesView.meeting = { ...minutesView.meeting, status: 'SCHEDULED', startAt: '2026-12-25T16:30:00', endAt: '2026-12-25T17:30:00' }
+    minutesView.transcript = { status: null, segments: null }
+    minutesView.minutes = { ...emptyMinutes, status: null }
   }
   if (id === 6) {
-    record.meeting = { ...record.meeting, status: 'IN_PROGRESS' }
-    record.transcript = { status: null, segments: null }
-    record.minutes = { ...emptyMinutes, status: null }
+    minutesView.meeting = { ...minutesView.meeting, status: 'IN_PROGRESS' }
+    minutesView.transcript = { status: null, segments: null }
+    minutesView.minutes = { ...emptyMinutes, status: null }
   }
-  if (id === 7) record.minutes = { ...completedMinutes, publishedAt: '2026-12-16T10:00:00', publishedBy: { ...meeting.host } }
+  if (id === 7) minutesView.minutes = { ...completedMinutes, publishedAt: '2026-12-16T10:00:00', publishedBy: { ...meeting.host } }
   const viewer = participants.find((participant) => participant.participantId === meeting.host.participantId)
-  const canEdit = record.minutes.status === 'COMPLETED' && !record.minutes.publishedAt
-  record.viewer = { participantId: viewer.participantId, name: viewer.name, canEdit, canPublish: canEdit && viewer.role === 'HOST' }
-  return record
+  const canEdit = minutesView.minutes.status === 'COMPLETED' && !minutesView.minutes.publishedAt
+  minutesView.viewer = { participantId: viewer.participantId, name: viewer.name, canEdit, canPublish: canEdit && viewer.role === 'HOST' }
+  return minutesView
 }
 
 function waitForMock(signal) {
@@ -122,7 +122,7 @@ function waitForMock(signal) {
   })
 }
 
-export async function getMeetingRecordMock(meetingId, { signal } = {}) {
+export async function getMeetingMinutesMock(meetingId, { signal } = {}) {
   await waitForMock(signal)
   if (String(meetingId) === '403') {
     throw { status: 403, code: 'MEETING_ACCESS_DENIED', message: '이 회의의 기록을 볼 권한이 없습니다' }
@@ -130,5 +130,5 @@ export async function getMeetingRecordMock(meetingId, { signal } = {}) {
   if (!['1', '2', '3', '4', '5', '6', '7'].includes(String(meetingId))) {
     throw { status: 404, code: 'MEETING_NOT_FOUND', message: '회의를 찾을 수 없습니다' }
   }
-  return structuredClone(buildRecord(Number(meetingId)))
+  return structuredClone(buildMinutesView(Number(meetingId)))
 }

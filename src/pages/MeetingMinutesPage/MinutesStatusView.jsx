@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx'
-import styles from './MeetingRecordPage.module.css'
+import styles from './MeetingMinutesPage.module.css'
 
-export default function RecordStatus({ icon, iconClass = '', logo = false, spinner = false, title, description, badge, children, isError = false }) {
+export default function MinutesStatusView({ icon, iconClass = '', logo = false, spinner = false, title, description, badge, children, isError = false }) {
   return (
     <div className={styles.state} role={isError ? 'alert' : 'status'}>
       {logo && <span className={styles.logo} aria-hidden="true">M</span>}

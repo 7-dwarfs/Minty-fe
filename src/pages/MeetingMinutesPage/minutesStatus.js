@@ -2,11 +2,11 @@ export function isMinutesInProgress(status) {
   return status === 'PENDING' || status === 'PROCESSING'
 }
 
-export function getRecordView(record) {
-  const meetingStatus = record.meeting.status
+export function getMinutesView(minutesView) {
+  const meetingStatus = minutesView.meeting.status
   if (meetingStatus === 'SCHEDULED') return 'scheduled'
   if (meetingStatus === 'IN_PROGRESS') return 'inProgress'
-  switch (record.minutes?.status) {
+  switch (minutesView.minutes?.status) {
     case 'PENDING': return 'pending'
     case 'PROCESSING': return 'processing'
     case 'COMPLETED': return 'completed'

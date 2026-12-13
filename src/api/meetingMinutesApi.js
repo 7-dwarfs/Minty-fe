@@ -1,10 +1,10 @@
 import axios from 'axios'
 import client, { toApiError, unwrapApiResponse } from './client.js'
-import { getMeetingRecordMock } from '../mocks/meetingRecordMock.js'
+import { getMeetingMinutesMock } from '../mocks/meetingMinutesMock.js'
 
-export async function getMeetingRecord(meetingId, { signal } = {}) {
+export async function getMeetingMinutes(meetingId, { signal } = {}) {
   if (import.meta.env.VITE_USE_MOCK === 'true') {
-    return getMeetingRecordMock(meetingId, { signal })
+    return getMeetingMinutesMock(meetingId, { signal })
   }
 
   try {

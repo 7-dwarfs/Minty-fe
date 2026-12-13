@@ -1,18 +1,18 @@
 import { Link } from 'react-router'
 import Icon from './Icon.jsx'
 import MinutesDocument from './MinutesDocument.jsx'
-import RecordStatus from './RecordStatus.jsx'
-import { daysUntil, formatFailedAt, formatStartNotice } from './formatRecord.js'
+import MinutesStatusView from './MinutesStatusView.jsx'
+import { daysUntil, formatFailedAt, formatStartNotice } from './formatMinutesView.js'
 import { meetingRoomPath } from '../../routes.js'
-import styles from './MeetingRecordPage.module.css'
+import styles from './MeetingMinutesPage.module.css'
 
-function StateContent({ view, record }) {
-  const { meeting, minutes } = record
+function StateContent({ view, minutesView }) {
+  const { meeting, minutes } = minutesView
   switch (view) {
     case 'scheduled': {
       const days = daysUntil(meeting.startAt)
       return (
-        <RecordStatus
+        <MinutesStatusView
           icon="event_upcoming"
           iconClass={styles.iconMuted}
           title="아직 회의가 시작되지 않았어요"
@@ -23,7 +23,7 @@ function StateContent({ view, record }) {
     }
     case 'inProgress':
       return (
-        <RecordStatus
+        <MinutesStatusView
           icon="radio_button_checked"
           iconClass={styles.iconOrange}
           title="회의가 진행 중이에요"
@@ -32,11 +32,11 @@ function StateContent({ view, record }) {
           <Link to={meetingRoomPath(meeting.meetingId)} className={`${styles.stateButton} ${styles.buttonLive}`}>
             <Icon name="login" size={18} />회의실 입장
           </Link>
-        </RecordStatus>
+        </MinutesStatusView>
       )
     case 'pending':
       return (
-        <RecordStatus
+        <MinutesStatusView
           icon="hourglass_top"
           iconClass={styles.iconMuted}
           title="AI 요약을 기다리고 있어요"
@@ -44,11 +44,11 @@ function StateContent({ view, record }) {
         />
       )
     case 'processing':
-      return <RecordStatus logo spinner />
+      return <MinutesStatusView logo spinner />
     case 'failed': {
       const failedAt = formatFailedAt(minutes.failedAt || minutes.updatedAt)
       return (
-        <RecordStatus
+        <MinutesStatusView
           icon="error"
           iconClass={styles.iconRed}
           title="AI 요약에 실패했어요"
@@ -60,16 +60,16 @@ function StateContent({ view, record }) {
           <button type="button" className={`${styles.stateButton} ${styles.buttonDisabled}`} disabled>
             <Icon name="refresh" size={18} />다시 요약하기
           </button>
-        </RecordStatus>
+        </MinutesStatusView>
       )
     }
     default:
-      return <RecordStatus icon="edit_note" iconClass={styles.iconMuted} title="아직 생성된 회의록이 없어요" />
+      return <MinutesStatusView icon="edit_note" iconClass={styles.iconMuted} title="아직 생성된 회의록이 없어요" />
   }
 }
 
-export default function MinutesSection({ record, view }) {
-  const { minutes } = record
+export default function MinutesSection({ minutesView, view }) {
+  const { minutes } = minutesView
   return (
     <>
       <section className={styles.minutesCard} aria-labelledby="minutes-title">
@@ -84,7 +84,7 @@ export default function MinutesSection({ record, view }) {
               <span>수정됨 ({minutes.lastEditor.name})</span>
             </p>}
           </>
-        ) : <StateContent view={view} record={record} />}
+        ) : <StateContent view={view} minutesView={minutesView} />}
       </section>
       {/* 안내 문구는 요약 내용과 헷갈리지 않게 요약 상자 밖에 일반 글자로 둔다. */}
       {view === 'processing' && <p className={styles.processingNotice} role="status">AI가 요약하고 있어요</p>}

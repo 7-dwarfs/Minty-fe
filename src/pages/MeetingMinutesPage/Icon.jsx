@@ -1,4 +1,4 @@
-import styles from './MeetingRecordPage.module.css'
+import styles from './MeetingMinutesPage.module.css'
 
 export default function Icon({ name, size = 18, className = '' }) {
   return (
