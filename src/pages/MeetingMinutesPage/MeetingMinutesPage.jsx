@@ -44,7 +44,7 @@ export default function MeetingMinutesPage() {
           </div>
         </div>
       </header>
-      <main className={styles.content} aria-busy={status === 'loading'}>
+      <div className={styles.content} aria-busy={status === 'loading'}>
         {status === 'loading' && (
           <section className={styles.minutesCard} aria-label="회의 기록 불러오는 중">
             <MinutesStatusView spinner title="회의 기록을 불러오고 있어요" />
@@ -68,7 +68,7 @@ export default function MeetingMinutesPage() {
           </section>
         )}
         {status === 'success' && <MinutesSection minutesView={minutesView} view={view} />}
-      </main>
+      </div>
     </div>
   )
 }

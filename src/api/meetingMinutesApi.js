@@ -9,7 +9,7 @@ export async function getMeetingMinutes(meetingId, { signal } = {}) {
 
   try {
     const response = await client.get(
-      `/api/meetings/${encodeURIComponent(meetingId)}/minutes`,
+      `/meetings/${encodeURIComponent(meetingId)}/minutes`,
       { signal },
     )
     return unwrapApiResponse(response)
