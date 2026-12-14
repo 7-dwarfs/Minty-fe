@@ -1,0 +1,31 @@
+/* 배지 공통: 높이 24 · 좌우 8 · Full · 12px Medium */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-full);
+  font: var(--font-typography-caption-m-medium);
+  white-space: nowrap;
+}
+
+/* 표 안 배지 너비 100(DESIGN.md 고정 크기) */
+.table {
+  width: 100px;
+}
+
+.scheduled {
+  background-color: var(--key-mint-subtle);
+  color: var(--key-deep-mint);
+}
+
+.live {
+  background-color: var(--status-live-subtle);
+  color: var(--key-orange);
+}
+
+.recording {
+  background-color: var(--status-live);
+  color: var(--text-on-primary);
+}

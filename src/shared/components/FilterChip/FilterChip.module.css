@@ -1,0 +1,37 @@
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height-md);
+  /* 좌우 여백과 선택 안 됨 글자 색은 DESIGN.md에 없다 · 확인 필요 */
+  padding-inline: var(--control-padding-x-lg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface);
+  font: var(--font-typography-control-m-regular);
+  color: var(--text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 투명 클릭 영역 48: 위아래로 4씩 늘린다. 칩 사이 8이라 겹치지 않는다 */
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-4)) 0;
+}
+
+.chip:hover:not(.selected) {
+  background-color: var(--bg-subtle);
+}
+
+.selected {
+  border-color: var(--key-deep-mint);
+  background-color: var(--key-deep-mint);
+  color: var(--text-on-primary);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}

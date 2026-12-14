@@ -1,0 +1,45 @@
+/* 칸 사이 간격은 DESIGN.md에 없다 · 확인 필요 */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* SM 32, 테두리 없음, 모서리 MD(컨트롤 공통) */
+.page,
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  font: var(--font-typography-button-m-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.page:hover:not(.current),
+.arrow:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+}
+
+.current {
+  background-color: var(--key-deep-mint);
+  color: var(--text-on-primary);
+}
+
+.page:focus-visible,
+.arrow:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.arrow:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}

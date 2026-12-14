@@ -1,0 +1,41 @@
+/* 48×48 두 칸 · 흰 면 · 회색 테두리 · Raised 그림자. 모서리는 DESIGN.md에 없다 · 확인 필요 */
+.control {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--elevation-raised);
+  overflow: hidden;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: var(--bg-subtle);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--key-deep-mint);
+}
+
+/* 가운데 1px 선: 너비 32, 좌우 8 띄움 */
+.divider {
+  width: 32px;
+  height: 1px;
+  margin-inline: var(--space-8);
+  background-color: var(--border-default);
+}

@@ -1,0 +1,77 @@
+/* 클릭 영역 높이: PC 24(행 높이), 터치 기기 44 */
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 24px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .wrapper {
+    min-height: 44px;
+  }
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 상자 18px · 모서리 SM 4px. 선택 안 됨의 테두리 색은 DESIGN.md에 없다 · 확인 필요 */
+.box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-on-primary);
+}
+
+.check {
+  visibility: hidden;
+}
+
+.wrapper:hover .box {
+  background-color: var(--bg-subtle);
+}
+
+/* 선택: 딥 민트 채움 + 흰 체크 */
+.input:checked + .box {
+  border-color: var(--key-deep-mint);
+  background-color: var(--key-deep-mint);
+}
+
+.input:checked + .box .check {
+  visibility: visible;
+}
+
+.input:focus-visible + .box {
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.label {
+  font: var(--font-typography-control-m-regular);
+  color: var(--text-primary);
+}
+
+.disabled {
+  cursor: not-allowed;
+}
+
+.disabled .box {
+  border-color: var(--border-default);
+  background-color: var(--bg-subtle);
+}
+
+.disabled .label {
+  color: var(--text-disabled);
+}
