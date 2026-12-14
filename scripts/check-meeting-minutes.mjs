@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import axios from 'axios'
 import { createServer } from 'vite'
 import { matchRoutes } from 'react-router'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { getMeetingMinutesMock } from '../src/mocks/meetingMinutesMock.js'
 import { getMinutesView } from '../src/pages/MeetingMinutesPage/minutesStatus.js'
 
@@ -87,6 +89,21 @@ for (const useMock of ['true', 'false']) {
     }
     const list = matchRoutes(router.routes, '/meetings').at(-1).route.element
     assert.equal(list.props.children[1]?.type.name ?? null, useMock === 'true' ? 'MinutesExamples' : null)
+
+    if (useMock === 'true') {
+      // 문서 제목은 페이지 h1·카드 h2 아래 단계(h3부터)로 그리고, 표 머리 칸의 scope는 고정하지 않는다.
+      const { default: MinutesDocument } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/MinutesDocument.jsx')
+      const text = (value) => ({ type: 'text', text: value })
+      const html = renderToStaticMarkup(createElement(MinutesDocument, { content: { type: 'doc', content: [
+        { type: 'heading', attrs: { level: 1 }, content: [text('제목 1')] },
+        { type: 'heading', attrs: { level: 6 }, content: [text('제목 6')] },
+        { type: 'table', content: [{ type: 'tableRow', content: [{ type: 'tableHeader', content: [text('머리')] }] }] },
+      ] } }))
+      assert.match(html, /<h3[^>]*>.*제목 1.*<\/h3>/)
+      assert.match(html, /<h6[^>]*>.*제목 6.*<\/h6>/)
+      assert.doesNotMatch(html, /<h[12][\s>]/)
+      assert.match(html, /<th>/)
+    }
 
     const { getMeetingMinutes } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
     const { default: client, toApiError, unwrapApiResponse } = await server.ssrLoadModule('/src/api/client.js')
@@ -192,6 +209,15 @@ for (const useMock of ['true', 'false']) {
       assert.deepEqual(await rejection(getMeetingMinutes(1)), {
         status: 200, code: 'INVALID_RESPONSE', message: '서버 응답을 읽지 못했습니다', detail: null,
       })
+      // 성공 봉투라도 data가 비었거나 회의 정보가 없으면 같은 응답 형식 오류로 바꾼다.
+      for (const data of [null, {}]) {
+        respond = (config) => reply(config, 200, { status: 200, message: 'OK', data })
+        const emptyError = await rejection(getMeetingMinutes(1))
+        assert.deepEqual(emptyError, {
+          status: 200, code: 'INVALID_RESPONSE', message: '서버 응답을 읽지 못했습니다', detail: null,
+        })
+        assert.deepEqual(getMinutesErrorText(emptyError), RETRYABLE_TEXT)
+      }
       assert.equal(unauthorizedCalls, unauthorizedBefore)
 
       // 진행 중 취소와 미리 취소한 요청 모두 일반 조회 오류로 포장하지 않고 취소 오류로 끝난다.

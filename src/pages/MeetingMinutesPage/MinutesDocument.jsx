@@ -34,7 +34,8 @@ function renderNode(node, key) {
     case 'hardBreak': return <br key={key} />
     case 'paragraph': return <p key={key} className={styles.docParagraph}>{renderChildren(node)}</p>
     case 'heading': {
-      const Tag = `h${Math.min(Math.max(node.attrs?.level ?? 2, 1), 6)}`
+      // 페이지 제목(h1)과 카드 제목(h2) 아래이므로 문서 제목 1단계를 h3부터 그린다. 모양은 docHeading 하나로 같다.
+      const Tag = `h${Math.min(Math.max(node.attrs?.level ?? 2, 1) + 2, 6)}`
       return <Tag key={key} className={styles.docHeading}>{renderChildren(node)}</Tag>
     }
     case 'bulletList': return <ul key={key} className={styles.docList}>{renderChildren(node)}</ul>
@@ -55,7 +56,8 @@ function renderNode(node, key) {
       </div>
     )
     case 'tableRow': return <tr key={key}>{renderChildren(node)}</tr>
-    case 'tableHeader': return <th key={key} scope="col" colSpan={node.attrs?.colspan} rowSpan={node.attrs?.rowspan}>{renderChildren(node)}</th>
+    // 머리 칸은 첫 행이 아닌 첫 열에도 올 수 있어 scope를 고정하지 않고 브라우저 추론에 맡긴다.
+    case 'tableHeader': return <th key={key} colSpan={node.attrs?.colspan} rowSpan={node.attrs?.rowspan}>{renderChildren(node)}</th>
     case 'tableCell': return <td key={key} colSpan={node.attrs?.colspan} rowSpan={node.attrs?.rowspan}>{renderChildren(node)}</td>
     default: return <p key={key} className={styles.docUnsupported}>표시할 수 없는 내용이에요 ({node.type})</p>
   }
