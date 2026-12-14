@@ -1,5 +1,5 @@
+/* 팝오버가 카드 밖으로 나올 수 있게 overflow를 숨기지 않고, 모서리 칸에 같은 둥글기를 준다 */
 .card {
-  overflow: hidden;
   border: 1px solid var(--active-selected-bg);
   border-radius: var(--radius-xl);
   background-color: var(--bg-surface);
@@ -23,6 +23,7 @@
 }
 
 .day {
+  position: relative;
   min-height: 138px;
   display: flex;
   flex-direction: column;
@@ -39,6 +40,14 @@
 
 .week:last-child .day {
   border-bottom: none;
+}
+
+.week:last-child .day:first-child {
+  border-bottom-left-radius: var(--radius-xl);
+}
+
+.week:last-child .day:last-child {
+  border-bottom-right-radius: var(--radius-xl);
 }
 
 /* Hover·Focus: Figma Calendar Day처럼 칸 안쪽에 진한 테두리. Focus는 칸 안의 칩이 포커스를 받을 때 */

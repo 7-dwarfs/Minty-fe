@@ -1,0 +1,149 @@
+/* 날짜 칸 기준으로 놓인다. top은 누른 요소 바로 아래(인라인 style) */
+.popover {
+  position: absolute;
+  z-index: 10;
+  width: 300px;
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  box-shadow: var(--elevation-popover);
+  cursor: default;
+}
+
+/* 가운데 열은 칸 가운데에 맞추고, 일요일·토요일 열은 카드 밖으로 넘치지 않게 칸 끝에 맞춘다 */
+.alignCenter {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.alignStart {
+  left: 0;
+}
+
+.alignEnd {
+  right: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+}
+
+.dayTitle {
+  margin: 0;
+  font: var(--font-typography-label-m-bold);
+  color: var(--text-primary);
+}
+
+.closeButton {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background-color: var(--bg-subtle);
+}
+
+.closeButton:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.closeIcon {
+  font: var(--font-icon-20);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listRow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.time {
+  font: var(--font-typography-caption-l-regular);
+  color: var(--text-tertiary);
+}
+
+.statusBadge {
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font: var(--font-typography-caption-m-medium);
+}
+
+.statusSCHEDULED {
+  background-color: var(--key-mint-subtle);
+  color: var(--key-deep-mint);
+}
+
+.statusIN_PROGRESS {
+  background-color: var(--status-live-subtle);
+  color: var(--status-live);
+}
+
+.meetingTitle {
+  margin: 0 0 var(--space-12);
+  font: var(--font-typography-heading-h5);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.infoList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.infoRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.infoRow dt {
+  font: var(--font-typography-caption-l-regular);
+  color: var(--text-tertiary);
+  line-height: 22px;
+}
+
+/* 장소 값은 말줄임 없이 단어 단위로 줄바꿈(DESIGN.md 장소 값) */
+.infoRow dd {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-primary);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.detailLink {
+  display: block;
+  margin-top: var(--space-16);
+  text-align: right;
+  font: var(--font-typography-button-m-medium);
+  color: var(--key-mint);
+}

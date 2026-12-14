@@ -58,6 +58,28 @@ export function buildMonthWeeks({ year, month }) {
   return weeks;
 }
 
+// 'YYYY-MM-DD' → '12월 10일 목요일'
+export function formatDayTitle(dateKey) {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const weekday = WEEKDAY_LABELS[new Date(year, month - 1, day).getDay()];
+  return `${month}월 ${day}일 ${weekday}요일`;
+}
+
+// 'YYYY-MM-DDTHH:mm:ss' → 'HH:mm'
+export function formatTime(dateTime) {
+  return dateTime.slice(11, 16);
+}
+
+// 회의 일시 → '12월 10일 (목) 10:00 – 11:00'. 날짜가 다르면 끝 날짜도 쓴다.
+export function formatMeetingPeriod(startAt, endAt) {
+  const [, startMonth, startDay] = startAt.slice(0, 10).split('-').map(Number);
+  const weekday = WEEKDAY_LABELS[new Date(startAt.slice(0, 10).replace(/-/g, '/')).getDay()];
+  const start = `${startMonth}월 ${startDay}일 (${weekday}) ${formatTime(startAt)}`;
+  if (startAt.slice(0, 10) === endAt.slice(0, 10)) return `${start} – ${formatTime(endAt)}`;
+  const [, endMonth, endDay] = endAt.slice(0, 10).split('-').map(Number);
+  return `${start} – ${endMonth}월 ${endDay}일 ${formatTime(endAt)}`;
+}
+
 // 화면에 보이는 첫 날과 마지막 날. 캘린더 API의 from·to로 쓴다.
 export function getVisibleRange(weeks) {
   const lastWeek = weeks[weeks.length - 1];
