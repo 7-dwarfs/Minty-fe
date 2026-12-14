@@ -1,8 +1,26 @@
 import assert from 'node:assert/strict'
+import axios from 'axios'
 import { createServer } from 'vite'
 import { matchRoutes } from 'react-router'
 import { getMeetingMinutesMock } from '../src/mocks/meetingMinutesMock.js'
 import { getMinutesView } from '../src/pages/MeetingMinutesPage/minutesStatus.js'
+
+// 실제 자격증명 대신 의미 없는 가짜 문자열로 공통 getter의 Bearer 전달만 확인한다.
+const FAKE_TOKEN_A = 'fake-token-a'
+const FAKE_TOKEN_B = 'fake-token-b'
+const LOGIN_TEXT = { title: '로그인이 필요해요', description: '다시 로그인한 뒤 이용해 주세요.', retryable: false }
+const RETRYABLE_TEXT = { title: '회의 기록을 불러오지 못했어요', description: '잠시 후 다시 시도해 주세요.', retryable: true }
+
+// Axios 기본 어댑터처럼 2xx가 아니면 응답을 담은 AxiosError로 거절한다.
+function reply(config, status, data, contentType = 'application/json') {
+  const response = { status, statusText: String(status), headers: { 'content-type': contentType }, config, data }
+  if (config.validateStatus(status)) return response
+  const code = status >= 500 ? axios.AxiosError.ERR_BAD_RESPONSE : axios.AxiosError.ERR_BAD_REQUEST
+  throw new axios.AxiosError(`Request failed with status code ${status}`, code, config, {}, response)
+}
+
+const failure = (status, code, detail = null) => ({ status, message: '요청에 실패했습니다', data: { code, detail } })
+const rejection = (promise) => promise.then(() => assert.fail('request should reject'), (error) => error)
 
 const views = await Promise.all([1, 2, 3, 4, 5, 6, 7].map((id) => getMeetingMinutesMock(id)))
 const transcriptStatuses = ['DONE', 'PROCESSING', 'FAILED', 'DONE', null, null, 'DONE']
@@ -39,6 +57,7 @@ for (const useMock of ['true', 'false']) {
     define: {
       'import.meta.env.VITE_USE_MOCK': JSON.stringify(useMock),
       'import.meta.env.VITE_API_BASE_URL': JSON.stringify('/api'),
+      // JWT 전환 전 설정이 남아 있어도 X-Member-Id를 보내지 않는지 확인하려고 값을 둔다.
       'import.meta.env.VITE_DEV_MEMBER_ID': JSON.stringify('1'),
     },
     server: { middlewareMode: true, watch: null },
@@ -70,29 +89,168 @@ for (const useMock of ['true', 'false']) {
     assert.equal(list.props.children[1]?.type.name ?? null, useMock === 'true' ? 'MinutesExamples' : null)
 
     const { getMeetingMinutes } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
-    const { default: client } = await server.ssrLoadModule('/src/api/client.js')
-    let requests = 0
+    const { default: client, toApiError, unwrapApiResponse } = await server.ssrLoadModule('/src/api/client.js')
+    const sharedApi = await server.ssrLoadModule('/src/shared/api/index.js')
+    const { getMinutesErrorText } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/minutesErrorText.js')
+    // 회의록 전용 인스턴스를 만들지 않고 공통 apiClient와 그 인증 훅을 그대로 쓴다.
+    assert.equal(client, sharedApi.apiClient)
+    let token = FAKE_TOKEN_A
+    let unauthorizedCalls = 0
+    sharedApi.setAuthTokenGetter(() => token)
+    sharedApi.setUnauthorizedHandler(() => {
+      unauthorizedCalls += 1
+    })
+    const requests = []
+    let respond = (config) => reply(config, 200, { status: 200, message: 'OK', data: views[6] })
     client.defaults.adapter = async (config) => {
-      requests += 1
-      assert.equal(client.getUri(config), '/api/meetings/1/minutes')
-      assert.equal(config.headers.get('X-Member-Id'), '1')
-      return {
-        status: 200, statusText: 'OK', config,
-        headers: { 'content-type': 'application/json' },
-        data: { status: 200, message: 'OK', data: views[6] },
-      }
+      requests.push({
+        uri: client.getUri(config),
+        authorization: config.headers.get('Authorization') ?? null,
+        memberId: config.headers.get('X-Member-Id') ?? null,
+      })
+      return respond(config)
     }
+    const lastRequest = () => requests.at(-1)
     const result = await getMeetingMinutes(1)
-    assert.equal(requests, useMock === 'true' ? 0 : 1)
+    assert.equal(requests.length, useMock === 'true' ? 0 : 1)
     assert.equal(result.minutes.content.type, 'doc')
     assert.equal(result.transcript.status, 'DONE')
+    if (useMock === 'true') {
+      // 목업은 HTTP를 보내지 않으므로 토큰 getter와 공통 401 처리기를 거치지 않는다.
+      await assert.rejects(getMeetingMinutes(403), { status: 403, code: 'MEETING_ACCESS_DENIED' })
+      assert.equal(requests.length, 0)
+      assert.equal(unauthorizedCalls, 0)
+    }
     if (useMock === 'false') {
       assert.equal(result.viewer.canEdit, false)
       assert.equal(result.minutes.publishedAt, views[6].minutes.publishedAt)
+      // /api 접두사는 한 번만 붙고, 토큰은 공통 getter에서 Bearer로 오며 구 회원 헤더는 없다.
+      assert.deepEqual(lastRequest(), { uri: '/api/meetings/1/minutes', authorization: `Bearer ${FAKE_TOKEN_A}`, memberId: null })
+
+      // getter를 요청마다 다시 읽으므로 토큰이 바뀌면 다음 요청에 바로 반영된다.
+      token = FAKE_TOKEN_B
+      await getMeetingMinutes(1)
+      assert.equal(lastRequest().authorization, `Bearer ${FAKE_TOKEN_B}`)
+
+      // 토큰이 없거나 공백이거나 getter가 실패하거나 등록되지 않으면 Authorization을 보내지 않는다.
+      for (const missing of [null, undefined, '', '   ']) {
+        token = missing
+        await getMeetingMinutes(1)
+        assert.deepEqual(lastRequest(), { uri: '/api/meetings/1/minutes', authorization: null, memberId: null })
+      }
+      sharedApi.setAuthTokenGetter(() => {
+        throw new Error('login store is not ready')
+      })
+      await getMeetingMinutes(1)
+      assert.equal(lastRequest().authorization, null)
+      sharedApi.setAuthTokenGetter(null)
+      await getMeetingMinutes(1)
+      assert.equal(lastRequest().authorization, null)
+      assert.ok(requests.every((request) => request.memberId === null))
+      token = FAKE_TOKEN_A
+      sharedApi.setAuthTokenGetter(() => token)
+
+      // 401은 code와 관계없이 로그인 안내이고, 공통 처리기는 요청당 한 번만 불린다.
+      const unauthorizedCases = [
+        [failure(401, 'UNAUTHORIZED', ''), 'UNAUTHORIZED', '요청에 실패했습니다', ''],
+        [failure(401, 'TOKEN_EXPIRED', ''), 'TOKEN_EXPIRED', '요청에 실패했습니다', ''],
+        [failure(401, 'INVALID_TOKEN', ''), 'INVALID_TOKEN', '요청에 실패했습니다', ''],
+        [failure(401, 'OTHER_AUTH_ERROR', null), 'OTHER_AUTH_ERROR', '요청에 실패했습니다', null],
+        ['<!doctype html><title>401</title>', 'ERR_BAD_REQUEST', 'Request failed with status code 401', null, 'text/html'],
+      ]
+      for (const [body, code, message, detail, contentType] of unauthorizedCases) {
+        respond = (config) => reply(config, 401, body, contentType)
+        const before = unauthorizedCalls
+        const error = await rejection(getMeetingMinutes(1))
+        assert.deepEqual(error, { status: 401, code, message, detail })
+        assert.equal(unauthorizedCalls - before, 1, `401 handler once: ${code}`)
+        assert.deepEqual(getMinutesErrorText(error), LOGIN_TEXT)
+        assert.ok(!JSON.stringify(error).includes('fake-token'))
+      }
+
+      // 403·404 등은 data.code·data.detail·상태를 보존하고 공통 401 처리기를 부르지 않는다.
+      const errorCases = [
+        [403, 'MEETING_ACCESS_DENIED', null, { title: '이 회의의 기록을 볼 수 없어요', description: '열람 권한이 없는 회의예요.', retryable: false }],
+        [404, 'MEETING_NOT_FOUND', null, { title: '회의를 찾을 수 없어요', description: '삭제되었거나 없는 회의예요.', retryable: false }],
+        [400, 'INVALID_INPUT', 'meetingId', { title: '잘못된 요청이에요', description: '주소를 다시 확인해 주세요.', retryable: false }],
+        [500, 'INTERNAL_ERROR', null, RETRYABLE_TEXT],
+      ]
+      const unauthorizedBefore = unauthorizedCalls
+      for (const [status, code, detail, text] of errorCases) {
+        respond = (config) => reply(config, status, failure(status, code, detail))
+        const error = await rejection(getMeetingMinutes(1))
+        assert.deepEqual(error, { status, code, message: '요청에 실패했습니다', detail })
+        assert.deepEqual(getMinutesErrorText(error), text)
+      }
+      respond = (config) => {
+        throw new axios.AxiosError('Network Error', axios.AxiosError.ERR_NETWORK, config, {})
+      }
+      const networkError = await rejection(getMeetingMinutes(1))
+      assert.deepEqual(networkError, { status: 0, code: 'ERR_NETWORK', message: 'Network Error', detail: null })
+      assert.deepEqual(getMinutesErrorText(networkError), RETRYABLE_TEXT)
+      respond = (config) => reply(config, 200, { message: 'OK' })
+      assert.deepEqual(await rejection(getMeetingMinutes(1)), {
+        status: 200, code: 'INVALID_RESPONSE', message: '서버 응답을 읽지 못했습니다', detail: null,
+      })
+      assert.equal(unauthorizedCalls, unauthorizedBefore)
+
+      // 진행 중 취소와 미리 취소한 요청 모두 일반 조회 오류로 포장하지 않고 취소 오류로 끝난다.
+      let adapterStarted
+      const started = new Promise((resolve) => {
+        adapterStarted = resolve
+      })
+      respond = (config) => new Promise((_, reject) => {
+        config.signal.addEventListener('abort', () => reject(new axios.CanceledError(undefined, config)), { once: true })
+        adapterStarted()
+      })
+      const inFlight = new AbortController()
+      const pendingRequest = getMeetingMinutes(1, { signal: inFlight.signal })
+      await started
+      inFlight.abort()
+      const canceled = await rejection(pendingRequest)
+      assert.ok(axios.isCancel(canceled))
+      const early = new AbortController()
+      early.abort()
+      assert.ok(axios.isCancel(await rejection(getMeetingMinutes(1, { signal: early.signal }))))
+      assert.equal(unauthorizedCalls, unauthorizedBefore)
+
+      // HTTP 200이어도 HTML이면 API_RESPONSE_NOT_JSON으로 거절하고, 개발 로그에 토큰을 남기지 않는다.
+      respond = (config) => reply(config, 200, '<!doctype html><html></html>', 'text/html; charset=utf-8')
+      const logged = []
+      const consoleError = console.error
+      console.error = (...args) => logged.push(args)
+      let htmlError
+      try {
+        htmlError = await rejection(getMeetingMinutes(1))
+      } finally {
+        console.error = consoleError
+      }
+      assert.equal(htmlError.status, 200)
+      assert.equal(htmlError.code, 'API_RESPONSE_NOT_JSON')
+      assert.equal(htmlError.detail, null)
+      assert.ok(htmlError.message.includes('HTML for /api/meetings/1/minutes.'))
+      assert.equal(logged.length, 1)
+      assert.ok(!JSON.stringify(logged).includes('fake-token'))
+      assert.deepEqual(getMinutesErrorText(htmlError), RETRYABLE_TEXT)
+      const blobResponse = { status: 200, config: { responseType: 'blob' }, headers: { 'content-type': 'text/html' }, data: { status: 200, data: 'blob' } }
+      assert.equal(unwrapApiResponse(blobResponse), 'blob')
+
+      // 후속 #20·#13처럼 client를 직접 부르고 toApiError로 바꾸는 사용법도 공통 정규화 뒤 같은 값을 얻는다.
+      respond = (config) => reply(config, 401, failure(401, 'TOKEN_EXPIRED', ''))
+      const normalized = await rejection(client.get('/meetings/1/minutes'))
+      assert.equal(normalized.status, 401)
+      assert.deepEqual(toApiError(normalized), { status: 401, code: 'TOKEN_EXPIRED', message: '요청에 실패했습니다', detail: '' })
+      const parsedBlobError = toApiError({ ...normalized, response: { status: 401, data: failure(401, 'INVALID_TOKEN', '') } })
+      assert.equal(parsedBlobError.code, 'INVALID_TOKEN')
+      respond = () => assert.fail('pre-aborted request should not reach the adapter')
+      const sharedCancel = await rejection(client.get('/meetings/1/minutes', { signal: early.signal }))
+      assert.ok(axios.isCancel(toApiError(sharedCancel)))
     }
+    sharedApi.setAuthTokenGetter(null)
+    sharedApi.setUnauthorizedHandler(null)
   } finally {
     router?.dispose()
     await server.close()
   }
 }
-console.log('PASS: transcript contract, minutes/permissions, errors/cancellation, common routes, mock/API modes and /api prefix')
+console.log('PASS: transcript contract, minutes/permissions, errors/cancellation, common routes, mock/API modes, /api prefix, shared Bearer getter, 401 handling and HTML guard')
