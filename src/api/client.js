@@ -1,9 +1,8 @@
 import axios from 'axios'
 import { apiClient } from '../shared/api/index.js'
 
-// TODO(#7): 로그인 연동 후 Authorization 헤더(JWT)로 교체
-// 완료(#19, BE #91·#46): X-Member-Id와 VITE_DEV_MEMBER_ID를 쓰지 않는다. 공통 apiClient가 setAuthTokenGetter에 등록된
-// getter를 요청마다 읽어 Authorization: Bearer를 붙이며, getter 등록과 401 처리기 연결은 로그인 FE #5가 맡는다.
+// 인증은 공통 apiClient가 맡는다. setAuthTokenGetter에 등록된 getter를 요청마다 읽어 Authorization: Bearer를 붙이며,
+// getter 등록과 401 처리기 연결은 로그인 기능(#5)이 한다.
 // 공통 인스턴스에 인터셉터를 더하지 않고 회의록 응답 처리는 아래 함수에서만 한다.
 const client = apiClient
 

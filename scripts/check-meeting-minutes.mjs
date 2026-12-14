@@ -59,7 +59,7 @@ for (const useMock of ['true', 'false']) {
     define: {
       'import.meta.env.VITE_USE_MOCK': JSON.stringify(useMock),
       'import.meta.env.VITE_API_BASE_URL': JSON.stringify('/api'),
-      // JWT 전환 전 설정이 남아 있어도 X-Member-Id를 보내지 않는지 확인하려고 값을 둔다.
+      // VITE_DEV_MEMBER_ID가 남아 있어도 X-Member-Id를 보내지 않는지 확인하려고 값을 둔다.
       'import.meta.env.VITE_DEV_MEMBER_ID': JSON.stringify('1'),
     },
     server: { middlewareMode: true, watch: null },
@@ -261,7 +261,7 @@ for (const useMock of ['true', 'false']) {
       const blobResponse = { status: 200, config: { responseType: 'blob' }, headers: { 'content-type': 'text/html' }, data: { status: 200, data: 'blob' } }
       assert.equal(unwrapApiResponse(blobResponse), 'blob')
 
-      // 후속 #20·#13처럼 client를 직접 부르고 toApiError로 바꾸는 사용법도 공통 정규화 뒤 같은 값을 얻는다.
+      // client를 직접 부르고 toApiError로 바꾸는 사용법도 공통 정규화 뒤 같은 값을 얻는다.
       respond = (config) => reply(config, 401, failure(401, 'TOKEN_EXPIRED', ''))
       const normalized = await rejection(client.get('/meetings/1/minutes'))
       assert.equal(normalized.status, 401)
