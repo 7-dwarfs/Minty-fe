@@ -3,45 +3,6 @@
   min-height: 100dvh;
 }
 
-.rail {
-  width: 240px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-24);
-  padding: var(--space-24) var(--space-16);
-  background-color: var(--rail-bg);
-  color: var(--rail-icon);
-}
-
-.brand {
-  font: var(--font-title-l-22-semibold);
-  color: var(--rail-icon);
-}
-
-.nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.navLink {
-  display: block;
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-md);
-  color: var(--rail-icon);
-  text-decoration: none;
-  font: var(--font-title-s-16-semibold);
-}
-
-.navLink:hover {
-  background-color: var(--rail-active-bg);
-}
-
-.navLinkActive {
-  background-color: var(--rail-active-bg);
-}
-
 .column {
   flex: 1;
   min-width: 0;
@@ -50,36 +11,29 @@
   background-color: var(--bg-page);
 }
 
-.header {
-  height: 64px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  padding-inline: var(--space-24);
-  background-color: var(--bg-surface);
-  border-bottom: 1px solid var(--border-default);
-}
-
-.headerTitle {
-  font: var(--font-title-s-16-semibold);
-  color: var(--text-primary);
-}
-
 .main {
   flex: 1;
-  overflow-y: auto;
-  padding: var(--space-24);
+  padding: var(--space-24) var(--space-32);
 }
 
+.mainWide {
+  padding-inline: var(--space-40);
+}
+
+/* Figma: Minty/Layout/Footer */
 .footer {
-  height: 47px;
   flex-shrink: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  padding-inline: var(--space-24);
+  justify-content: space-between;
+  padding: var(--space-16) var(--space-32);
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-default);
-  font: var(--font-caption-13-regular);
-  color: var(--text-secondary);
+}
+
+.copyright {
+  margin: 0;
+  font: var(--font-typography-caption-m-regular);
+  color: var(--text-tertiary);
 }
