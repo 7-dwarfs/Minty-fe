@@ -148,4 +148,49 @@
   --elevation-raised: 0px 4px 12px 0px #0000001F;
   --elevation-raised-strong: 0px 4px 12px 0px #0000002E;
   --elevation-focus-ring-neutral: 0px 0px 0px 2px #FFFFFF, 0px 0px 0px 3px #868686;
+
+  /* 이전 이름 (삭제 예정): 이전 tokens.css를 쓰는 코드가 깨지지 않게 잠시 둔다. 새 코드는 위의 이름을 쓴다.
+     Figma에 같은 역할이 있으면 새 변수를 가리키고, 없으면 이전 값을 그대로 둔다. */
+  --font-body-16-bold: var(--font-typography-heading-h5);
+  --font-body-16-medium: var(--font-typography-body-l-medium);
+  --font-body-16-regular: var(--font-typography-body-l-regular);
+  --font-body-l-15-bold: var(--font-docs-body-15-bold);
+  --font-body-l-15-medium: var(--font-typography-navigation-menu);
+  --font-body-l-15-regular: var(--font-docs-body-15-regular);
+  --font-body-m-14-bold: var(--font-typography-label-m-bold);
+  --font-body-m-14-regular: var(--font-typography-body-m-regular);
+  --font-caption-13-medium: var(--font-typography-caption-l-medium);
+  --font-caption-13-regular: var(--font-typography-caption-l-regular);
+  --font-display-56-bold: var(--font-docs-display-56);
+  --font-display-64-bold: var(--font-typography-display-hero);
+  --font-heading-24-bold: var(--font-typography-heading-h2);
+  --font-heading-xl-40-bold: var(--font-docs-heading-40);
+  --font-headline-28-bold: var(--font-typography-heading-h1);
+  --font-icon-18: 400 18px/18px var(--font-family-icon);
+  --font-icon-22: 400 22px/22px var(--font-family-icon);
+  --font-icon-26: 400 26px/26px var(--font-family-icon);
+  --font-icon-32: 400 32px/32px var(--font-family-icon);
+  --font-icon-44: 400 44px/44px var(--font-family-icon);
+  --font-label-14-medium: var(--font-typography-label-m-medium);
+  --font-lead-20-regular: var(--font-docs-lead-20);
+  --font-lead-24-regular: var(--font-typography-display-lead);
+  --font-small-12-bold: var(--font-typography-caption-m-bold);
+  --font-small-12-medium: var(--font-typography-caption-m-medium);
+  --font-small-12-regular: var(--font-typography-caption-m-regular);
+  --font-title-l-22-semibold: var(--font-typography-heading-h3);
+  --font-title-m-18-bold: var(--font-typography-heading-h4);
+  --font-title-m-18-medium: 500 18px/26px var(--font-family);
+  --font-title-m-18-regular: var(--font-docs-body-18-regular);
+  --font-title-s-16-medium: var(--font-typography-body-l-medium);
+  --font-title-s-16-semibold: var(--font-typography-heading-h5);
+  --github: var(--brand-github);
+  --kakao: var(--brand-kakao);
+  --on-kakao: var(--brand-kakao-text);
+  --space-10: 10px;
+  --space-14: 14px;
+  --space-18: 18px;
+  --space-28: 28px;
+  --status-live-bg: var(--status-live);
+  --status-live-text: var(--text-on-primary);
+  --text-on-brand: var(--text-on-primary);
 }
