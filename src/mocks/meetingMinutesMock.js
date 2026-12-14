@@ -20,17 +20,11 @@ const meeting = {
 
 const transcript = {
   status: 'DONE',
-  segments: [
+  content: [
     '오늘은 서비스 출시 준비 상황을 공유하고 다음 주 실행 과제를 정하겠습니다.',
     '회의 예약 화면의 기본 흐름을 완성했습니다. 이번 주에 사용성을 점검하겠습니다.',
     '실행 과제에는 담당자와 기한을 함께 표시하겠습니다.',
-  ].map((content, index) => ({
-    segmentId: index + 101,
-    recordingId: 21,
-    startMs: index * 62000,
-    endMs: index * 62000 + 5200,
-    content,
-  })),
+  ].join('\n'),
 }
 
 const text = (value) => ({ type: 'text', text: value })
@@ -83,21 +77,22 @@ const emptyMinutes = {
 function buildMinutesView(id) {
   const minutesView = { meeting: { ...meeting, meetingId: id }, transcript, minutes: completedMinutes }
   if (id === 2) {
-    minutesView.transcript = { status: 'PROCESSING', segments: null }
+    minutesView.transcript = { status: 'PROCESSING', content: null }
     minutesView.minutes = { ...emptyMinutes, status: 'PROCESSING' }
   }
   if (id === 3) {
+    minutesView.transcript = { status: 'FAILED', content: null }
     minutesView.minutes = { ...emptyMinutes, status: 'FAILED', failedAt: '2026-12-15T15:42:00', updatedAt: '2026-12-15T15:42:00' }
   }
   if (id === 4) minutesView.minutes = { ...emptyMinutes, status: 'PENDING' }
   if (id === 5) {
     minutesView.meeting = { ...minutesView.meeting, status: 'SCHEDULED', startAt: '2026-12-25T16:30:00', endAt: '2026-12-25T17:30:00' }
-    minutesView.transcript = { status: null, segments: null }
+    minutesView.transcript = { status: null, content: null }
     minutesView.minutes = { ...emptyMinutes, status: null }
   }
   if (id === 6) {
     minutesView.meeting = { ...minutesView.meeting, status: 'IN_PROGRESS' }
-    minutesView.transcript = { status: null, segments: null }
+    minutesView.transcript = { status: null, content: null }
     minutesView.minutes = { ...emptyMinutes, status: null }
   }
   if (id === 7) minutesView.minutes = { ...completedMinutes, publishedAt: '2026-12-16T10:00:00', publishedBy: { ...meeting.host } }
