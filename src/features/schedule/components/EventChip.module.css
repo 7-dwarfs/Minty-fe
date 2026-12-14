@@ -1,16 +1,15 @@
 .chip {
   width: 100%;
   min-width: 0;
-  height: 32px;
   display: flex;
   align-items: center;
-  gap: var(--space-6);
-  padding: 0 var(--space-12);
-  border: 1px solid var(--border-default);
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--active-selected-bg);
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  font: var(--font-typography-caption-l-regular);
+  font: var(--font-typography-body-m-regular);
   text-align: left;
   cursor: pointer;
 }
@@ -25,7 +24,7 @@
 }
 
 .host {
-  font: var(--font-typography-caption-l-bold);
+  font: var(--font-typography-label-m-bold);
 }
 
 /* event-dot: 일정 색은 칩 앞 8px 점에만 쓴다(DESIGN.md swatch-event) */

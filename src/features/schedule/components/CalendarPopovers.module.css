@@ -5,7 +5,7 @@
   width: 300px;
   padding: var(--space-16);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   box-shadow: var(--elevation-popover);
   cursor: default;
@@ -77,7 +77,7 @@
 
 .listRow {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-8);
 }
