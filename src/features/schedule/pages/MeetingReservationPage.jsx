@@ -33,6 +33,7 @@ const INITIAL_FORM = {
   attendees: [HOST],
   meetingType: 'internal',
   roomId: '',
+  placeId: '',
   agenda: '',
 };
 
@@ -44,24 +45,52 @@ function isUntouched(form) {
     form.startTime === '' &&
     form.endTime === '' &&
     form.attendees.length === 1 &&
+    form.meetingType === 'internal' &&
     form.roomId === '' &&
+    form.placeId === '' &&
     form.agenda === ''
   );
+}
+
+function validateReservation(form) {
+  const errors = {};
+
+  if (form.title.trim() === '') errors.title = '회의명을 입력해 주세요.';
+
+  if (!form.date || !form.startTime || !form.endTime) {
+    errors.dateTime = '회의 일시를 선택해 주세요.';
+  } else if (form.endTime <= form.startTime) {
+    errors.dateTime = '종료 시간은 시작 시간 이후로 설정해 주세요.';
+  }
+
+  if (!form.attendees.some((attendee) => attendee.id !== HOST.id)) {
+    errors.attendees = '참여자를 선택해 주세요.';
+  }
+
+  const locationId = form.meetingType === 'internal' ? form.roomId : form.placeId;
+  if (!locationId) {
+    errors.location = '회의 장소를 선택해 주세요.';
+  }
+
+  return errors;
 }
 
 export default function MeetingReservationPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL_FORM);
   const [attendeeQuery, setAttendeeQuery] = useState('');
+  const [validationAttempted, setValidationAttempted] = useState(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
+  const validationErrors = validationAttempted ? validateReservation(form) : {};
 
   function updateForm(key, value) {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
   // 참여자 검색칸(공통 SearchField)이 안에 <form>을 쓰므로 화면 전체를 <form>으로 감싸지 않고,
-  // 「회의 예약하기」 버튼이 직접 제출한다. 입력 검증은 다음 단계, 예약 요청은 #11에서 붙인다.
+  // 「회의 예약하기」 버튼이 직접 검증한다. 예약 요청은 #11에서 붙인다.
   function handleSubmit() {
+    setValidationAttempted(true);
   }
 
   return (
@@ -88,9 +117,10 @@ export default function MeetingReservationPage() {
               placeholder="회의명을 입력해 주세요"
               value={form.title}
               onChange={(event) => updateForm('title', event.target.value)}
+              error={validationErrors.title}
             />
 
-            <FormField label="일시" required>
+            <FormField label="일시" required error={validationErrors.dateTime}>
               <div className={styles.dateTime}>
                 <DateField value={form.date} onChange={(value) => updateForm('date', value)} />
                 <div className={styles.time}>
@@ -126,6 +156,7 @@ export default function MeetingReservationPage() {
                 value={attendeeQuery}
                 onChange={(event) => setAttendeeQuery(event.target.value)}
                 onClear={() => setAttendeeQuery('')}
+                error={validationErrors.attendees}
               />
               <ul className={styles.attendees}>
                 {form.attendees.map((attendee) => (
@@ -148,9 +179,14 @@ export default function MeetingReservationPage() {
               </FormField>
               {/* 외부 회의(장소 검색·상세 위치)는 다음 단계에서 붙인다. */}
               {form.meetingType === 'internal' && (
-                <FormField label="회의실" required>
+                <FormField label="회의실" required error={validationErrors.location}>
                   {(labelId) => <RoomSelect labelledBy={labelId} />}
                 </FormField>
+              )}
+              {form.meetingType === 'external' && validationErrors.location && (
+                <p className={styles.locationError} role="alert">
+                  {validationErrors.location}
+                </p>
               )}
             </div>
 

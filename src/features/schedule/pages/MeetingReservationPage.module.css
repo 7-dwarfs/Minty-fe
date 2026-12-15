@@ -115,6 +115,12 @@
   gap: var(--space-24);
 }
 
+.locationError {
+  margin: 0;
+  font: var(--font-typography-control-m-regular);
+  color: var(--status-danger);
+}
+
 .optional {
   margin-left: var(--space-4);
   font: var(--font-typography-caption-m-regular);

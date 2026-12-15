@@ -22,3 +22,9 @@
   font: var(--font-typography-caption-m-regular);
   color: var(--text-tertiary);
 }
+
+.error {
+  margin: 0;
+  font: var(--font-typography-control-m-regular);
+  color: var(--status-danger);
+}
