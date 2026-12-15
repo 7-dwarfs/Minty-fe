@@ -41,6 +41,16 @@
   height: var(--control-height-lg);
 }
 
+/* 브라우저 기본 지우기(파란 ×)는 숨기고 onClear 버튼을 쓴다 */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* 지우기 버튼 자리: 오른쪽 16 + 아이콘 20 + 간격 8 */
+.withClear .input {
+  padding-right: calc(var(--control-padding-x-lg) + 20px + var(--control-gap-lg));
+}
+
 .input::placeholder {
   color: var(--text-tertiary);
 }
@@ -68,6 +78,15 @@
 .submit:focus-visible {
   outline: none;
   box-shadow: var(--elevation-focus-ring);
+}
+
+/* 지우기 버튼 자리: 공통 IconButton(md 40, muted, 아이콘 20). 아이콘이 Figma처럼 오른쪽 16에 오도록
+   클릭 영역을 오른쪽 6에 둔다(16 - (40 - 20) / 2) */
+.clear {
+  position: absolute;
+  right: var(--space-6);
+  z-index: 1;
+  display: flex;
 }
 
 .error {
