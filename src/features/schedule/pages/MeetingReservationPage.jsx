@@ -10,8 +10,10 @@ import Textarea from '@/shared/components/Textarea';
 import DateField from '../components/DateField.jsx';
 import FormField from '../components/FormField.jsx';
 import MeetingTypeOptions from '../components/MeetingTypeOptions.jsx';
+import PlaceSearch from '../components/PlaceSearch.jsx';
 import ReservationPreview from '../components/ReservationPreview.jsx';
 import RoomSelect from '../components/RoomSelect.jsx';
+import SelectedPlaceCard from '../components/SelectedPlaceCard.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import { TIME_OPTIONS } from '../utils/reservation.js';
 import styles from './MeetingReservationPage.module.css';
@@ -33,9 +35,13 @@ const INITIAL_FORM = {
   attendees: [HOST],
   meetingType: 'internal',
   roomId: '',
-  placeId: '',
+  place: null,
+  placeDetail: '',
   agenda: '',
 };
+
+// DESIGN.md: 상세 위치·안내는 최대 30자
+const PLACE_DETAIL_MAX_LENGTH = 30;
 
 // 처음 상태에서 아무것도 바꾸지 않았는지. Figma는 빈 폼에서만 「회의 예약하기」를 비활성으로 둔다.
 function isUntouched(form) {
@@ -47,7 +53,8 @@ function isUntouched(form) {
     form.attendees.length === 1 &&
     form.meetingType === 'internal' &&
     form.roomId === '' &&
-    form.placeId === '' &&
+    form.place === null &&
+    form.placeDetail === '' &&
     form.agenda === ''
   );
 }
@@ -67,8 +74,8 @@ function validateReservation(form) {
     errors.attendees = '참여자를 선택해 주세요.';
   }
 
-  const locationId = form.meetingType === 'internal' ? form.roomId : form.placeId;
-  if (!locationId) {
+  const hasLocation = form.meetingType === 'internal' ? Boolean(form.roomId) : Boolean(form.place);
+  if (!hasLocation) {
     errors.location = '회의 장소를 선택해 주세요.';
   }
 
@@ -177,16 +184,33 @@ export default function MeetingReservationPage() {
                   />
                 )}
               </FormField>
-              {/* 외부 회의(장소 검색·상세 위치)는 다음 단계에서 붙인다. */}
               {form.meetingType === 'internal' && (
                 <FormField label="회의실" required error={validationErrors.location}>
                   {(labelId) => <RoomSelect labelledBy={labelId} />}
                 </FormField>
               )}
-              {form.meetingType === 'external' && validationErrors.location && (
-                <p className={styles.locationError} role="alert">
-                  {validationErrors.location}
-                </p>
+              {form.meetingType === 'external' && (
+                <>
+                  <FormField label="장소" required>
+                    <PlaceSearch
+                      onSelect={(place) => updateForm('place', place)}
+                      error={validationErrors.location}
+                    />
+                    {form.place && <SelectedPlaceCard place={form.place} />}
+                  </FormField>
+                  {/* placeholder 문구는 Figma에서 확인하지 못해 정한 값 · 확인 필요 */}
+                  <TextField
+                    label={
+                      <>
+                        상세 위치 · 안내<span className={styles.optional}>(선택)</span>
+                      </>
+                    }
+                    placeholder="예: 2층 창가 자리"
+                    maxLength={PLACE_DETAIL_MAX_LENGTH}
+                    value={form.placeDetail}
+                    onChange={(event) => updateForm('placeDetail', event.target.value)}
+                  />
+                </>
               )}
             </div>
 
