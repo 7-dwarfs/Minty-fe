@@ -29,7 +29,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | `Icon` | 일반 아이콘 하나(Material Symbols) | `name`, `size` 12·16·20·24·48, `filled` | — | Typography 아이콘 |
 | `Logo` | 사이드바·로그인·가입·송출 멈춘 화상회의 | `size` md·sm(28), `tone` onDark·onLight, `withName` | — | `logo` |
 
-- 로고·카메라·지도 핀·도메인 아이콘은 SVG 자산을 써야 하지만 저장소에 파일이 없다. `Logo`는 같은 크기의 자리 표시(글자 M)다. 일반 아이콘은 이미지로 내보내지 않고 `Icon`을 쓴다.
+- 로고·카메라·지도 핀·도메인 아이콘은 SVG 자산을 쓴다. `Logo`의 어두운 바탕(onDark)은 `src/shared/assets/logo/`의 심볼·이름 SVG를 쓰고, 흰 바탕(onLight)은 자산이 없어 같은 크기의 자리 표시(글자 M)다. 카메라·지도 핀·도메인 아이콘은 아직 파일이 없다. 일반 아이콘은 이미지로 내보내지 않고 `Icon`을 쓴다.
 
 ### Components
 
@@ -179,7 +179,7 @@ git grep -n "확인 필요" -- src/shared/components
 
 | 항목 | 고민할 점 |
 | --- | --- |
-| 그림 자산 | 로고·카메라·지도 핀·도메인 아이콘 SVG를 받아 `src/assets/`에 둔다. 지금은 자리 표시다 |
+| 그림 자산 | 흰 바탕용 로고·카메라·지도 핀·도메인 아이콘 SVG를 받아 `src/shared/assets/`에 둔다. 지금은 자리 표시다(어두운 바탕 로고는 적용됨) |
 | 히스토리 버튼 Selected | `Button`에 선택 상태를 둘지, 모양을 정한다 |
 | 회의실 선택 목록 | 예약 가능(민트)·사용 중(회색) 글자를 보이려면 기본 `<select>` 대신 직접 만든 목록이 필요하다 |
 | 회색 규칙 | DESIGN.md에 "회색"만 적힌 곳(토글 꺼짐, 요약 대기, 회색 숫자 배지 등)을 어떤 토큰으로 쓸지 한 규칙으로 정한다 |

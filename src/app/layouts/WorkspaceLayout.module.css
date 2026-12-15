@@ -3,6 +3,14 @@
   min-height: 100dvh;
 }
 
+/* 공통 Sidebar는 height: 100%라서, 스크롤해도 화면 높이에 붙어 있도록 여기서 감싼다. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  flex-shrink: 0;
+}
+
 .column {
   flex: 1;
   min-width: 0;
@@ -18,22 +26,4 @@
 
 .mainWide {
   padding-inline: var(--space-40);
-}
-
-/* Figma: Minty/Layout/Footer */
-.footer {
-  flex-shrink: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-16) var(--space-32);
-  background-color: var(--bg-surface);
-  border-top: 1px solid var(--border-default);
-}
-
-.copyright {
-  margin: 0;
-  font: var(--font-typography-caption-m-regular);
-  color: var(--text-tertiary);
 }
