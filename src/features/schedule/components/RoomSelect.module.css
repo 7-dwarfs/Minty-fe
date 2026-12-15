@@ -1,0 +1,40 @@
+/* Figma Select / 회의실: LG 48 · 전체 너비 · 좌우 16 · 아이콘과 글자 사이 8 */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-lg);
+  width: 100%;
+  height: var(--control-height-lg);
+  padding-inline: var(--control-padding-x-lg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  font: var(--font-typography-control-l-regular);
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: none;
+  border-color: var(--key-deep-mint);
+  box-shadow: inset 0 0 0 1px var(--key-deep-mint);
+}
+
+.icon {
+  display: flex;
+  color: var(--text-tertiary);
+}
+
+.placeholder,
+.value {
+  flex: 1;
+  min-width: 0;
+}
+
+.placeholder {
+  color: var(--text-tertiary);
+}
+
+.value {
+  color: var(--text-primary);
+}

@@ -6,6 +6,7 @@ import MeetingRoomLayout from './layouts/MeetingRoomLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
+import MeetingReservationPage from '@/features/schedule/pages/MeetingReservationPage.jsx';
 
 function placeholder(featureId, title, description) {
   return createElement(PlaceholderPage, { featureId, title, description });
@@ -55,7 +56,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'meetings/new',
-            element: placeholder('F-002-001', '회의 예약', 'F-002-001 회의 예약 화면입니다.'),
+            element: routeElement(MeetingReservationPage),
           },
           {
             path: 'meetings/:meetingId',

@@ -1,0 +1,190 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import AttendeeChip from '@/shared/components/AttendeeChip';
+import Button from '@/shared/components/Button';
+import Card from '@/shared/components/Card';
+import SearchField from '@/shared/components/SearchField';
+import Select from '@/shared/components/Select';
+import TextField from '@/shared/components/TextField';
+import Textarea from '@/shared/components/Textarea';
+import DateField from '../components/DateField.jsx';
+import FormField from '../components/FormField.jsx';
+import MeetingTypeOptions from '../components/MeetingTypeOptions.jsx';
+import ReservationPreview from '../components/ReservationPreview.jsx';
+import RoomSelect from '../components/RoomSelect.jsx';
+import useMediaQuery from '../hooks/useMediaQuery.js';
+import { TIME_OPTIONS } from '../utils/reservation.js';
+import styles from './MeetingReservationPage.module.css';
+
+// 로그인 사용자 연동(F-001) 전까지 쓰는 고정 값. 예약하는 사람이 주최자다.
+const HOST = { id: 'me', name: '김서연' };
+
+// Figma 모바일(390) 화면: 767 이하. 카드 안쪽 16, 하단 버튼 전체 너비
+const MOBILE_QUERY = '(max-width: 767px)';
+
+const START_TIME_OPTIONS = [{ value: '', label: '시작 시간' }, ...TIME_OPTIONS.map((time) => ({ value: time, label: time }))];
+const END_TIME_OPTIONS = [{ value: '', label: '종료 시간' }, ...TIME_OPTIONS.map((time) => ({ value: time, label: time }))];
+
+const INITIAL_FORM = {
+  title: '',
+  date: '',
+  startTime: '',
+  endTime: '',
+  attendees: [HOST],
+  meetingType: 'internal',
+  roomId: '',
+  agenda: '',
+};
+
+// 처음 상태에서 아무것도 바꾸지 않았는지. Figma는 빈 폼에서만 「회의 예약하기」를 비활성으로 둔다.
+function isUntouched(form) {
+  return (
+    form.title === '' &&
+    form.date === '' &&
+    form.startTime === '' &&
+    form.endTime === '' &&
+    form.attendees.length === 1 &&
+    form.roomId === '' &&
+    form.agenda === ''
+  );
+}
+
+export default function MeetingReservationPage() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [attendeeQuery, setAttendeeQuery] = useState('');
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+
+  function updateForm(key, value) {
+    setForm((previous) => ({ ...previous, [key]: value }));
+  }
+
+  // 참여자 검색칸(공통 SearchField)이 안에 <form>을 쓰므로 화면 전체를 <form>으로 감싸지 않고,
+  // 「회의 예약하기」 버튼이 직접 제출한다. 입력 검증은 다음 단계, 예약 요청은 #11에서 붙인다.
+  function handleSubmit() {
+  }
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <div className={styles.headerText}>
+          <h1 className={styles.title}>회의 예약하기</h1>
+          <p className={styles.description}>온라인 또는 오프라인 회의 방식을 먼저 선택한 뒤 상세 일정을 입력하세요.</p>
+        </div>
+        <p className={styles.requiredNotice}>
+          <span className={styles.requiredMark} aria-hidden="true">
+            *
+          </span>
+          필수 입력
+        </p>
+      </div>
+
+      <div className={styles.formColumn}>
+        <Card padding={isMobile ? 'sm' : 'md'}>
+          <div className={styles.form}>
+            <TextField
+              label="회의명"
+              required
+              placeholder="회의명을 입력해 주세요"
+              value={form.title}
+              onChange={(event) => updateForm('title', event.target.value)}
+            />
+
+            <FormField label="일시" required>
+              <div className={styles.dateTime}>
+                <DateField value={form.date} onChange={(value) => updateForm('date', value)} />
+                <div className={styles.time}>
+                  <Select
+                    label="시작 시간"
+                    icon="schedule"
+                    options={START_TIME_OPTIONS}
+                    value={form.startTime}
+                    onChange={(event) => updateForm('startTime', event.target.value)}
+                  />
+                </div>
+                <span className={styles.timeDivider} aria-hidden="true">
+                  -
+                </span>
+                <div className={styles.time}>
+                  <Select
+                    label="종료 시간"
+                    icon="schedule"
+                    options={END_TIME_OPTIONS}
+                    value={form.endTime}
+                    onChange={(event) => updateForm('endTime', event.target.value)}
+                  />
+                </div>
+              </div>
+            </FormField>
+
+            {/* 참여자 검색·추가·삭제는 다음 단계에서 붙인다. */}
+            <FormField label="참여자 초대" required>
+              <SearchField
+                label="참여자 검색"
+                size="lg"
+                placeholder="참여자를 선택해 주세요"
+                value={attendeeQuery}
+                onChange={(event) => setAttendeeQuery(event.target.value)}
+                onClear={() => setAttendeeQuery('')}
+              />
+              <ul className={styles.attendees}>
+                {form.attendees.map((attendee) => (
+                  <li key={attendee.id}>
+                    <AttendeeChip name={attendee.name} isHost={attendee.id === HOST.id} />
+                  </li>
+                ))}
+              </ul>
+            </FormField>
+
+            <div className={styles.place}>
+              <FormField label="회의 유형" required>
+                {(labelId) => (
+                  <MeetingTypeOptions
+                    value={form.meetingType}
+                    onChange={(value) => updateForm('meetingType', value)}
+                    labelledBy={labelId}
+                  />
+                )}
+              </FormField>
+              {/* 외부 회의(장소 검색·상세 위치)는 다음 단계에서 붙인다. */}
+              {form.meetingType === 'internal' && (
+                <FormField label="회의실" required>
+                  {(labelId) => <RoomSelect labelledBy={labelId} />}
+                </FormField>
+              )}
+            </div>
+
+            <Textarea
+              label={
+                <>
+                  회의 안건 및 메모<span className={styles.optional}>(선택)</span>
+                </>
+              }
+              size="sm"
+              placeholder="회의 안건이나 참여자에게 전달할 내용을 입력해 주세요"
+              value={form.agenda}
+              onChange={(event) => updateForm('agenda', event.target.value)}
+            />
+
+            <div className={styles.actions}>
+              <p className={styles.saveNotice}>저장하면 캘린더에 일정이 등록됩니다.</p>
+              <Button variant="secondary" size="lg" fullWidth={isMobile} onClick={() => navigate(-1)}>
+                취소
+              </Button>
+              <Button size="lg" fullWidth={isMobile} disabled={isUntouched(form)} onClick={handleSubmit}>
+                회의 예약하기
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <aside className={styles.previewColumn} aria-label="실시간 미리보기">
+        <ReservationPreview
+          inviteeCount={form.attendees.filter((attendee) => attendee.id !== HOST.id).length}
+          compact={isMobile}
+        />
+      </aside>
+    </div>
+  );
+}

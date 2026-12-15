@@ -1,0 +1,24 @@
+/* 라벨과 입력칸 사이 8 (DESIGN.md 폼 항목 간격) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.label {
+  font: var(--font-typography-label-m-medium);
+  color: var(--text-primary);
+}
+
+/* 공통 TextField 라벨과 같은 간격으로 맞춘다. */
+.required {
+  margin-left: var(--space-2);
+  color: var(--status-danger);
+}
+
+.optional {
+  margin-left: var(--space-4);
+  font: var(--font-typography-caption-m-regular);
+  color: var(--text-tertiary);
+}
