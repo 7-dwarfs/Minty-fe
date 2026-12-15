@@ -1,0 +1,12 @@
+/* 높이 24, 회색 선택 면 + 진한 글자 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-full);
+  background-color: var(--active-selected-bg);
+  color: var(--text-primary);
+  font: var(--font-typography-caption-m-medium);
+  white-space: nowrap;
+}

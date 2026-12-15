@@ -1,0 +1,36 @@
+/* 이름·시각 줄과 말 바탕 사이, 말 바탕 여백·모서리, 이름·시각 글자 스타일 · 확인 필요 */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.name {
+  font: var(--font-typography-label-m-bold);
+  color: var(--text-primary);
+}
+
+.time {
+  font: var(--font-typography-caption-m-regular);
+  color: var(--text-tertiary);
+}
+
+/* 회색 말 바탕 */
+.bubble {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

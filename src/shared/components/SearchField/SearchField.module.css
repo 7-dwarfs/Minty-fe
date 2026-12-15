@@ -1,0 +1,77 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.label {
+  font: var(--font-typography-label-m-medium);
+  color: var(--text-primary);
+}
+
+.required {
+  margin-left: var(--space-2);
+  color: var(--status-danger);
+}
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+/* MD 40·LG 48 모두 좌우 16 · 아이콘 20 · 글자 16 */
+.input {
+  width: 100%;
+  padding-inline: calc(var(--control-padding-x-lg) + 20px + var(--control-gap-lg)) var(--control-padding-x-lg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  font: var(--font-typography-control-l-regular);
+  color: var(--text-primary);
+}
+
+.md .input {
+  height: var(--control-height-md);
+}
+
+.lg .input {
+  height: var(--control-height-lg);
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--key-deep-mint);
+  box-shadow: inset 0 0 0 1px var(--key-deep-mint);
+}
+
+/* 돋보기 위치는 모든 검색창 왼쪽 16 */
+.submit {
+  position: absolute;
+  left: var(--control-padding-x-lg);
+  z-index: 1;
+  display: flex;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.submit:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.error {
+  margin: 0;
+  font: var(--font-typography-control-m-regular);
+  color: var(--status-danger);
+}

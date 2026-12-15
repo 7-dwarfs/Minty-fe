@@ -1,0 +1,56 @@
+/* 로고와 이름 사이 8 */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* 임시 로고 타일. 로고 타일 모서리는 자산의 일부라 토큰 예외다(DESIGN.md) */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 28%;
+  font-weight: 700;
+}
+
+/* md 로고 크기와 이름 글자는 DESIGN.md에 없다 · 확인 필요 */
+.md .mark {
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+}
+
+.md .name {
+  font: var(--font-typography-heading-h3);
+}
+
+/* 접힌 로고는 28px */
+.sm .mark {
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+
+.sm .name {
+  font: var(--font-typography-heading-h4);
+}
+
+.onDark .mark {
+  background-color: var(--rail-icon);
+  color: var(--rail-bg);
+}
+
+.onDark .name {
+  color: var(--rail-icon);
+}
+
+.onLight .mark {
+  background-color: var(--key-deep-mint);
+  color: var(--text-on-primary);
+}
+
+.onLight .name {
+  color: var(--text-primary);
+}

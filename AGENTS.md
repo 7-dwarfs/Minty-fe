@@ -33,6 +33,17 @@
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/), [`.github/pull_request_template.md`](.github/pull_request_template.md) | 이슈·PR 본문 양식 | 이슈·PR 본문을 쓸 때 |
 | [`.agents/skills/`](.agents/skills/) | 스킬 원본. Codex와 Gemini CLI는 이 폴더를, Claude Code는 복사본 `.claude/skills/`를 읽는다 | 작업을 시작할 때, 스킬을 고칠 때 |
 | [`.agents/skills/check-commit-message/SKILL.md`](.agents/skills/check-commit-message/SKILL.md) | 커밋 메시지 검토 절차 | 커밋하기 전 |
+| [`src/shared/components/README.md`](src/shared/components/README.md) | 공통 컴포넌트 카탈로그: 상황별로 쓸 컴포넌트, props, 토큰 CSS 변수 쓰는 법 | 화면이나 UI를 만들기 전 |
+| [`design/DESIGN.md`](design/DESIGN.md) | 디자인 토큰의 이름·값·쓰임과 컴포넌트 모양. 원본은 `design/minty.tokens.json` | 공통 컴포넌트를 만들거나 고칠 때, 카탈로그에 없는 UI가 필요할 때 |
+
+## UI 작업
+
+자세한 규칙과 이유는 괄호 안의 문서에 있다.
+
+- 화면이나 UI를 만들기 전에 카탈로그에서 쓸 공통 컴포넌트를 먼저 찾는다. 같은 역할의 컴포넌트를 기능 폴더에 새로 만들지 않는다. (카탈로그 1·2절)
+- 색·글자·간격·모서리·그림자는 토큰 CSS 변수로만 쓴다. 예: `color: var(--text-primary)`, `gap: var(--space-12)`. `#368277`, `padding: 13px`처럼 값을 직접 쓰지 않는다. tokens.css의 "이전 이름(삭제 예정)" 별칭은 쓰지 않는다. (카탈로그 3절, DESIGN.md Do's and Don'ts)
+- 필요한 컴포넌트가 카탈로그에 없으면 import하지 않고, 기능 폴더에 대신 만들지도 않는다. 사용자에게 알린다. 공통 컴포넌트 추가는 범위 밖 변경이다. (카탈로그 1절, CONTRIBUTING 3절)
+- 디자인(Figma, 화면 그림)에 토큰에 없는 값이 있으면 가까운 토큰으로 바꾸거나 `design/`에 토큰을 추가하지 않고 사용자에게 알린다. (카탈로그 3·6절)
 
 ## 에이전트가 지킬 것
 
