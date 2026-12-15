@@ -1,5 +1,4 @@
 .page {
-  min-height: 100vh;
   color: var(--text-primary);
   background: var(--bg-page);
   font: var(--font-body-m-14-regular);
