@@ -1,6 +1,6 @@
 import { createElement, Fragment } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
-import { GuestOnly, RequireAuth } from './guards/RouteGuard.jsx';
+import { GuestOnly, RequireAuth, RequireProfile } from './guards/RouteGuard.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
 import MeetingRoomLayout from './layouts/MeetingRoomLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
@@ -34,13 +34,19 @@ export const router = createBrowserRouter([
             path: 'signup',
             element: routeElement(AuthEntryPage),
           },
-          {
-            path: 'onboarding/profile',
-            element: placeholder('F-001-002', '프로필 설정', 'F-001-002 온보딩 프로필 설정 화면입니다.'),
-          },
         ],
       },
     ],
+  },
+  {
+    element: routeElement(RequireProfile),
+    children: [{
+      element: routeElement(AuthLayout),
+      children: [{
+        path: 'onboarding/profile',
+        element: placeholder('F-001-002', '프로필 설정', 'F-001-002 온보딩 프로필 설정 화면입니다.'),
+      }],
+    }],
   },
   {
     element: routeElement(RequireAuth),

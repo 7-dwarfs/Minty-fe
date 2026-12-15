@@ -1,20 +1,43 @@
+import { useContext } from 'react';
 import { Navigate, Outlet } from 'react-router';
+import Button from '@/shared/components/Button';
+import { AuthContext } from '@/features/auth/authContext.js';
+import styles from './RouteGuard.module.css';
 
-// 구조용 가드 스켈레톤. 실제 인증 상태는 F-001-003에서 인증 스토어와 연결한다.
-// 아직 스토어가 없으므로(undefined) 기본값은 모든 플레이스홀더 라우트가
-// 개발 중 접근 가능하도록 통과(pass-through)로 동작한다.
-export function RequireAuth({ isAuthenticated = undefined }) {
-  // TODO(F-001-003): 인증 스토어 연결 후 실제 로그인 여부에 따라 분기한다.
-  if (isAuthenticated === false) {
-    return <Navigate to="/login" replace />;
+function PendingAuth({ auth }) {
+  if (auth.status === 'checking') return null;
+  if (auth.status === 'error') {
+    return (
+      <div className={styles.errorScreen} role="alert">
+        <p>인증 상태를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.</p>
+        <Button onClick={auth.retry}>다시 시도</Button>
+      </div>
+    );
   }
+  return null;
+}
+
+export function RequireAuth() {
+  const auth = useContext(AuthContext);
+  if (auth.status === 'checking' || auth.status === 'error') return <PendingAuth auth={auth} />;
+  if (auth.status === 'guest') return <Navigate to="/login" replace />;
+  if (!auth.profileCompleted) return <Navigate to="/onboarding/profile" replace />;
   return <Outlet />;
 }
 
-export function GuestOnly({ isAuthenticated = undefined }) {
-  // TODO(F-001-003): 인증 스토어 연결 후 로그인 상태면 홈으로 돌려보낸다.
-  if (isAuthenticated === true) {
-    return <Navigate to="/" replace />;
+export function RequireProfile() {
+  const auth = useContext(AuthContext);
+  if (auth.status === 'checking' || auth.status === 'error') return <PendingAuth auth={auth} />;
+  if (auth.status === 'guest') return <Navigate to="/login" replace />;
+  if (auth.profileCompleted) return <Navigate to="/" replace />;
+  return <Outlet />;
+}
+
+export function GuestOnly() {
+  const auth = useContext(AuthContext);
+  if (auth.status === 'checking' || auth.status === 'error') return <PendingAuth auth={auth} />;
+  if (auth.status === 'authenticated') {
+    return <Navigate to={auth.profileCompleted ? '/' : '/onboarding/profile'} replace />;
   }
   return <Outlet />;
 }
