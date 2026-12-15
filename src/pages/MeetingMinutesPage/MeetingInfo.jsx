@@ -1,22 +1,25 @@
-import Icon from './Icon.jsx'
+import AiSummaryStatusBadge from '@/shared/components/AiSummaryStatusBadge'
+import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge'
+import MinutesStatusBadge from '@/shared/components/MinutesStatusBadge'
 import { formatMeetingRange, formatParticipants } from './formatMinutesView.js'
 import styles from './MeetingMinutesPage.module.css'
 
-const minutesBadges = {
-  PENDING: { icon: 'schedule', label: '요약 대기', className: styles.badgeNeutral },
-  PROCESSING: { icon: 'autorenew', label: 'AI 요약 중', className: styles.badgeBlue },
-  COMPLETED: { icon: 'check_circle', label: 'AI 요약 완료', className: styles.badgeBlue },
-  FAILED: { icon: 'error', label: 'AI 요약 실패', className: styles.badgeRed },
+// API의 회의록 상태를 공통 AI 요약 상태 배지의 status로 옮긴다.
+const aiSummaryStatus = {
+  PENDING: 'waiting',
+  PROCESSING: 'summarizing',
+  COMPLETED: 'done',
+  FAILED: 'failed',
 }
 
 function StatusBadges({ meeting, minutes }) {
-  if (meeting.status === 'SCHEDULED') return <span className={`${styles.badge} ${styles.badgeScheduled}`}>예정됨</span>
-  if (meeting.status === 'IN_PROGRESS') return <span className={`${styles.badge} ${styles.badgeLive}`}>진행 중</span>
-  const badge = minutesBadges[minutes?.status]
+  if (meeting.status === 'SCHEDULED') return <MeetingStatusBadge status="scheduled" />
+  if (meeting.status === 'IN_PROGRESS') return <MeetingStatusBadge status="live" />
+  const status = aiSummaryStatus[minutes?.status]
   return (
     <>
-      {badge && <span className={`${styles.badge} ${styles.badgeOutline} ${badge.className}`}><Icon name={badge.icon} size={14} />{badge.label}</span>}
-      {minutes?.publishedAt && <span className={`${styles.badge} ${styles.badgeOutline} ${styles.badgeDeepMint}`}><Icon name="verified" size={14} />배포됨</span>}
+      {status && <AiSummaryStatusBadge status={status} />}
+      {minutes?.publishedAt && <MinutesStatusBadge status="published" appearance="subtle" />}
     </>
   )
 }

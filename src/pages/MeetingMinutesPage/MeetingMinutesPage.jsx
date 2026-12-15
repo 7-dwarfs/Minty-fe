@@ -1,9 +1,11 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import Button from '@/shared/components/Button'
+import Card from '@/shared/components/Card'
+import IconButton from '@/shared/components/IconButton'
 import useMeetingMinutes from './useMeetingMinutes.js'
 import MeetingInfo from './MeetingInfo.jsx'
 import MinutesSection from './MinutesSection.jsx'
 import MinutesStatusView from './MinutesStatusView.jsx'
-import Icon from './Icon.jsx'
 import { getMinutesView } from './minutesStatus.js'
 import { getMinutesErrorText } from './minutesErrorText.js'
 import { meetingDetailPath } from '../../routes.js'
@@ -23,41 +25,41 @@ export default function MeetingMinutesPage() {
     <div className={styles.page}>
       <header className={styles.titleRow}>
         <div className={styles.titleInner}>
-          <button type="button" className={styles.backButton} onClick={goBack} aria-label="이전 화면으로 돌아가기">
-            <Icon name="arrow_back" size={24} />
-          </button>
+          <span className={styles.backButton}>
+            <IconButton icon="arrow_back" label="이전 화면으로 돌아가기" size="md" iconSize={24} onClick={goBack} />
+          </span>
           {minutesView ? <MeetingInfo meeting={minutesView.meeting} minutes={minutesView.minutes} /> : (
             <div className={styles.titleText}><h1>회의 기록</h1></div>
           )}
           {/* TODO(#20): 히스토리·배포 버튼, TODO(#13): PDF로 내보내기 버튼을 이 영역에 추가 */}
           <div className={styles.toolbar} data-minutes-toolbar="">
             {(minutesView?.meeting.status === 'SCHEDULED' || minutesView?.meeting.status === 'IN_PROGRESS') && (
-              <Link to={meetingDetailPath(meetingId)} className={styles.stateButtonSecondary}>회의 상세 보기</Link>
+              <Link to={meetingDetailPath(meetingId)} className={`${styles.linkButton} ${styles.linkButtonSecondary}`}>회의 상세 보기</Link>
             )}
           </div>
         </div>
       </header>
       <div className={styles.content} aria-busy={status === 'loading'}>
         {status === 'loading' && (
-          <section className={styles.minutesCard} aria-label="회의 기록 불러오는 중">
-            <MinutesStatusView spinner title="회의 기록을 불러오고 있어요" />
+          <section aria-label="회의 기록 불러오는 중">
+            <Card>
+              <MinutesStatusView spinner title="회의 기록을 불러오고 있어요" />
+            </Card>
           </section>
         )}
         {status === 'error' && (
-          <section className={styles.minutesCard} aria-label="회의 기록 안내">
-            <MinutesStatusView
-              icon="error"
-              iconClass={styles.iconRed}
-              title={errorText.title}
-              description={errorText.description}
-              isError
-            >
-              {errorText.retryable && (
-                <button type="button" className={styles.stateButtonSecondary} onClick={reload}>
-                  <Icon name="refresh" size={18} />다시 시도
-                </button>
-              )}
-            </MinutesStatusView>
+          <section aria-label="회의 기록 안내">
+            <Card>
+              <MinutesStatusView
+                icon="error"
+                iconClass={styles.iconRed}
+                title={errorText.title}
+                description={errorText.description}
+                isError
+              >
+                {errorText.retryable && <Button variant="secondary" icon="refresh" onClick={reload}>다시 시도</Button>}
+              </MinutesStatusView>
+            </Card>
           </section>
         )}
         {status === 'success' && <MinutesSection minutesView={minutesView} view={view} />}

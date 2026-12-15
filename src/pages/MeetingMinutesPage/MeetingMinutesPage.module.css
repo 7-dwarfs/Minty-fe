@@ -1,28 +1,17 @@
 .page {
   color: var(--text-primary);
   background: var(--bg-page);
-  font: var(--font-body-m-14-regular);
+  font: var(--font-typography-body-m-regular);
   overflow-wrap: anywhere;
 }
 
 .page h1, .page h2, .page p { margin: 0; }
-.page button:focus-visible, .docTableWrap:focus-visible {
-  outline: 2px solid var(--key-deep-mint);
-  outline-offset: var(--space-2);
+.docTableWrap:focus-visible, .linkButton:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
 }
 
-.icon {
-  display: inline-block;
-  flex-shrink: 0;
-  overflow: hidden;
-  font-family: var(--font-family-icon);
-  font-weight: 400;
-  font-style: normal;
-  letter-spacing: 0;
-  white-space: nowrap;
-  font-feature-settings: 'liga';
-  user-select: none;
-}
+/* 상태 원 안 아이콘 색. 공통 Icon은 글자 색을 물려받는다. */
 .iconMuted { color: var(--neutral-500); }
 .iconOrange { color: var(--key-orange); }
 .iconRed { color: var(--key-red); }
@@ -38,50 +27,15 @@
   margin-inline: auto;
   padding: var(--space-16) var(--space-32);
 }
-.backButton {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-.backButton:hover { background: var(--bg-subtle); }
+.backButton { display: flex; flex-shrink: 0; }
 .titleText { flex: 1; min-width: 0; }
-.titleText h1 { font: var(--font-heading-24-bold); }
+.titleText h1 { font: var(--font-typography-heading-h2); }
 .titleLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
-.meta { margin-top: var(--space-2) !important; color: var(--text-tertiary); font: var(--font-small-12-regular); }
+.meta { margin-top: var(--space-2) !important; color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); }
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .toolbar:empty { display: none; }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-10);
-  border-radius: var(--radius-full);
-  font: var(--font-small-12-bold);
-}
-.badgeOutline { padding: 3px var(--space-10); background: var(--bg-surface); border: 1px solid var(--border-default); }
-.badgeNeutral { color: var(--text-secondary); }
-.badgeBlue { color: var(--key-blue); border-color: var(--key-blue); }
-.badgeRed { color: var(--key-red); border-color: var(--key-red); }
-.badgeDeepMint { color: var(--key-deep-mint); border-color: var(--key-deep-mint); }
-.badgeScheduled { background: var(--key-deep-mint); color: var(--text-on-primary); }
-.badgeLive { background: var(--status-live); color: var(--text-on-primary); }
-
 .content { max-width: 1280px; margin-inline: auto; padding: var(--space-32); }
-.minutesCard {
-  padding: var(--space-24) var(--space-28) var(--space-28);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-}
 .minutesHeader {
   display: flex;
   align-items: center;
@@ -90,13 +44,13 @@
   padding-bottom: var(--space-18);
   border-bottom: 1px solid var(--border-default);
 }
-.minutesHeader h2 { font: var(--font-title-s-16-semibold); }
-.templateName { color: var(--text-tertiary); font: var(--font-small-12-regular); }
-.editInfo { margin-top: var(--space-18) !important; color: var(--text-tertiary); font: var(--font-small-12-regular); text-align: right; }
+.minutesHeader h2 { font: var(--font-typography-heading-h5); }
+.templateName { color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); }
+.editInfo { margin-top: var(--space-18) !important; color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); text-align: right; }
 
 .doc { display: flex; flex-direction: column; gap: var(--space-10); padding-top: var(--space-18); }
 .doc > :first-child { margin-top: 0; }
-.docHeading { margin: var(--space-18) 0 0; font: var(--font-title-s-16-semibold); }
+.docHeading { margin: var(--space-18) 0 0; font: var(--font-typography-heading-h5); }
 .docParagraph { color: var(--text-primary); white-space: pre-wrap; }
 .docList { margin: 0; padding-left: var(--space-16); color: var(--text-secondary); }
 .docList li { padding-left: var(--space-4); white-space: pre-wrap; }
@@ -105,43 +59,45 @@
 .docTaskList li { display: flex; align-items: flex-start; gap: var(--space-8); padding-left: 0; }
 .docQuote { margin: 0; padding-left: var(--space-16); color: var(--text-secondary); }
 .docRule { width: 100%; margin: var(--space-8) 0; border: 0; border-top: 1px solid var(--border-default); }
-.highlight { background: var(--bg-subtle); color: inherit; border-radius: var(--space-4); }
+.highlight { background: var(--bg-subtle); color: inherit; border-radius: var(--radius-sm); }
 /* 하이라이트한 글은 색과 관계없이 회색 바탕(Figma 446:4278). */
 .highlightOrange, .highlightBlue, .highlightTeal { background: var(--bg-subtle); color: inherit; }
-.docUnsupported { color: var(--text-tertiary); font: var(--font-small-12-regular); }
+.docUnsupported { color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); }
 .docTableWrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); }
 .docTable { width: 100%; border-collapse: collapse; text-align: left; }
 .docTable th, .docTable td { padding: 0 var(--space-16); height: 44px; vertical-align: middle; }
-.docTable th { height: 40px; background: var(--bg-subtle); color: var(--text-tertiary); font: var(--font-small-12-medium); }
+.docTable th { height: 40px; background: var(--bg-subtle); color: var(--text-tertiary); font: var(--font-typography-caption-m-medium); }
 .docTable td { border-top: 1px solid var(--border-default); color: var(--text-secondary); }
 .docTable td p { margin: 0; }
 .docTable td:first-child { color: var(--text-primary); }
 
-.state { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: 56px 0; text-align: center; }
+.state { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-56) 0; text-align: center; }
 .stateCircle { display: grid; place-items: center; width: 88px; height: 88px; border-radius: var(--radius-full); background: var(--bg-subtle); }
-.stateTitle { font: var(--font-title-s-16-semibold); }
-.stateDescription { max-width: 520px; color: var(--text-tertiary); font: var(--font-body-m-14-regular); }
-.stateBadge { padding: 3px var(--space-10); border-radius: var(--radius-full); background: var(--neutral-100); color: var(--text-secondary); font: var(--font-small-12-bold); }
-.stateButton, .stateButtonSecondary {
+.stateTitle { font: var(--font-typography-heading-h5); }
+.stateDescription { max-width: 520px; color: var(--text-tertiary); font: var(--font-typography-body-m-regular); }
+.stateBadge { padding: 3px var(--space-10); border-radius: var(--radius-full); background: var(--neutral-100); color: var(--text-secondary); font: var(--font-typography-caption-m-bold); }
+/* 링크 버튼: 공통 Button(MD, secondary·live)과 같은 모양. Button은 <button>만 그려 링크 이동에 쓸 수 없다. */
+.linkButton {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-10) var(--space-16);
+  justify-content: center;
+  gap: var(--control-gap-md);
+  height: var(--control-height-md);
+  padding-inline: var(--control-padding-x-md);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font: var(--font-label-14-medium);
+  font: var(--font-typography-button-m-medium);
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 }
-.stateButtonSecondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
-.stateButtonSecondary:hover { background: var(--bg-subtle); }
-.stateButton, .stateButtonSecondary { text-decoration: none; }
-.buttonLive { background: var(--key-orange); color: var(--text-on-primary); }
-.buttonLive:hover { text-decoration: underline; }
-.buttonDisabled, .buttonDisabled:hover { background: var(--neutral-100); color: var(--neutral-400); cursor: not-allowed; }
+.linkButtonSecondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
+.linkButtonSecondary:hover { background: var(--bg-subtle); }
+.linkButtonLive { background: var(--status-live); color: var(--text-on-primary); }
+.linkButtonLive:hover .linkButtonLabel { text-decoration: underline; }
+.linkButton:active { box-shadow: var(--elevation-pressed); }
 
-/* 임시 로고. 공통 로고 컴포넌트가 생기면 교체한다. */
-.logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--key-deep-mint); color: var(--text-on-primary); font-size: 20px; line-height: 28px; font-weight: 700; }
-.processingNotice { margin-top: var(--space-16) !important; color: var(--text-secondary); font: var(--font-body-m-14-regular); text-align: center; }
+.processingNotice { margin-top: var(--space-16) !important; color: var(--text-secondary); font: var(--font-typography-body-m-regular); text-align: center; }
 
 .spinner {
   width: 96px;
@@ -157,13 +113,11 @@
   .spinner { animation-duration: 3s; }
 }
 
-/* 넓은 화면에서는 ← 버튼을 제목 글자 왼쪽 바깥에 둔다. */
+/* 넓은 화면에서는 ← 버튼(공통 IconButton MD 40)을 제목 글자 왼쪽 바깥에 8 띄워 둔다(공통 PageHeader와 같은 간격). */
 @media (min-width: 1360px) {
-  .backButton { position: absolute; left: calc(var(--space-32) - 46px); }
+  .backButton { position: absolute; left: calc(var(--space-32) - var(--space-8) - 40px); }
 }
 @media (max-width: 768px) {
   .titleInner { padding: var(--space-16); flex-wrap: wrap; }
   .content { padding: var(--space-16); }
-  .minutesCard { padding: var(--space-20) var(--space-16); }
-  .titleText h1 { font-size: 20px; line-height: 28px; }
 }

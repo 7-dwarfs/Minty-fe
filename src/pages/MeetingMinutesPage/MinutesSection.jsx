@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
-import Icon from './Icon.jsx'
+import Button from '@/shared/components/Button'
+import Card from '@/shared/components/Card'
+import Icon from '@/shared/components/Icon'
 import MinutesDocument from './MinutesDocument.jsx'
 import MinutesStatusView from './MinutesStatusView.jsx'
 import { daysUntil, formatFailedAt, formatStartNotice } from './formatMinutesView.js'
@@ -29,8 +31,9 @@ function StateContent({ view, minutesView }) {
           title="회의가 진행 중이에요"
           description="회의록은 회의가 끝난 뒤 AI가 요약해서 작성돼요. 지금 회의에 참여하려면 회의실에 입장하세요."
         >
-          <Link to={meetingRoomPath(meeting.meetingId)} className={`${styles.stateButton} ${styles.buttonLive}`}>
-            <Icon name="login" size={18} />회의실 입장
+          {/* 공통 Button은 링크로 그릴 수 없어(<button>만 지원) 같은 모양의 링크로 둔다. */}
+          <Link to={meetingRoomPath(meeting.meetingId)} className={`${styles.linkButton} ${styles.linkButtonLive}`}>
+            <Icon name="login" size={16} /><span className={styles.linkButtonLabel}>회의실 입장</span>
           </Link>
         </MinutesStatusView>
       )
@@ -57,9 +60,7 @@ function StateContent({ view, minutesView }) {
           isError
         >
           {/* 재요약 API가 생기기 전까지 비활성으로 두고 요청을 보내지 않는다. */}
-          <button type="button" className={`${styles.stateButton} ${styles.buttonDisabled}`} disabled>
-            <Icon name="refresh" size={18} />다시 요약하기
-          </button>
+          <Button icon="refresh" disabled>다시 요약하기</Button>
         </MinutesStatusView>
       )
     }
@@ -72,19 +73,21 @@ export default function MinutesSection({ minutesView, view }) {
   const { minutes } = minutesView
   return (
     <>
-      <section className={styles.minutesCard} aria-labelledby="minutes-title">
-        <div className={styles.minutesHeader}>
-          <h2 id="minutes-title">AI 구조화 회의록</h2>
-          <span className={styles.templateName}>표준 회의록 템플릿</span>
-        </div>
-        {view === 'completed' ? (
-          <>
-            <MinutesDocument content={minutes.content} />
-            {minutes.lastEditor && <p className={styles.editInfo}>
-              <span>수정됨 ({minutes.lastEditor.name})</span>
-            </p>}
-          </>
-        ) : <StateContent view={view} minutesView={minutesView} />}
+      <section aria-labelledby="minutes-title">
+        <Card>
+          <div className={styles.minutesHeader}>
+            <h2 id="minutes-title">AI 구조화 회의록</h2>
+            <span className={styles.templateName}>표준 회의록 템플릿</span>
+          </div>
+          {view === 'completed' ? (
+            <>
+              <MinutesDocument content={minutes.content} />
+              {minutes.lastEditor && <p className={styles.editInfo}>
+                <span>수정됨 ({minutes.lastEditor.name})</span>
+              </p>}
+            </>
+          ) : <StateContent view={view} minutesView={minutesView} />}
+        </Card>
       </section>
       {/* 안내 문구는 요약 내용과 헷갈리지 않게 요약 상자 밖에 일반 글자로 둔다. */}
       {view === 'processing' && <p className={styles.processingNotice} role="status">AI가 요약하고 있어요</p>}
