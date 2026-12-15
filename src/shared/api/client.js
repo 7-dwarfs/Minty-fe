@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { normalizeApiError } from './error.js';
+import { clearAccessToken, getAccessToken } from './tokenStorage.js';
 
 let authTokenGetter = null;
 let unauthorizedHandler = null;
@@ -20,9 +21,10 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
-  if (!authTokenGetter) return config;
   let token;
-  try { token = authTokenGetter(); } catch { token = null; }
+  try {
+    token = authTokenGetter ? authTokenGetter() : getAccessToken();
+  } catch { token = null; }
   if (typeof token !== 'string' || token.trim() === '') return config;
   const headers = config.headers;
   let existing;
@@ -37,18 +39,17 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-const ACCESS_TOKEN_STORAGE_KEY = 'accessToken';
-
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const normalized = normalizeApiError(error);
     if (error && error.response) normalized.response = error.response;
     const alreadyNotified = Boolean(error && error.config && error.config.__mintyUnauthorizedNotified);
-    if (normalized.status === 401 && normalized.code === 'TOKEN_EXPIRED' && !alreadyNotified) {
+    const responseCode = error?.response?.data?.data?.code ?? normalized.code;
+    if (normalized.status === 401 && ['TOKEN_EXPIRED', 'INVALID_TOKEN'].includes(responseCode) && !alreadyNotified) {
       if (error && error.config) error.config.__mintyUnauthorizedNotified = true;
       try {
-        if (typeof localStorage !== 'undefined') localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
+        clearAccessToken();
         if (unauthorizedHandler) unauthorizedHandler(normalized, error);
         else if (typeof window !== 'undefined') window.location.assign('/login');
       } catch { /* ignore logout handler errors */ }

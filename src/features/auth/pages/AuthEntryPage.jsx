@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import SocialButton from '@/shared/components/SocialButton'
 import mintySymbol from '@/shared/assets/logo/minty-symbol.svg'
 import mintyName from '@/shared/assets/logo/minty-name.svg'
@@ -6,12 +7,68 @@ import meetingIllustration from '@/assets/회의 협업.svg'
 import kakaoIcon from '@/assets/kakaIcon.svg'
 import githubIcon from '@/assets/githubIcon.svg'
 import styles from './AuthEntryPage.module.css'
+import { AuthContext } from '../authContext.js'
 
 const OAUTH_PATH = '/oauth2/authorization/github'
 const OAUTH_BASE_URL = (import.meta.env.VITE_OAUTH_BASE_URL || 'http://localhost:8080').replace(/\/$/, '')
+const OAUTH_ORIGIN = new URL(OAUTH_BASE_URL).origin
 
 export default function AuthEntryPage() {
-  const [notice, setNotice] = useState('')
+  const auth = useContext(AuthContext)
+  const [notice, setNotice] = useState(auth.notice ?? '')
+  const popupRef = useRef(null)
+  const closeTimerRef = useRef(null)
+  const navigate = useNavigate()
+  const { completeLogin } = auth
+
+  useEffect(() => {
+    function clearCloseTimer() {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current)
+        closeTimerRef.current = null
+      }
+    }
+
+    function receiveOAuthMessage(event) {
+      if (event.origin !== OAUTH_ORIGIN || event.source !== popupRef.current) return
+      const data = event.data
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return
+
+      if (data.type === 'MINTY_OAUTH_FAILURE') {
+        clearCloseTimer()
+        popupRef.current = null
+        setNotice('로그인에 실패했습니다. 다시 시도해 주세요.')
+        return
+      }
+      if (data.type !== 'MINTY_OAUTH_SUCCESS'
+        || typeof data.accessToken !== 'string'
+        || !data.accessToken.trim()
+        || typeof data.profileCompleted !== 'boolean') return
+
+      clearCloseTimer()
+      completeLogin(data.accessToken, data.profileCompleted)
+      popupRef.current = null
+      navigate(data.profileCompleted ? '/' : '/onboarding/profile', { replace: true })
+    }
+
+    const closeInterval = window.setInterval(() => {
+      const popup = popupRef.current
+      if (!popup?.closed || closeTimerRef.current !== null) return
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null
+        if (popupRef.current !== popup || !popup.closed) return
+        popupRef.current = null
+        setNotice('로그인이 취소되었습니다. 다시 시도해 주세요.')
+      }, 500)
+    }, 250)
+
+    window.addEventListener('message', receiveOAuthMessage)
+    return () => {
+      window.removeEventListener('message', receiveOAuthMessage)
+      window.clearInterval(closeInterval)
+      clearCloseTimer()
+    }
+  }, [completeLogin, navigate])
 
   function openGithubLogin() {
     const width = Math.min(600, window.screen.availWidth)
@@ -26,6 +83,7 @@ export default function AuthEntryPage() {
       return
     }
 
+    popupRef.current = popup
     setNotice('')
     popup.focus()
   }
