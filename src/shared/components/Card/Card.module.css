@@ -1,0 +1,27 @@
+.card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  box-shadow: var(--elevation-card);
+}
+
+.md {
+  padding: var(--space-24);
+}
+
+.sm {
+  padding: var(--space-16);
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:hover {
+  box-shadow: var(--elevation-card-hover);
+}
+
+.interactive:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}

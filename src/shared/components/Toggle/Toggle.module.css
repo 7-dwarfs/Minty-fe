@@ -1,0 +1,56 @@
+/* 라벨과 스위치 사이 8 */
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* 라벨 글자 스타일은 DESIGN.md에 없다 · 확인 필요 */
+.label {
+  font: var(--font-typography-label-m-medium);
+  color: var(--text-primary);
+}
+
+/* 스위치 크기는 DESIGN.md에 없다. 손잡이 위치 22px에 맞춰 44×24로 두었다 · 확인 필요 */
+.track {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  /* 꺼짐은 "회색"이라고만 적혀 있다 · 확인 필요 */
+  background-color: var(--neutral-300);
+  cursor: pointer;
+}
+
+.on {
+  background-color: var(--key-deep-mint);
+}
+
+.knob {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface);
+  transition: left 0.15s;
+}
+
+/* 켜짐 손잡이 위치 22px은 DESIGN.md가 정한 토큰 예외다 */
+.on .knob {
+  left: 22px;
+}
+
+.track:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.track:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

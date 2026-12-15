@@ -1,0 +1,68 @@
+/* 행 높이 48 · 좌우 16 · 열 너비 416·110·150·170·140·130(고정). 열 합 1116 + 좌우 여백 32 = 1148 */
+.row {
+  display: grid;
+  grid-template-columns: 416px 110px 150px 170px 140px 130px;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: var(--space-16);
+  border-bottom: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+}
+
+.row:not(.header):hover {
+  background-color: var(--bg-subtle);
+}
+
+/* 포커스: 배경이 투명한 행은 2px 안쪽 테두리 */
+.row:not(.header):focus-within {
+  box-shadow: inset 0 0 0 2px var(--key-deep-mint);
+}
+
+/* 표 머리글: 회색 면 + Label/M/Bold. 글자 색은 DESIGN.md에 없다 · 확인 필요 */
+.header {
+  background-color: var(--bg-subtle);
+}
+
+.headerCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--font-typography-label-m-bold);
+  color: var(--text-secondary);
+}
+
+/* 회의명 링크. 글자 굵기는 DESIGN.md에 없다 · 확인 필요 */
+.title {
+  padding: 0;
+  border: none;
+  background: none;
+  font: var(--font-typography-control-m-regular);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* PC Hover에서만 밑줄 + 손가락 커서. 터치 기기는 밑줄 없이 바로 이동 */
+@media (hover: hover) {
+  .title:hover {
+    text-decoration: underline;
+    /* 밑줄 간격 3px(DESIGN.md 값) · 토큰 밖 값, 6절 결정 대기 */
+    text-underline-offset: 3px;
+  }
+}
+
+.title:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-focus-ring);
+}
+
+/* 장소·일시 글자 색은 DESIGN.md에 없다 · 확인 필요 */
+.text {
+  font: var(--font-typography-control-m-regular);
+  color: var(--text-secondary);
+}
+
+.action {
+  display: flex;
+}

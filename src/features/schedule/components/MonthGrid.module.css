@@ -1,0 +1,88 @@
+/* 팝오버가 카드 밖으로 나올 수 있게 overflow를 숨기지 않고, 모서리 칸에 같은 둥글기를 준다 */
+.card {
+  border: 1px solid var(--active-selected-bg);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface);
+}
+
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.weekday {
+  padding-block: var(--space-16);
+  text-align: center;
+  font: var(--font-typography-label-m-bold);
+  color: var(--text-primary);
+}
+
+.day {
+  position: relative;
+  min-height: 138px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-8) var(--space-12);
+  border-right: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.day:last-child {
+  border-right: none;
+}
+
+.week:last-child .day {
+  border-bottom: none;
+}
+
+.week:last-child .day:first-child {
+  border-bottom-left-radius: var(--radius-xl);
+}
+
+.week:last-child .day:last-child {
+  border-bottom-right-radius: var(--radius-xl);
+}
+
+/* Figma Calendar Day: Focus는 칸 안쪽 2px 포커스 링(칸 안의 칩이 포커스를 받을 때).
+   날짜 칸 자체는 누르는 기능이 없어 Hover 표시는 두지 않는다. */
+.day:focus-within {
+  box-shadow: inset 0 0 0 2px var(--active-focus-ring);
+}
+
+.dayNumber {
+  align-self: flex-start;
+  min-width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  font: var(--font-typography-body-l-medium);
+  color: var(--text-primary);
+}
+
+.sunday,
+.sunday .dayNumber {
+  color: var(--key-red);
+}
+
+.outsideMonth .dayNumber {
+  color: var(--text-tertiary);
+  opacity: 0.5;
+}
+
+.today {
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background-color: var(--key-deep-mint);
+  color: var(--text-on-primary);
+}
+
+.sunday .today {
+  color: var(--text-on-primary);
+}

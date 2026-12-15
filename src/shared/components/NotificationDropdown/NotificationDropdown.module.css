@@ -1,0 +1,41 @@
+/* 너비 420 · 흰 면 · 회색 테두리 · Dropdown 그림자 · 드롭다운 모서리 MD */
+.panel {
+  width: 420px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--elevation-dropdown);
+  overflow: hidden;
+}
+
+/* 머리 줄 모양과 목록 최대 높이는 DESIGN.md에 없다 · 확인 필요 */
+.title {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-default);
+  font: var(--font-typography-label-m-bold);
+  color: var(--text-primary);
+}
+
+.list {
+  max-height: 400px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-32) var(--space-16);
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* 모바일은 헤더 아래 전체 화면 패널이다. 쓰는 쪽이 자리를 잡고, 여기서는 너비만 채운다 */
+@media (max-width: 767px) {
+  .panel {
+    width: 100%;
+  }
+}

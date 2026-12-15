@@ -1,0 +1,87 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.todayButton {
+  height: var(--control-height-md);
+  padding-inline: var(--control-padding-x-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--font-typography-button-m-medium);
+  cursor: pointer;
+}
+
+.todayButton:hover {
+  background-color: var(--bg-subtle);
+}
+
+.navGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.tooltipAnchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.iconButton {
+  width: 32px;
+  height: var(--control-height-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background-color: var(--active-selected-bg);
+}
+
+.todayButton:focus-visible,
+.iconButton:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.icon {
+  font: var(--font-icon-20);
+}
+
+/* 툴팁 모서리 6px은 가이드 단위 밖이지만 Figma 값을 따른다(DESIGN.md calendar) */
+.tooltip {
+  position: absolute;
+  top: calc(100% + var(--space-6));
+  left: 50%;
+  z-index: 1;
+  padding: var(--space-4) var(--space-8);
+  border-radius: 6px;
+  background-color: var(--text-primary);
+  color: var(--text-on-primary);
+  font: var(--font-typography-caption-m-medium);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.iconButton:hover + .tooltip,
+.iconButton:focus-visible + .tooltip {
+  visibility: visible;
+}
+
+.title {
+  margin: 0;
+  font: var(--font-typography-heading-h3);
+  color: var(--text-primary);
+}

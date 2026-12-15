@@ -1,0 +1,43 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  color: var(--text-on-primary);
+  object-fit: cover;
+  white-space: nowrap;
+}
+
+.default {
+  background-color: var(--key-deep-mint);
+}
+
+.rail {
+  background-color: var(--rail-active-bg);
+}
+
+/* 사이드바 사진 아바타 테두리: White Alpha 60. 두께는 DESIGN.md에 없다 · 확인 필요 */
+img.rail {
+  border: 1px solid var(--white-alpha-60);
+}
+
+/* 24px 아바타는 13px 글자(참여자 칩 기준) */
+.size24 {
+  width: 24px;
+  height: 24px;
+  font: var(--font-typography-caption-l-medium);
+}
+
+/* 32·36px의 글자 스타일은 DESIGN.md에 없다 · 확인 필요 */
+.size32 {
+  width: 32px;
+  height: 32px;
+  font: var(--font-typography-caption-l-medium);
+}
+
+.size36 {
+  width: 36px;
+  height: 36px;
+  font: var(--font-typography-caption-m-medium);
+}

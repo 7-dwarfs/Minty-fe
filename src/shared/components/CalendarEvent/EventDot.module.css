@@ -1,0 +1,31 @@
+.dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.gray {
+  background-color: var(--event-gray);
+}
+
+.mint {
+  background-color: var(--event-mint);
+}
+
+.sky {
+  background-color: var(--event-sky);
+}
+
+.purple {
+  background-color: var(--event-purple);
+}
+
+.pink {
+  background-color: var(--event-pink);
+}
+
+.amber {
+  background-color: var(--event-amber);
+}

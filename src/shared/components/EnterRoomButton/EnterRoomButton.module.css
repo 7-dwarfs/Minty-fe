@@ -1,0 +1,61 @@
+/* DESIGN.md button-enter-room: 높이 48, 아이콘 상자 28·모서리 8, 상자와 글자 사이 8 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-lg);
+  height: var(--control-height-lg);
+  /* 좌우 여백과 글자 스타일은 DESIGN.md에 없어 LG 버튼 값을 썼다 · 확인 필요 */
+  padding-inline: var(--space-12) var(--control-padding-x-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  font: var(--font-typography-button-l-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.iconBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+}
+
+.active {
+  background-color: var(--status-live);
+  color: var(--text-on-primary);
+}
+
+.active .iconBox {
+  /* 흰색 22%(DESIGN.md White Alpha 22% 활성 입장 아이콘 상자) · 토큰 밖 값, 6절 결정 대기 */
+  background-color: rgb(255 255 255 / 22%);
+}
+
+.active:hover .label {
+  text-decoration: underline;
+}
+
+.inactive {
+  background-color: var(--bg-subtle);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* 비활성 아이콘 상자 색은 DESIGN.md에 없다 · 확인 필요 */
+.inactive .iconBox {
+  background-color: var(--neutral-200);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.active:active {
+  box-shadow: var(--elevation-pressed);
+}
+
+.button:not(:has(.iconBox)) {
+  padding-inline: var(--control-padding-x-lg);
+}

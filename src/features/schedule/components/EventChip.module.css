@@ -1,0 +1,43 @@
+.chip {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--active-selected-bg);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--font-typography-body-m-regular);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background-color: var(--bg-subtle);
+}
+
+.chip:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+.host {
+  font: var(--font-typography-label-m-bold);
+}
+
+/* event-dot: 일정 색은 칩 앞 8px 점에만 쓴다(DESIGN.md swatch-event) */
+.dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

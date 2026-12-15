@@ -8,6 +8,8 @@ import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import MeetingMinutesPage from '../pages/MeetingMinutesPage/MeetingMinutesPage.jsx';
 import MinutesExamples from '../pages/MeetingMinutesPage/MinutesExamples.jsx';
 import { MEETING_MINUTES_ROUTE } from '../routes.js';
+import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
+import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 
 function placeholder(featureId, title, description) {
   return createElement(PlaceholderPage, { featureId, title, description });
@@ -26,11 +28,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'login',
-            element: placeholder('F-001-003', '로그인', 'F-001-003 로그인 화면입니다.'),
+            element: routeElement(AuthEntryPage),
           },
           {
             path: 'signup',
-            element: placeholder('F-001-001', '회원가입', 'F-001-001 회원가입 화면입니다.'),
+            element: routeElement(AuthEntryPage),
           },
           {
             path: 'onboarding/profile',
@@ -48,6 +50,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
+            handle: { contentInset: 'wide' },
             element: placeholder('F-001-004', '홈 대시보드', 'Home Dashboard 화면입니다.'),
           },
           {
@@ -71,10 +74,11 @@ export const router = createBrowserRouter([
           },
           {
             path: 'calendar',
-            element: placeholder('F-002-002', '캘린더', 'F-002-002 캘린더 화면입니다.'),
+            element: routeElement(CalendarPage),
           },
           {
             path: 'profile',
+            handle: { contentInset: 'wide' },
             element: placeholder('F-001-006', '내 프로필', 'F-001-006 내 프로필 화면입니다.'),
           },
         ],

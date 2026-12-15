@@ -1,0 +1,34 @@
+/* 높이 40(MD): 글자 14px · 아이콘 16 · 좌우 12 · 간격 8 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-md);
+  height: var(--control-height-md);
+  padding-inline: var(--control-padding-x-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: var(--font-typography-button-m-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.on {
+  background-color: var(--key-mint-subtle);
+  border-color: var(--key-deep-mint);
+  color: var(--key-deep-mint);
+}
+
+.off {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.recording {
+  background-color: var(--status-live);
+  color: var(--text-on-primary);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
