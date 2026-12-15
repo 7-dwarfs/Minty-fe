@@ -6,6 +6,7 @@ import MeetingRoomLayout from './layouts/MeetingRoomLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
+import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 
 function placeholder(featureId, title, description) {
   return createElement(PlaceholderPage, { featureId, title, description });
@@ -24,11 +25,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'login',
-            element: placeholder('F-001-003', '로그인', 'F-001-003 로그인 화면입니다.'),
+            element: routeElement(AuthEntryPage),
           },
           {
             path: 'signup',
-            element: placeholder('F-001-001', '회원가입', 'F-001-001 회원가입 화면입니다.'),
+            element: routeElement(AuthEntryPage),
           },
           {
             path: 'onboarding/profile',

@@ -23,6 +23,17 @@
   color: var(--brand-kakao-text);
 }
 
+.button.iconOnly {
+  width: var(--control-height-lg);
+  height: var(--control-height-lg);
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+
+.button.iconOnly.github {
+  border: 1px solid var(--white-alpha-80);
+}
+
 .logo {
   display: inline-flex;
   width: 20px;
