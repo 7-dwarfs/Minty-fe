@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import axios from 'axios'
 import { createServer } from 'vite'
 import { matchRoutes } from 'react-router'
@@ -10,8 +11,36 @@ import { getMinutesView } from '../src/pages/MeetingMinutesPage/minutesStatus.js
 // 실제 자격증명 대신 의미 없는 가짜 문자열로 공통 getter의 Bearer 전달만 확인한다.
 const FAKE_TOKEN_A = 'fake-token-a'
 const FAKE_TOKEN_B = 'fake-token-b'
+const FAKE_STORED_TOKEN = 'fake-token-stored'
 const LOGIN_TEXT = { title: '로그인이 필요해요', description: '다시 로그인한 뒤 이용해 주세요.', retryable: false }
 const RETRYABLE_TEXT = { title: '회의 기록을 불러오지 못했어요', description: '잠시 후 다시 시도해 주세요.', retryable: true }
+
+// 공통 apiClient의 401 처리 계약은 로그인 연동(F-001-003, #48) 전후로 다르다.
+// - 연동 전: 처리기가 등록돼 있으면 인증 경로가 아닌 요청의 401마다 한 번 부른다.
+// - 연동 후: data.code가 TOKEN_EXPIRED, INVALID_TOKEN일 때만 저장된 토큰을 지우고 한 번 부른다. 그 밖의 401은 부르지 않고 토큰도 남긴다.
+// 연동이 더한 토큰 저장 모듈이 있으면 연동 후 계약을 검사한다. 회의록 화면의 계약(401이면 코드와 관계없이 로그인 안내)은 두 경우가 같다.
+const AUTH_STORE_CONTRACT = existsSync(new URL('../src/shared/api/tokenStorage.js', import.meta.url))
+const SHARED_401_CONTRACT = AUTH_STORE_CONTRACT ? 'F-001-003 token store' : 'before F-001-003'
+const TOKEN_LOGOUT_CODES = ['TOKEN_EXPIRED', 'INVALID_TOKEN']
+const expectedUnauthorizedCalls = (code) => (!AUTH_STORE_CONTRACT || TOKEN_LOGOUT_CODES.includes(code) ? 1 : 0)
+
+// 연동 후의 공통 apiClient는 브라우저 localStorage에서 토큰을 읽고 지운다. Node 실행 옵션과 관계없이 브라우저처럼 동작하도록 메모리 저장소를 둔다.
+const memoryStorage = new Map()
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (key) => (memoryStorage.has(key) ? memoryStorage.get(key) : null),
+    setItem: (key, value) => {
+      memoryStorage.set(key, String(value))
+    },
+    removeItem: (key) => {
+      memoryStorage.delete(key)
+    },
+    clear: () => {
+      memoryStorage.clear()
+    },
+  },
+})
 
 // Axios 기본 어댑터처럼 2xx가 아니면 응답을 담은 AxiosError로 거절한다.
 function reply(config, status, data, contentType = 'application/json') {
@@ -111,6 +140,14 @@ for (const useMock of ['true', 'false']) {
     const { getMinutesErrorText } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/minutesErrorText.js')
     // 회의록 전용 인스턴스를 만들지 않고 공통 apiClient와 그 인증 훅을 그대로 쓴다.
     assert.equal(client, sharedApi.apiClient)
+    // 연동 후 계약에서는 공통 apiClient가 쓰는 것과 같은 토큰 저장 모듈로 저장과 삭제를 확인한다.
+    const tokenStorage = AUTH_STORE_CONTRACT ? await server.ssrLoadModule('/src/shared/api/tokenStorage.js') : null
+    if (tokenStorage) {
+      for (const name of ['getAccessToken', 'saveAccessToken', 'clearAccessToken']) {
+        assert.equal(typeof tokenStorage[name], 'function', `tokenStorage.${name}`)
+      }
+      tokenStorage.clearAccessToken()
+    }
     let token = FAKE_TOKEN_A
     let unauthorizedCalls = 0
     sharedApi.setAuthTokenGetter(() => token)
@@ -149,7 +186,7 @@ for (const useMock of ['true', 'false']) {
       await getMeetingMinutes(1)
       assert.equal(lastRequest().authorization, `Bearer ${FAKE_TOKEN_B}`)
 
-      // 토큰이 없거나 공백이거나 getter가 실패하거나 등록되지 않으면 Authorization을 보내지 않는다.
+      // 토큰이 없거나 공백이거나 getter가 실패하거나 등록되지 않으면(연동 후에는 저장된 토큰도 없으면) Authorization을 보내지 않는다.
       for (const missing of [null, undefined, '', '   ']) {
         token = missing
         await getMeetingMinutes(1)
@@ -167,7 +204,7 @@ for (const useMock of ['true', 'false']) {
       token = FAKE_TOKEN_A
       sharedApi.setAuthTokenGetter(() => token)
 
-      // 401은 code와 관계없이 로그인 안내이고, 공통 처리기는 요청당 한 번만 불린다.
+      // 401은 code와 관계없이 로그인 안내다. 공통 처리기 호출 횟수와 저장된 토큰 삭제는 위의 공통 401 처리 계약을 따른다.
       const unauthorizedCases = [
         [failure(401, 'UNAUTHORIZED', ''), 'UNAUTHORIZED', '요청에 실패했습니다', ''],
         [failure(401, 'TOKEN_EXPIRED', ''), 'TOKEN_EXPIRED', '요청에 실패했습니다', ''],
@@ -177,13 +214,19 @@ for (const useMock of ['true', 'false']) {
       ]
       for (const [body, code, message, detail, contentType] of unauthorizedCases) {
         respond = (config) => reply(config, 401, body, contentType)
+        tokenStorage?.saveAccessToken(FAKE_STORED_TOKEN)
         const before = unauthorizedCalls
         const error = await rejection(getMeetingMinutes(1))
         assert.deepEqual(error, { status: 401, code, message, detail })
-        assert.equal(unauthorizedCalls - before, 1, `401 handler once: ${code}`)
+        assert.equal(unauthorizedCalls - before, expectedUnauthorizedCalls(code), `401 handler (${SHARED_401_CONTRACT}): ${code}`)
+        if (tokenStorage) {
+          const storedToken = TOKEN_LOGOUT_CODES.includes(code) ? null : FAKE_STORED_TOKEN
+          assert.equal(tokenStorage.getAccessToken(), storedToken, `stored token (${SHARED_401_CONTRACT}): ${code}`)
+        }
         assert.deepEqual(getMinutesErrorText(error), LOGIN_TEXT)
         assert.ok(!JSON.stringify(error).includes('fake-token'))
       }
+      tokenStorage?.clearAccessToken()
 
       // 403·404 등은 data.code·data.detail·상태를 보존하고 공통 401 처리기를 부르지 않는다.
       const errorCases = [
@@ -279,4 +322,4 @@ for (const useMock of ['true', 'false']) {
     await server.close()
   }
 }
-console.log('PASS: transcript contract, minutes/permissions, errors/cancellation, common routes, mock/API modes, /api prefix, shared Bearer getter, 401 handling and HTML guard')
+console.log(`PASS: transcript contract, minutes/permissions, errors/cancellation, common routes, mock/API modes, /api prefix, shared Bearer getter, 401 handling (${SHARED_401_CONTRACT}) and HTML guard`)
