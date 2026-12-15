@@ -45,6 +45,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
+            handle: { contentInset: 'wide' },
             element: placeholder('F-001-004', '홈 대시보드', 'Home Dashboard 화면입니다.'),
           },
           {
@@ -69,6 +70,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'profile',
+            handle: { contentInset: 'wide' },
             element: placeholder('F-001-006', '내 프로필', 'F-001-006 내 프로필 화면입니다.'),
           },
         ],
