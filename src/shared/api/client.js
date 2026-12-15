@@ -37,18 +37,21 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-const AUTH_PATH_PATTERN = /(login|signup|signin|sign-up|register|refresh)/i;
+const ACCESS_TOKEN_STORAGE_KEY = 'accessToken';
 
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const normalized = normalizeApiError(error);
     if (error && error.response) normalized.response = error.response;
-    const url = (error && error.config && error.config.url) || '';
     const alreadyNotified = Boolean(error && error.config && error.config.__mintyUnauthorizedNotified);
-    if (normalized.status === 401 && unauthorizedHandler && !alreadyNotified && !AUTH_PATH_PATTERN.test(url)) {
+    if (normalized.status === 401 && normalized.code === 'TOKEN_EXPIRED' && !alreadyNotified) {
       if (error && error.config) error.config.__mintyUnauthorizedNotified = true;
-      try { unauthorizedHandler(normalized, error); } catch { /* ignore handler errors */ }
+      try {
+        if (typeof localStorage !== 'undefined') localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
+        if (unauthorizedHandler) unauthorizedHandler(normalized, error);
+        else if (typeof window !== 'undefined') window.location.assign('/login');
+      } catch { /* ignore logout handler errors */ }
     }
     return Promise.reject(normalized);
   },
