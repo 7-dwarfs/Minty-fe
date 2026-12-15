@@ -132,6 +132,36 @@ for (const useMock of ['true', 'false']) {
       assert.match(html, /<h6[^>]*>.*제목 6.*<\/h6>/)
       assert.doesNotMatch(html, /<h[12][\s>]/)
       assert.match(html, /<th>/)
+
+      // 제목 아래 첫 줄은 일시 · 호스트 · 참석자, 다음 줄은 장소(회의실 이름, 없으면 직접 입력한 장소)다.
+      // 값이 없거나 공백이면 그 항목과 구분자를 빼고, null·undefined를 글자로 그리지 않는다.
+      const { formatHostName, formatPlace } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/formatMinutesView.js')
+      assert.equal(formatHostName({ participantId: 10, name: ' 홍길동 ' }), '홍길동')
+      for (const host of [null, undefined, {}, { name: null }, { name: '  ' }]) assert.equal(formatHostName(host), '')
+      assert.equal(formatPlace({ roomName: '본사 4층 중회의실', location: '외부 카페' }), '본사 4층 중회의실')
+      assert.equal(formatPlace({ roomName: null, location: ' 외부 카페 ' }), '외부 카페')
+      assert.equal(formatPlace({ roomName: '  ', location: '외부 카페' }), '외부 카페')
+      for (const meeting of [{}, { roomName: null, location: null }, { roomName: '', location: '   ' }, null]) assert.equal(formatPlace(meeting), '')
+
+      const { default: MeetingInfo } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/MeetingInfo.jsx')
+      const infoText = (meeting) => {
+        const markup = renderToStaticMarkup(createElement(MeetingInfo, { meeting, minutes: { status: 'COMPLETED' } }))
+        assert.doesNotMatch(markup, /null|undefined/)
+        return [...markup.matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, inner]) => inner.replace(/<[^>]+>/g, ''))
+      }
+      const baseMeeting = (await getMeetingMinutesMock(1)).meeting
+      assert.deepEqual(infoText(baseMeeting), [
+        '2026.12.15 (화) 14:00 – 15:00 · 호스트: 홍길동 · 참석자: 홍길동, 김철수, 이영희, 박민수',
+        '장소: 본사 4층 중회의실',
+      ])
+      assert.deepEqual(infoText({ ...baseMeeting, roomName: null, location: '외부 카페' })[1], '장소: 외부 카페')
+      assert.deepEqual(infoText({ ...baseMeeting, host: null, roomName: null, location: null }), [
+        '2026.12.15 (화) 14:00 – 15:00 · 참석자: 홍길동, 김철수, 이영희, 박민수',
+      ])
+      assert.deepEqual(infoText({ ...baseMeeting, host: { name: ' ' }, participants: [] }), [
+        '2026.12.15 (화) 14:00 – 15:00',
+        '장소: 본사 4층 중회의실',
+      ])
     }
 
     const { getMeetingMinutes } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
@@ -322,4 +352,4 @@ for (const useMock of ['true', 'false']) {
     await server.close()
   }
 }
-console.log(`PASS: transcript contract, minutes/permissions, errors/cancellation, common routes, mock/API modes, /api prefix, shared Bearer getter, 401 handling (${SHARED_401_CONTRACT}) and HTML guard`)
+console.log(`PASS: transcript contract, minutes/permissions, meeting info (host·place), errors/cancellation, common routes, mock/API modes, /api prefix, shared Bearer getter, 401 handling (${SHARED_401_CONTRACT}) and HTML guard`)

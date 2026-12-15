@@ -50,3 +50,15 @@ export function formatParticipants(participants) {
   const shown = names.slice(0, 4).join(', ')
   return names.length > 4 ? `${shown} 외 ${names.length - 4}명` : shown
 }
+
+const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')
+
+// 호스트는 응답의 host(주최자 참여자)의 이름이다. 없거나 비어 있으면 빈 문자열을 돌려 표시하지 않는다.
+export function formatHostName(host) {
+  return cleanText(host?.name)
+}
+
+// 장소는 예약한 회의실 이름(roomName)을 먼저, 없으면 직접 입력한 장소(location)를 쓴다. 둘 다 없으면 빈 문자열이다.
+export function formatPlace(meeting) {
+  return cleanText(meeting?.roomName) || cleanText(meeting?.location)
+}

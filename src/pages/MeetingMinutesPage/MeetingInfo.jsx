@@ -1,7 +1,8 @@
+import { Fragment } from 'react'
 import AiSummaryStatusBadge from '@/shared/components/AiSummaryStatusBadge'
 import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge'
 import MinutesStatusBadge from '@/shared/components/MinutesStatusBadge'
-import { formatMeetingRange, formatParticipants } from './formatMinutesView.js'
+import { formatHostName, formatMeetingRange, formatParticipants, formatPlace } from './formatMinutesView.js'
 import styles from './MeetingMinutesPage.module.css'
 
 // API의 회의록 상태를 공통 AI 요약 상태 배지의 status로 옮긴다.
@@ -25,7 +26,15 @@ function StatusBadges({ meeting, minutes }) {
 }
 
 export default function MeetingInfo({ meeting, minutes }) {
+  const host = formatHostName(meeting.host)
   const participants = formatParticipants(meeting.participants)
+  const place = formatPlace(meeting)
+  // 첫 줄은 일시 · 호스트 · 참석자다. 값이 없는 항목은 구분자와 함께 뺀다.
+  const metaItems = [
+    formatMeetingRange(meeting.startAt, meeting.endAt),
+    host && `호스트: ${host}`,
+    participants && `참석자: ${participants}`,
+  ].filter(Boolean)
   return (
     <div className={styles.titleText}>
       <div className={styles.titleLine}>
@@ -33,9 +42,15 @@ export default function MeetingInfo({ meeting, minutes }) {
         <StatusBadges meeting={meeting} minutes={minutes} />
       </div>
       <p className={styles.meta}>
-        {formatMeetingRange(meeting.startAt, meeting.endAt)}
-        {participants && <> <span aria-hidden="true">·</span> 참석자: {participants}</>}
+        {metaItems.map((item, index) => (
+          <Fragment key={item}>
+            {index > 0 && <> <span aria-hidden="true">·</span> </>}
+            {item}
+          </Fragment>
+        ))}
       </p>
+      {/* 장소는 다음 줄에 일시와 같은 왼쪽 정렬로 둔다. */}
+      {place && <p className={styles.meta}>장소: {place}</p>}
     </div>
   )
 }
