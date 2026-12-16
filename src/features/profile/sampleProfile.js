@@ -7,7 +7,7 @@ export const sampleProfile = {
   company: '(주)민티',
   department: '프로덕트 디자인팀',
   position: '리드',
-  showPhoto: false,
+  showPhoto: true,
   photoSrc: 'data:image/svg+xml,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="80" text-anchor="middle" font-size="76">🐥</text></svg>',
   ),

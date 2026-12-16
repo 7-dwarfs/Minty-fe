@@ -11,7 +11,6 @@ import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfilePage from '@/features/profile/pages/ProfilePage.jsx';
-import ProfileEditPage from '@/features/profile/pages/ProfileEditPage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
 
 function placeholder(featureId, title, description) {
@@ -89,11 +88,6 @@ export const router = createBrowserRouter([
             path: 'profile',
             handle: { contentInset: 'wide' },
             element: routeElement(ProfilePage),
-          },
-          {
-            path: 'profile/edit',
-            handle: { contentInset: 'wide' },
-            element: routeElement(ProfileEditPage),
           },
         ],
       },

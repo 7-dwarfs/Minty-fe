@@ -133,9 +133,22 @@
   color: var(--key-deep-mint);
 }
 
+.formError {
+  margin: 0;
+  color: var(--status-danger);
+  font: var(--font-typography-body-m-regular);
+}
+
 .submit {
-  align-self: flex-end;
+  display: flex;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: var(--space-8);
   margin-top: calc(-1 * var(--space-8));
+}
+
+.page[data-editing='true'] .submit {
+  justify-content: flex-end;
 }
 
 @media (max-width: 767px) {
