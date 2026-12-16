@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet } from 'react-router';
 import Button from '@/shared/components/Button';
 import { AuthContext } from '@/features/auth/authContext.js';
 import styles from './RouteGuard.module.css';
@@ -19,10 +19,9 @@ function PendingAuth({ auth }) {
 
 export function RequireAuth() {
   const auth = useContext(AuthContext);
-  const location = useLocation();
   if (auth.status === 'checking' || auth.status === 'error') return <PendingAuth auth={auth} />;
   if (auth.status === 'guest') return <Navigate to="/login" replace />;
-  if (!auth.profileCompleted && location.pathname !== '/profile') return <Navigate to="/onboarding/profile" replace />;
+  if (!auth.profileCompleted) return <Navigate to="/onboarding/profile" replace />;
   return <Outlet />;
 }
 
@@ -38,7 +37,7 @@ export function GuestOnly() {
   const auth = useContext(AuthContext);
   if (auth.status === 'checking' || auth.status === 'error') return <PendingAuth auth={auth} />;
   if (auth.status === 'authenticated') {
-    return <Navigate to="/profile" replace />;
+    return <Navigate to={auth.profileCompleted ? '/' : '/onboarding/profile'} replace />;
   }
   return <Outlet />;
 }

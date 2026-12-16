@@ -49,20 +49,16 @@ export default function AuthEntryPage() {
       popupRef.current = null
       setNotice('로그인 상태를 확인하는 중입니다.')
       try {
-        const response = await apiClient.get('/users/me/profile', {
+        const response = await apiClient.get('/users/me', {
           headers: { Authorization: `Bearer ${data.accessToken}` },
         })
-        const profileData = response.data?.data
-        const profileCompleted = profileData?.profileCompleted
+        const profileCompleted = response.data?.data?.profileCompleted
         if (typeof profileCompleted !== 'boolean') {
           setNotice('로그인 상태를 확인하지 못했습니다. 다시 시도해 주세요.')
           return
         }
         completeLogin(data.accessToken, profileCompleted)
-        navigate('/profile', {
-          replace: true,
-          state: { openEditing: true, profileData },
-        })
+        navigate(profileCompleted ? '/' : '/onboarding/profile', { replace: true })
       } catch {
         setNotice('로그인 상태를 확인하지 못했습니다. 다시 시도해 주세요.')
       }
