@@ -12,13 +12,28 @@ import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge';
 import MinutesStatusBadge from '@/shared/components/MinutesStatusBadge';
 import PageHeader from '@/shared/components/PageHeader';
 import SearchField from '@/shared/components/SearchField';
-import { WEEKDAY_LABELS, buildMonthWeeks, formatMonthTitle } from '@/features/schedule/utils/calendar.js';
+import {
+  WEEKDAY_LABELS,
+  addMonths,
+  buildMonthWeeks,
+  formatMonthTitle,
+  getVisibleRange,
+  toDateKey,
+} from '@/features/schedule/utils/calendar.js';
 import broadcastIcon from '@/shared/assets/broadcast.svg';
 import clockCountdownIcon from '@/shared/assets/clock-countdown.svg';
 import filePdfIcon from '@/shared/assets/file-pdf.svg';
 import notePencilIcon from '@/shared/assets/note-pencil.svg';
-import { DASHBOARD_AGENDA, DASHBOARD_DATE, EVENT_DATES } from '../dashboardMockData.js';
+import useCalendarMeetings from '../hooks/useCalendarMeetings.js';
 import useDashboardCards from '../hooks/useDashboardCards.js';
+import {
+  agendaTitleOf,
+  dayLabelOf,
+  groupMeetingsByDate,
+  headerDateOf,
+  monthOfKey,
+  toAgendaItem,
+} from '../utils/dashboardCalendar.js';
 import { countByTab, DASHBOARD_TABS, selectDashboardCards, toDashboardCardView } from '../utils/dashboardCard.js';
 import styles from './DashboardPage.module.css';
 
@@ -50,23 +65,104 @@ function errorTextOf(error) {
   return { title: '회의를 불러오지 못했습니다', description: '잠시 뒤 다시 시도해 주세요.' };
 }
 
-function MiniCalendar() {
-  const weeks = buildMonthWeeks({ year: DASHBOARD_DATE.year, month: DASHBOARD_DATE.month });
-  const todayKey = DASHBOARD_DATE.key;
+// 일정 목록 자리의 안내 글: 카드 조회 중·실패이거나, 고른 날짜에 일정이 없을 때
+const AGENDA_NOTICE = {
+  loading: '일정을 불러오는 중입니다.',
+  error: '일정을 불러오지 못했습니다.',
+  empty: '일정이 없습니다.',
+};
+
+function AgendaItem({ item }) {
+  const navigate = useNavigate();
+  const content = (
+    <>
+      <EventDot color={item.dotColor} />
+      <div className={styles.agendaContent}>
+        <span className={[styles.agendaItemTitle, item.titleBold && styles.agendaItemTitleBold].join(' ')}>{item.title}</span>
+        <span className={styles.agendaItemTime}>{item.time}</span>
+      </div>
+    </>
+  );
+  // 누르면 카드 버튼과 같은 화면(회의실·일정 상세·회의록)으로 이동한다
+  if (!item.action) return <div className={styles.agendaItem}>{content}</div>;
+  return (
+    <button
+      type="button"
+      className={[styles.agendaItem, styles.agendaItemButton].join(' ')}
+      aria-label={`${item.title}, ${item.time}, ${item.action.label}`}
+      onClick={() => navigate(item.action.to)}
+    >
+      {content}
+    </button>
+  );
+}
+
+// 미니 달력: 캘린더 기능(F-002-002)의 일정 조회 함수로 보이는 기간의 일정을 받아 일정 점과 날짜별 목록을 그린다.
+// 날짜 칸은 공통 CalendarDay(홈 모양은 글자만 그림)를 고치지 않고 이 화면에서 감싸 누를 수 있게 한다.
+function MiniCalendar({ todayKey }) {
+  const [visibleMonth, setVisibleMonth] = useState(() => monthOfKey(todayKey));
+  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const weeks = buildMonthWeeks(visibleMonth);
+  const { from, to } = getVisibleRange(weeks);
+  const { meetings, status } = useCalendarMeetings(from, to);
+  const meetingsByDate = groupMeetingsByDate(meetings);
+  const agenda = (meetingsByDate.get(selectedKey) ?? []).map(toAgendaItem);
+  let notice = null;
+  if (status === 'loading') notice = AGENDA_NOTICE.loading;
+  else if (status === 'error') notice = AGENDA_NOTICE.error;
+  else if (agenda.length === 0) notice = AGENDA_NOTICE.empty;
+
+  function goToday() {
+    setVisibleMonth(monthOfKey(todayKey));
+    setSelectedKey(todayKey);
+  }
+
+  // 이전·다음 달로 넘기면 그 달의 1일(오늘이 있는 달이면 오늘)을 고른다. 목록이 보이는 달의 일정을 따르게 한다.
+  function moveMonth(amount) {
+    const next = addMonths(visibleMonth, amount);
+    const todayMonth = monthOfKey(todayKey);
+    const isTodayMonth = next.year === todayMonth.year && next.month === todayMonth.month;
+    setVisibleMonth(next);
+    setSelectedKey(isTodayMonth ? todayKey : toDateKey(new Date(next.year, next.month, 1)));
+  }
+
+  // 앞뒤 달 날짜를 누르면 그 달로 넘어간다
+  function selectDay(day) {
+    setSelectedKey(day.key);
+    if (!day.isCurrentMonth) setVisibleMonth(monthOfKey(day.key));
+  }
+
+  function handleDayKeyDown(event, day) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    selectDay(day);
+  }
 
   return (
     <div className={styles.calendarWrap} data-dashboard-calendar>
       <Card padding="md" noShadow>
         <div className={styles.calendarCard}>
           <div className={styles.calendarToolbar}>
-            <Button variant="secondary" size="md" staticPreview>
+            <Button variant="secondary" size="md" onClick={goToday}>
               오늘
             </Button>
             <div className={styles.calendarNav}>
-              <IconButton icon="chevron_left" label="이전 달" size="md" variant="ghost" staticPreview />
-              <IconButton icon="chevron_right" label="다음 달" size="md" variant="ghost" staticPreview />
+              <IconButton
+                icon="chevron_left"
+                label="이전 달"
+                size="md"
+                variant="ghost"
+                onClick={() => moveMonth(-1)}
+              />
+              <IconButton
+                icon="chevron_right"
+                label="다음 달"
+                size="md"
+                variant="ghost"
+                onClick={() => moveMonth(1)}
+              />
             </div>
-            <h2 className={styles.calendarMonth}>{formatMonthTitle({ year: DASHBOARD_DATE.year, month: DASHBOARD_DATE.month })}</h2>
+            <h2 className={styles.calendarMonth} aria-live="polite">{formatMonthTitle(visibleMonth)}</h2>
             <div className={styles.calendarSpacer} aria-hidden="true" />
           </div>
 
@@ -81,34 +177,44 @@ function MiniCalendar() {
           <div className={styles.calendarWeeks}>
             {weeks.map((week, weekIndex) => (
               <div key={weekIndex} className={styles.weekRow}>
-                {week.map((day) => (
-                  <CalendarDay
-                    key={day.key}
-                    day={day.date.getDate()}
-                    variant="mini"
-                    dashboard
-                    today={day.key === todayKey}
-                    sunday={day.isSunday}
-                    outside={!day.isCurrentMonth}
-                    eventDot={EVENT_DATES.has(day.key)}
-                  />
-                ))}
+                {week.map((day) => {
+                  const count = meetingsByDate.get(day.key)?.length ?? 0;
+                  const selected = day.key === selectedKey;
+                  return (
+                    <div
+                      key={day.key}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={selected}
+                      aria-label={dayLabelOf(day.key, count)}
+                      className={[styles.dayButton, selected && styles.daySelected].filter(Boolean).join(' ')}
+                      onClick={() => selectDay(day)}
+                      onKeyDown={(event) => handleDayKeyDown(event, day)}
+                    >
+                      <CalendarDay
+                        day={day.date.getDate()}
+                        variant="mini"
+                        dashboard
+                        today={day.key === todayKey}
+                        sunday={day.isSunday}
+                        outside={!day.isCurrentMonth}
+                        eventDot={count > 0}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             ))}
           </div>
 
           <div className={styles.agendaSection} data-dashboard-agenda>
-            <h3 className={styles.agendaTitle}>12월 7일 (월) 목록</h3>
-            <div className={styles.agendaList}>
-              {DASHBOARD_AGENDA.map((item) => (
-                <div key={item.id} className={styles.agendaItem}>
-                  <EventDot color={item.dotColor} />
-                  <div className={styles.agendaContent}>
-                    <span className={[styles.agendaItemTitle, item.titleBold && styles.agendaItemTitleBold].join(' ')}>{item.title}</span>
-                    <span className={styles.agendaItemTime}>{item.time}</span>
-                  </div>
-                </div>
-              ))}
+            <h3 className={styles.agendaTitle}>{agendaTitleOf(selectedKey)}</h3>
+            <div className={styles.agendaList} aria-live="polite">
+              {notice ? (
+                <p className={styles.agendaNotice}>{notice}</p>
+              ) : (
+                agenda.map((item) => <AgendaItem key={item.key} item={item} />)
+              )}
             </div>
           </div>
         </div>
@@ -233,6 +339,10 @@ export default function DashboardPage() {
   const [expanded, setExpanded] = useState(false);
   const counts = countByTab(cards);
   const { hasMore } = selectDashboardCards(cards, tab, expanded);
+  const todayKey = toDateKey(new Date());
+  // 제목 줄의 오늘 회의 건수도 달력과 같은 캘린더 일정으로 센다
+  const today = useCalendarMeetings(todayKey, todayKey);
+  const todayCount = today.status === 'success' ? (groupMeetingsByDate(today.meetings).get(todayKey)?.length ?? 0) : null;
 
   function selectTab(key) {
     setTab(key);
@@ -244,12 +354,16 @@ export default function DashboardPage() {
       <PageHeader
         inline
         title="회의 일정 및 목록"
-        description={`2026.12.07 (월) · 오늘 예정된 회의 ${DASHBOARD_AGENDA.length}건`}
+        description={
+          todayCount === null
+            ? headerDateOf(todayKey)
+            : `${headerDateOf(todayKey)} · 오늘 예정된 회의 ${todayCount}건`
+        }
       />
 
       <div className={styles.content}>
         <div className={styles.leftColumn}>
-          <MiniCalendar />
+          <MiniCalendar todayKey={todayKey} />
         </div>
 
         <div className={styles.rightColumn}>
