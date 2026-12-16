@@ -10,6 +10,8 @@ import styles from './Header.module.css'
 // sidebarCollapsed: 사이드바를 접으면 왼쪽에 메뉴 버튼과 로고만 나온다
 // notificationPanel: 알림 버튼 아래에 띄울 내용(<NotificationDropdown />). notificationOpen일 때만 보인다
 // compact: 모바일 헤더(높이 56, 메뉴 버튼 48×48, 로고 없음, 버튼은 아이콘 없이 글자만)
+// dashboard: 홈 대시보드 헤더(Figma 홈 기본 화면). 회의실 입장과 새 회의 예약 사이에 구분선, 버튼 사이 간격 20,
+//            새 회의 예약·알림 묶음 간격 12, 입장 아이콘 상자 없음, 알림 종은 notifications_active
 export default function Header({
   hasLiveMeeting = false,
   onEnterRoom,
@@ -21,16 +23,38 @@ export default function Header({
   sidebarCollapsed = false,
   onMenuClick,
   compact = false,
+  dashboard = false,
 }) {
-  const enterRoom = <EnterRoomButton active={hasLiveMeeting} showIcon={!compact} onClick={onEnterRoom} />
+  const enterRoom = (
+    <EnterRoomButton
+      active={hasLiveMeeting}
+      showIcon={!compact}
+      dashboard={dashboard}
+      staticPreview={dashboard && !onEnterRoom}
+      onClick={onEnterRoom}
+    />
+  )
   const newMeeting = (
     <Button size="lg" icon={compact ? undefined : 'add'} onClick={onNewMeeting}>
       새 회의 예약
     </Button>
   )
+  const notification = (
+    <div className={styles.notification}>
+      <NotificationButton
+        count={notificationCount}
+        expanded={notificationOpen}
+        icon={dashboard ? 'notifications_active' : 'notifications'}
+        filled={!dashboard}
+        dashboard={dashboard}
+        onClick={onNotificationClick}
+      />
+      {notificationOpen && notificationPanel && <div className={styles.panel}>{notificationPanel}</div>}
+    </div>
+  )
 
   return (
-    <header className={[styles.header, compact && styles.compact].filter(Boolean).join(' ')}>
+    <header className={[styles.header, compact && styles.compact, dashboard && styles.dashboard].filter(Boolean).join(' ')}>
       <div className={styles.start}>
         {compact && <IconButton icon="menu" label="메뉴 열기" size="lg" onClick={onMenuClick} />}
         {!compact && sidebarCollapsed && (
@@ -45,17 +69,24 @@ export default function Header({
           <>
             {newMeeting}
             {enterRoom}
+            {notification}
+          </>
+        ) : dashboard ? (
+          <>
+            {enterRoom}
+            <span className={styles.divider} aria-hidden="true" />
+            <div className={styles.group}>
+              {newMeeting}
+              {notification}
+            </div>
           </>
         ) : (
           <>
             {enterRoom}
             {newMeeting}
+            {notification}
           </>
         )}
-        <div className={styles.notification}>
-          <NotificationButton count={notificationCount} expanded={notificationOpen} onClick={onNotificationClick} />
-          {notificationOpen && notificationPanel && <div className={styles.panel}>{notificationPanel}</div>}
-        </div>
       </div>
     </header>
   )

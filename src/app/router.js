@@ -11,6 +11,7 @@ import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
+import DashboardPage from '@/features/meeting/pages/DashboardPage.jsx';
 import MeetingListPage from '@/features/meeting/MeetingListPage.jsx';
 
 function placeholder(featureId, title, description) {
@@ -58,8 +59,8 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            handle: { contentInset: 'wide' },
-            element: placeholder('F-001-004', '홈 대시보드', 'Home Dashboard 화면입니다.'),
+            handle: { dashboard: true },
+            element: routeElement(DashboardPage),
           },
           {
             path: 'meetings',

@@ -46,10 +46,17 @@ function useContentInset() {
   return matches.some((match) => match.handle?.contentInset === 'wide') ? 'wide' : 'default';
 }
 
+// 홈 대시보드(F-003-005) 전용: 라우트 handle에 dashboard: true가 있으면 헤더·사이드바의 홈 표시를 켠다.
+function useDashboard() {
+  const matches = useMatches();
+  return matches.some((match) => match.handle?.dashboard === true);
+}
+
 export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const contentInset = useContentInset();
+  const isDashboard = useDashboard();
   // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
   const liveMeeting = useMyLiveMeeting(pathname);
 
@@ -63,19 +70,33 @@ export default function WorkspaceLayout() {
           onNavigate={(key) => navigate(SIDEBAR_PATHS[key])}
           user={USER}
           onProfileClick={() => navigate('/profile')}
+          dashboard={isDashboard}
         />
       </div>
       <div className={styles.column}>
-        {/* 알림 숫자·드롭다운(F-002-003)은 그 기능 이슈에서 연결한다. */}
+        {/* 알림 숫자·드롭다운(F-002-003)은 그 기능 이슈에서 연결한다.
+            홈 대시보드(F-003-005)는 데모 표시(notificationCount=3, 활성 회의실)만 켠다.
+            진행 중인 회의가 실제로 있으면 홈에서도 회의실 입장 클릭이 그 회의실로 바로 간다. */}
         <Header
-          hasLiveMeeting={Boolean(liveMeeting)}
-          onEnterRoom={() => liveMeeting && navigate(meetingRoomPath(liveMeeting.meetingId))}
+          dashboard={isDashboard}
+          notificationCount={isDashboard ? 3 : 0}
+          hasLiveMeeting={isDashboard || Boolean(liveMeeting)}
+          onEnterRoom={liveMeeting ? () => navigate(meetingRoomPath(liveMeeting.meetingId)) : undefined}
           onNewMeeting={() => navigate('/meetings/new')}
         />
-        <main className={contentInset === 'wide' ? `${styles.main} ${styles.mainWide}` : styles.main}>
+        {/* 홈 대시보드(F-003-005)는 본문 위쪽 여백 32px만 홈 전용으로 맞춘다(Figma 홈 기준). 홈 푸터는 저작권만 표시한다. */}
+        <main
+          className={[
+            styles.main,
+            contentInset === 'wide' && styles.mainWide,
+            isDashboard && styles.mainDashboard,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Outlet />
         </main>
-        <Footer />
+        <Footer links={isDashboard ? [] : undefined} />
       </div>
     </div>
   );
