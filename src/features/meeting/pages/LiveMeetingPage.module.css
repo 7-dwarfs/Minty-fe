@@ -1,0 +1,340 @@
+/* 실시간 송출 화면 배치. 색·간격·모서리는 tokens.css 변수만 쓴다.
+   공통 컴포넌트 모양은 덮어쓰지 않고 배치만 둔다.
+   공통 레이아웃(사이드바 240 + 헤더 64 + 본문 여백 24/32 + 푸터 약 49) 안의
+   남은 영역을 채우는 크기로 둔다. */
+
+.centerState {
+  /* 헤더(64)+푸터(약 49)+본문 세로 여백(48)을 뺀 높이 */
+  min-height: calc(100dvh - 161px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  /* 헤더(64)+푸터(약 49)+본문 세로 여백(48)을 뺀 높이를 채운다 */
+  height: calc(100dvh - 161px);
+  min-height: 500px;
+  display: flex;
+  gap: var(--space-20);
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.title {
+  margin: 0;
+  font: var(--font-typography-heading-h4);
+  color: var(--text-primary);
+}
+
+/* AttendeeChip과 같은 높이·모서리·배경의 pill (송출 화면 왼쪽 아래 참석자 수 표시용)
+   누르면 참석자 이름 목록이 위로 펼쳐지는 버튼이다. */
+.countWrap {
+  position: relative;
+}
+
+.countPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 36px;
+  padding-inline: var(--space-12);
+  border: none;
+  border-radius: var(--radius-full);
+  background-color: var(--active-selected-bg);
+  color: var(--text-primary);
+  font: var(--font-typography-caption-l-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.countPill:focus-visible {
+  outline: 2px solid var(--active-focus-ring);
+  outline-offset: 1px;
+}
+
+.chevron,
+.chevronOpen {
+  display: inline-flex;
+  transition: transform 0.15s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.headerSpacer {
+  flex: 1;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--neutral-900);
+  overflow: hidden;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.hostBadge {
+  position: absolute;
+  top: var(--space-12);
+  left: var(--space-16);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+  background-color: var(--overlay-dim);
+  color: var(--text-on-primary);
+  font: var(--font-typography-label-m-medium);
+}
+
+.stageTime {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-16);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+  background-color: var(--overlay-dim);
+  color: var(--text-on-primary);
+  font: var(--font-typography-label-m-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 주최자 칩·참석자 수 pill: 송출 화면 왼쪽 아래 */
+.badges {
+  position: absolute;
+  left: var(--space-16);
+  bottom: var(--space-12);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--space-8);
+  row-gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 참석자 이름 목록: 참석자 수 pill 위로 펼쳐지는 작은 팝오버 */
+.participantPopover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + var(--space-8));
+  z-index: 2;
+  min-width: 200px;
+  max-width: 280px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: var(--space-8);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-popover);
+}
+
+.participantList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.participantRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-md);
+}
+
+.participantName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font: var(--font-typography-caption-l-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.participantHost {
+  color: var(--key-mint);
+  font: var(--font-typography-caption-l-bold);
+  white-space: nowrap;
+}
+
+.participantRole {
+  color: var(--text-tertiary);
+  font: var(--font-typography-caption-l-medium);
+  white-space: nowrap;
+}
+
+.participantEmpty {
+  margin: 0;
+  padding: var(--space-6) var(--space-8);
+  color: var(--text-tertiary);
+  font: var(--font-typography-caption-l-regular);
+  white-space: nowrap;
+}
+
+.stagePlaceholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  color: var(--white-alpha-80);
+  font: var(--font-typography-body-l-regular);
+  text-align: center;
+  padding: var(--space-16) var(--space-24);
+}
+
+.stagePlaceholder p {
+  margin: 0;
+}
+
+.homeLink {
+  color: var(--brand-panel-accent);
+  font: var(--font-typography-label-m-bold);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-12);
+}
+
+/* 공통 레이아웃 안에서는 컨트롤 높이를 md(40) 수준으로 둔다 */
+.controls > button {
+  height: 40px;
+}
+
+.header > button {
+  height: 36px;
+}
+
+.chatPanel {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  flex-shrink: 0;
+  padding: var(--space-16) var(--space-20);
+  gap: var(--space-12);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+}
+
+.chatHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.chatTitle {
+  margin: 0;
+  font: var(--font-typography-heading-h5);
+  color: var(--text-primary);
+}
+
+.chatHint {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-tertiary);
+}
+
+.chatList {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.chatSystem {
+  align-self: center;
+  max-width: 100%;
+  padding: 2px var(--space-12);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-subtle);
+  color: var(--text-tertiary);
+  font: var(--font-typography-label-m-medium);
+  text-align: center;
+}
+
+.chatEmpty {
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-tertiary);
+}
+
+.chatForm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.chatForm > button {
+  height: 36px;
+}
+
+.chatInput {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--font-typography-body-m-regular);
+}
+
+.chatInput:focus-visible {
+  outline: 2px solid var(--active-focus-ring);
+  outline-offset: 1px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .stage {
+    min-height: 320px;
+  }
+
+  .chatPanel {
+    width: auto;
+  }
+}

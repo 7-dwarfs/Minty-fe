@@ -2,7 +2,6 @@ import { createElement, Fragment } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAuth, RequireProfile } from './guards/RouteGuard.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
-import MeetingRoomLayout from './layouts/MeetingRoomLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import MeetingMinutesPage from '../pages/MeetingMinutesPage/MeetingMinutesPage.jsx';
@@ -13,6 +12,7 @@ import MeetingReservationPage from '@/features/schedule/pages/MeetingReservation
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfilePage from '@/features/profile/pages/ProfilePage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
+import LiveMeetingPage from '@/features/meeting/pages/LiveMeetingPage.jsx';
 import DashboardPage from '@/features/meeting/pages/DashboardPage.jsx';
 import MeetingListPage from '@/features/meeting/MeetingListPage.jsx';
 
@@ -95,11 +95,11 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: routeElement(MeetingRoomLayout),
+        element: routeElement(WorkspaceLayout),
         children: [
           {
             path: 'meetings/:meetingId/room',
-            element: placeholder('F-003-002~004', '실시간 화상회의', 'F-003-002~004 실시간 화상회의 화면입니다.'),
+            element: routeElement(LiveMeetingPage),
           },
         ],
       },
