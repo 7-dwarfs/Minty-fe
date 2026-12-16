@@ -41,6 +41,45 @@
   color: var(--text-primary);
 }
 
+/* 녹음 중 표시: 헤더의 라이브 배지 옆 REC 배지 (Figma REC 00:24:18) */
+.recBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 28px;
+  padding-inline: var(--space-10);
+  border-radius: var(--radius-full);
+  background-color: var(--key-red-subtle);
+  color: var(--key-red-strong);
+  font: var(--font-typography-label-m-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.recDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--key-red);
+  animation: recPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes recPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recDot {
+    animation: none;
+  }
+}
+
 /* AttendeeChip과 같은 높이·모서리·배경의 pill (송출 화면 왼쪽 아래 참석자 수 표시용)
    누르면 참석자 이름 목록이 위로 펼쳐지는 버튼이다. */
 .countWrap {
@@ -227,6 +266,7 @@
 
 .controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-12);
 }
