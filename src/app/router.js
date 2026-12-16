@@ -1,13 +1,17 @@
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAuth, RequireProfile } from './guards/RouteGuard.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
 import MeetingRoomLayout from './layouts/MeetingRoomLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
+import MeetingMinutesPage from '../pages/MeetingMinutesPage/MeetingMinutesPage.jsx';
+import MinutesExamples from '../pages/MeetingMinutesPage/MinutesExamples.jsx';
+import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import MeetingReservationPage from '@/features/schedule/pages/MeetingReservationPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
+import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
 
 function placeholder(featureId, title, description) {
   return createElement(PlaceholderPage, { featureId, title, description });
@@ -42,7 +46,7 @@ export const router = createBrowserRouter([
       element: routeElement(AuthLayout),
       children: [{
         path: 'onboarding/profile',
-        element: placeholder('F-001-002', '프로필 설정', 'F-001-002 온보딩 프로필 설정 화면입니다.'),
+        element: routeElement(ProfileCreatePage),
       }],
     }],
   },
@@ -59,7 +63,10 @@ export const router = createBrowserRouter([
           },
           {
             path: 'meetings',
-            element: placeholder('F-003-001', '회의 목록', 'F-003-001 회의 목록 화면입니다.'),
+            element: createElement(Fragment, null,
+              placeholder('F-003-001', '회의 목록', 'F-003-001 회의 목록 화면입니다.'),
+              import.meta.env.VITE_USE_MOCK === 'true' ? routeElement(MinutesExamples) : null,
+            ),
           },
           {
             path: 'meetings/new',
@@ -70,8 +77,8 @@ export const router = createBrowserRouter([
             element: placeholder('F-004-001', '회의 상세', 'F-004-001 회의 상세 화면입니다.'),
           },
           {
-            path: 'meetings/:meetingId/minutes',
-            element: placeholder('F-004-002~005', '회의록', 'F-004-002~005 회의록 화면입니다.'),
+            path: MEETING_MINUTES_ROUTE,
+            element: routeElement(MeetingMinutesPage),
           },
           {
             path: 'calendar',
