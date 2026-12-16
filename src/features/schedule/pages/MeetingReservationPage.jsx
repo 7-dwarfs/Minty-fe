@@ -16,7 +16,7 @@ import RoomSelect from '../components/RoomSelect.jsx';
 import SelectedPlaceCard from '../components/SelectedPlaceCard.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import { toDateKey } from '../utils/calendar.js';
-import { TIME_OPTIONS } from '../utils/reservation.js';
+import { END_TIMES, START_TIMES } from '../utils/reservation.js';
 import styles from './MeetingReservationPage.module.css';
 
 // 로그인 사용자 연동(F-001) 전까지 쓰는 고정 값. 예약하는 사람이 주최자다.
@@ -35,10 +35,10 @@ function isPastTime(dateKey, time) {
 }
 
 // 시간 목록. 지난 시간은 회색으로 두고 고를 수 없게 한다.
-function buildTimeOptions(placeholder, dateKey) {
+function buildTimeOptions(placeholder, times, dateKey) {
   return [
     { value: '', label: placeholder },
-    ...TIME_OPTIONS.map((time) => ({ value: time, label: time, disabled: isPastTime(dateKey, time) })),
+    ...times.map((time) => ({ value: time, label: time, disabled: isPastTime(dateKey, time) })),
   ];
 }
 
@@ -193,7 +193,7 @@ export default function MeetingReservationPage() {
                   <Select
                     label="시작 시간"
                     icon="schedule"
-                    options={buildTimeOptions('시작 시간', form.date)}
+                    options={buildTimeOptions('시작 시간', START_TIMES, form.date)}
                     value={form.startTime}
                     onChange={(event) => updateForm('startTime', event.target.value)}
                   />
@@ -205,7 +205,7 @@ export default function MeetingReservationPage() {
                   <Select
                     label="종료 시간"
                     icon="schedule"
-                    options={buildTimeOptions('종료 시간', form.date)}
+                    options={buildTimeOptions('종료 시간', END_TIMES, form.date)}
                     value={form.endTime}
                     onChange={(event) => updateForm('endTime', event.target.value)}
                   />
