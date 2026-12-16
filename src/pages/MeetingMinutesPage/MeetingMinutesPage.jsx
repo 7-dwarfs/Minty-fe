@@ -13,7 +13,11 @@ import styles from './MeetingMinutesPage.module.css'
 
 export default function MeetingMinutesPage() {
   const { meetingId } = useParams()
-  const { minutesView, status, error, reload } = useMeetingMinutes(meetingId)
+  return <MeetingMinutesView key={meetingId} meetingId={meetingId} />
+}
+
+function MeetingMinutesView({ meetingId }) {
+  const { minutesView, status, error, reload, replaceMinutesView, replaceMinutes } = useMeetingMinutes(meetingId)
   const navigate = useNavigate()
   const location = useLocation()
   // 목록에서 들어왔으면 이전 화면으로, 직접 열었으면 첫 화면으로 돌아간다.
@@ -31,8 +35,11 @@ export default function MeetingMinutesPage() {
           {minutesView ? <MeetingInfo meeting={minutesView.meeting} minutes={minutesView.minutes} /> : (
             <div className={styles.titleText}><h1>회의 기록</h1></div>
           )}
-          {/* TODO(#20): 히스토리·배포 버튼, TODO(#13): PDF로 내보내기 버튼을 이 영역에 추가 */}
+          {/* TODO(#13): PDF로 내보내기 버튼을 이 영역에 추가 */}
           <div className={styles.toolbar} data-minutes-toolbar="">
+            {minutesView?.meeting.status === 'ENDED' && ['pending', 'processing', 'failed'].includes(view) && (
+              <Button icon="send" disabled>배포</Button>
+            )}
             {(minutesView?.meeting.status === 'SCHEDULED' || minutesView?.meeting.status === 'IN_PROGRESS') && (
               <Link to={meetingDetailPath(meetingId)} className={`${styles.linkButton} ${styles.linkButtonSecondary}`}>회의 상세 보기</Link>
             )}
@@ -62,7 +69,7 @@ export default function MeetingMinutesPage() {
             </Card>
           </section>
         )}
-        {status === 'success' && <MinutesSection minutesView={minutesView} view={view} />}
+        {status === 'success' && <MinutesSection meetingId={meetingId} minutesView={minutesView} view={view} onSaved={replaceMinutes} onLatest={replaceMinutesView} />}
       </div>
     </div>
   )

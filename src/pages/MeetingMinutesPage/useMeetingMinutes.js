@@ -9,6 +9,16 @@ export default function useMeetingMinutes(meetingId) {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState(null)
   const reload = useCallback(() => setAttempt((value) => value + 1), [])
+  const replaceMinutesView = useCallback((minutesView) => {
+    setResult((previous) => previous?.meetingId === meetingId && previous.attempt === attempt
+      ? { ...previous, minutesView }
+      : previous)
+  }, [meetingId, attempt])
+  const replaceMinutes = useCallback((minutes) => {
+    setResult((previous) => previous?.meetingId === meetingId && previous.attempt === attempt
+      ? { ...previous, minutesView: { ...previous.minutesView, minutes } }
+      : previous)
+  }, [meetingId, attempt])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -62,5 +72,5 @@ export default function useMeetingMinutes(meetingId) {
     }
   }, [summaryInProgress, meetingId, attempt])
 
-  return { minutesView: current.minutesView, status: current.status, error: current.error, reload }
+  return { minutesView: current.minutesView, status: current.status, error: current.error, reload, replaceMinutesView, replaceMinutes }
 }
