@@ -9,10 +9,15 @@ const LABELS = {
 }
 
 // size: 'auto'(글자 폭) · 'table'(표 안, 너비 100)
-export default function MeetingStatusBadge({ status, size = 'auto' }) {
+// appearance: 'home'(홈 대시보드 카드 속 배지. 예정됨은 딥 민트 채움, 녹음 중은 '진행 중 · 녹음 중'으로 쓴다)
+export default function MeetingStatusBadge({ status, size = 'auto', appearance = 'default' }) {
   if (!LABELS[status]) {
     if (import.meta.env.DEV) console.warn(`MeetingStatusBadge: status "${status}"는 정해지지 않은 값입니다.`)
     return null
   }
-  return <span className={[styles.badge, styles[status], styles[size]].join(' ')}>{LABELS[status]}</span>
+  const label = appearance === 'home' && status === 'recording' ? '진행 중 · 녹음 중' : LABELS[status]
+  const className = [styles.badge, styles[status], styles[size], appearance === 'home' && styles.home]
+    .filter(Boolean)
+    .join(' ')
+  return <span className={className}>{label}</span>
 }

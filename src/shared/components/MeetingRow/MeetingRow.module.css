@@ -1,7 +1,9 @@
-/* 행 높이 48 · 좌우 16 · 열 너비 416·110·150·170·140·130(고정). 열 합 1116 + 좌우 여백 32 = 1148 */
+/* 행 높이 48 · 좌우 16 · 열 너비 416·110·150·170·140·130. 열 합 1116 + 좌우 여백 32 = 1148(Figma 기준 폭)
+   회의명 열만 남는 폭을 따라 늘고 준다(최소 160). 표를 쓰는 콘텐츠 너비 900에서도 가로 스크롤 없이 들어간다
+   (테두리 2 + 여백 32 + 160 + 나머지 열 700 = 894). 최소 160은 DESIGN.md에 없는 값이다 · 확인 필요 */
 .row {
   display: grid;
-  grid-template-columns: 416px 110px 150px 170px 140px 130px;
+  grid-template-columns: minmax(160px, 1fr) 110px 150px 170px 140px 130px;
   align-items: center;
   min-height: 48px;
   padding-inline: var(--space-16);
@@ -26,13 +28,28 @@
 .headerCell {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   font: var(--font-typography-label-m-bold);
   color: var(--text-secondary);
 }
 
+/* 필터 버튼이 있는 열은 열 이름도 누를 수 있다 */
+.headerCellPressable {
+  cursor: pointer;
+}
+
+/* 회의명 칸이 좁아지면 회의명을 한 줄로 두고 말줄임표를 붙인다 */
+.titleCell {
+  min-width: 0;
+}
+
 /* 회의명 링크. 글자 굵기는 DESIGN.md에 없다 · 확인 필요 */
 .title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0;
   border: none;
   background: none;
@@ -63,6 +80,23 @@
   color: var(--text-secondary);
 }
 
-.action {
+/* 장소·일시는 칸 너비를 넘으면 한 줄로 자르고 말줄임표를 붙인다(전체 글자는 title로 보인다) */
+.row > .text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 머리 글자와 회의명 밖의 칸은 가운데 정렬이다(Figma 전체 회의 목록, 오너 기준 화면 2026-12-16). 회의명 칸만 왼쪽 */
+.row > :not(:first-child) {
+  justify-self: center;
+  text-align: center;
+}
+
+/* 작업 칸은 칸 너비를 다 쓰고 버튼을 가운데 둔다(fullWidth 버튼이면 칸을 채운다) */
+.row > .action {
   display: flex;
+  justify-self: stretch;
+  justify-content: center;
 }

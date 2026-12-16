@@ -27,3 +27,8 @@
 .mainWide {
   padding-inline: var(--space-40);
 }
+
+/* 홈 대시보드(F-003-005) 전용: 위쪽 여백만 32px로 맞춘다(Figma 홈 타이틀 y96 기준) */
+.mainDashboard {
+  padding-top: var(--space-32);
+}
