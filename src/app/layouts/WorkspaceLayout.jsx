@@ -1,4 +1,6 @@
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
+import useMyLiveMeeting from '@/features/meeting/hooks/useMyLiveMeeting.js';
+import { meetingRoomPath } from '@/routes.js';
 import Footer from '@/shared/components/Footer';
 import Header from '@/shared/components/Header';
 import Sidebar from '@/shared/components/Sidebar';
@@ -48,6 +50,8 @@ export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const contentInset = useContentInset();
+  // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
+  const liveMeeting = useMyLiveMeeting(pathname);
 
   return (
     <div className={styles.shell}>
@@ -62,8 +66,12 @@ export default function WorkspaceLayout() {
         />
       </div>
       <div className={styles.column}>
-        {/* 진행 중인 회의(회의실 입장)와 알림 숫자·드롭다운(F-002-003)은 각 기능 이슈에서 연결한다. */}
-        <Header onNewMeeting={() => navigate('/meetings/new')} />
+        {/* 알림 숫자·드롭다운(F-002-003)은 그 기능 이슈에서 연결한다. */}
+        <Header
+          hasLiveMeeting={Boolean(liveMeeting)}
+          onEnterRoom={() => liveMeeting && navigate(meetingRoomPath(liveMeeting.meetingId))}
+          onNewMeeting={() => navigate('/meetings/new')}
+        />
         <main className={contentInset === 'wide' ? `${styles.main} ${styles.mainWide}` : styles.main}>
           <Outlet />
         </main>

@@ -80,7 +80,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 
 | 컴포넌트 | 쓰는 상황 | 주요 props | 상태 | 모양 |
 | --- | --- | --- | --- | --- |
-| `MeetingRow`, `MeetingRowHeader` | 회의 목록 표의 행과 머리 행 | `title`, `onTitleClick`, `role`, `location`, `datetime`, `status`(배지 노드), `action`(버튼 노드) / `filters` | Hover, Focus | `table-meeting-list` |
+| `MeetingRow`, `MeetingRowHeader` | 회의 목록 표의 행과 머리 행. 회의명 열이 남는 폭을 맡고(최소 160px), 긴 회의명·장소·일시는 한 줄 말줄임표(글자면 `title`로 전체) | `title`, `onTitleClick`, `role`(host·attendee, 없으면 역할 칸에 「—」), `location`, `datetime`, `status`(배지 노드), `action`(버튼 노드) / `filters`(열 이름을 눌러도 그 버튼이 눌림), `sorts`(열별 aria-sort) | Hover, Focus | `table-meeting-list` |
 | `ToolbarButton` | 화상회의 주최자 툴바 | `icon`, **`state`** on·off·recording | 켜짐·꺼짐·녹음(Hover·Pressed 없음) | `toolbar-button` |
 | `AttendeeChip` | 참여자 칩 | `name`, `isHost`, `onRemove` | — | `chip-attendee` |
 | `EventSwatch` | 일정 색 고르기 | **`color`** gray·mint·sky·purple·pink·amber, **`selected`**, `label`, `onClick` | 기본·선택, Hover, Focus | `swatch-event` |

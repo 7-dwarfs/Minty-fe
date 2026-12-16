@@ -11,6 +11,7 @@ import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
+import MeetingListPage from '@/features/meeting/MeetingListPage.jsx';
 
 function placeholder(featureId, title, description) {
   return createElement(PlaceholderPage, { featureId, title, description });
@@ -63,7 +64,7 @@ export const router = createBrowserRouter([
           {
             path: 'meetings',
             element: createElement(Fragment, null,
-              placeholder('F-003-001', '회의 목록', 'F-003-001 회의 목록 화면입니다.'),
+              routeElement(MeetingListPage),
               import.meta.env.VITE_USE_MOCK === 'true' ? routeElement(MinutesExamples) : null,
             ),
           },
