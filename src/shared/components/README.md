@@ -29,7 +29,8 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | `Icon` | 일반 아이콘 하나(Material Symbols) | `name`, `size` 12·16·20·24·48, `filled` | — | Typography 아이콘 |
 | `Logo` | 사이드바·로그인·가입·송출 멈춘 화상회의 | `size` md·sm(28), `tone` onDark·onLight, `withName` | — | `logo` |
 
-- 로고·카메라·지도 핀·도메인 아이콘은 SVG 자산을 쓴다. `Logo`의 어두운 바탕(onDark)은 `src/shared/assets/logo/`의 심볼·이름 SVG를 쓰고, 흰 바탕(onLight)은 자산이 없어 같은 크기의 자리 표시(글자 M)다. 카메라·지도 핀·도메인 아이콘은 아직 파일이 없다. 일반 아이콘은 이미지로 내보내지 않고 `Icon`을 쓴다.
+- 로고·카메라·지도 핀·도메인 아이콘은 SVG 자산을 쓴다. `Logo`의 어두운 바탕(onDark)은 `src/shared/assets/logo/`의 심볼·이름 SVG를 쓰고, 흰 바탕(onLight)은 자산이 없어 같은 크기의 자리 표시(글자 M)다. 지도 핀은 `src/shared/assets/map-marker.svg`(기본)와 `map-marker-selected.svg`(선택)의 Figma 원본을 쓴다. 카메라·도메인 아이콘은 아직 파일이 없다. 일반 아이콘은 이미지로 내보내지 않고 `Icon`을 쓴다.
+- 외부 회의 지도는 `MapMarker variant="cafe"`를 쓴다. `map-marker-cafe.svg`는 사용자 요청에 따라 Figma 「외부 회의」의 지도 이미지에 포함된 빨간 커피잔 핀을 재현했다. 크기는 56×68이며, 네이버 지도 기준점은 핀 끝인 (28, 65)다. 빨간색은 원본 이미지에서 확인한 `#F56652`다.
 
 ### Components
 
@@ -86,7 +87,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | `EventSwatch` | 일정 색 고르기 | **`color`** gray·mint·sky·purple·pink·amber, **`selected`**, `label`, `onClick` | 기본·선택, Hover, Focus | `swatch-event` |
 | `CalendarDay` | 캘린더 날짜 한 칸 | **`variant`** mini·month·monthCompact, `day`, **`today`**, **`sunday`**, **`outside`**, **`disabled`**, `label`, `onClick`, `children`(일정), `dashboard`(홈 대시보드 미니 달력: 56px 칸·34px 오늘 원·6px 일정 점 자리), `eventDot`(일정 점 채우기) | Default·Hover·Focus·Disabled·Sunday·Outside Month | `calendar` |
 | `CalendarEvent` | 캘린더 칸 안의 일정 | **`variant`** month·compact, **`status`** scheduled·live·ended, `color`, `title`, `time`, `onClick` | 예정·진행·종료 | `calendar`, `event-dot` |
-| `MapMarker` | 지도 핀 | **`selected`**, `label` | 기본·선택 | `map-marker` |
+| `MapMarker` | 지도 핀 | **`selected`**, `variant` place·cafe(외부 회의 화면의 빨간 커피잔), `label` | 기본·선택 | `map-marker` |
 | `MapZoom` | 지도 확대·축소 | `onZoomIn`, `onZoomOut` | Hover, Focus | `map-zoom` |
 
 - 캘린더의 8px 색 점은 `CalendarEvent` 폴더의 `EventDot`이다(`import { EventDot } from '@/shared/components/CalendarEvent'`).
@@ -179,7 +180,7 @@ git grep -n "확인 필요" -- src/shared/components
 
 | 항목 | 고민할 점 |
 | --- | --- |
-| 그림 자산 | 흰 바탕용 로고·카메라·지도 핀·도메인 아이콘 SVG를 받아 `src/shared/assets/`에 둔다. 지금은 자리 표시다(어두운 바탕 로고는 적용됨) |
+| 그림 자산 | 흰 바탕용 로고·카메라·도메인 아이콘 SVG를 받아 `src/shared/assets/`에 둔다. 지금은 자리 표시다(어두운 바탕 로고·지도 핀은 적용됨) |
 | 히스토리 버튼 Selected | `Button`에 선택 상태를 둘지, 모양을 정한다 |
 | 회의실 선택 목록 | 예약 가능(민트)·사용 중(회색) 글자를 보이려면 기본 `<select>` 대신 직접 만든 목록이 필요하다 |
 | 회색 규칙 | DESIGN.md에 "회색"만 적힌 곳(토글 꺼짐, 요약 대기, 회색 숫자 배지 등)을 어떤 토큰으로 쓸지 한 규칙으로 정한다 |
