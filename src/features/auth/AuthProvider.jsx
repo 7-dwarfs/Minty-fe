@@ -104,10 +104,16 @@ export default function AuthProvider({ children }) {
     setAuth({ status: 'authenticated', profileCompleted, notice: null });
   }, []);
 
+  const completeProfile = useCallback(() => {
+    setAuth((current) => current.status === 'authenticated'
+      ? { ...current, profileCompleted: true, notice: null }
+      : current);
+  }, []);
+
   const retry = useCallback(() => {
     setAuth({ status: 'checking', profileCompleted: false });
     setRetryCount((count) => count + 1);
   }, []);
 
-  return <AuthContext.Provider value={{ ...auth, completeLogin, retry }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...auth, completeLogin, completeProfile, retry }}>{children}</AuthContext.Provider>;
 }

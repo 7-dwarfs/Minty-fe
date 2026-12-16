@@ -1,56 +1,247 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import Button from '@/shared/components/Button'
 import Dropdown from '@/shared/components/Dropdown'
 import Footer from '@/shared/components/Footer'
 import Modal from '@/shared/components/Modal'
 import SearchField from '@/shared/components/SearchField'
 import TextField from '@/shared/components/TextField'
+import { createProfile, findDepartments, findOrganizations } from '../api/profileApi.js'
+import { AuthContext } from '../authContext.js'
 import styles from './ProfileCreatePage.module.css'
 
-// 화면 미리보기용으로 모든 소속에 같은 부서 목록을 표시한다.
-const exampleNames = ['(주)민티', '(주)민티랩스', '(주)민티클라우드']
-const exampleDepartments = ['개발팀', '기획팀', '디자인팀']
-
-function searchItems(names, keyword) {
-  return names.filter((name) => name.includes(keyword)).map((name) => {
-    if (!keyword) return { id: name, name }
-    const start = name.indexOf(keyword)
-    return {
-      id: name,
-      name: (
-        <span>
-          {name.slice(0, start)}
-          <strong className={styles.match}>{keyword}</strong>
-          {name.slice(start + keyword.length)}
-        </span>
-      ),
-    }
+function highlightMatches(items, keyword) {
+  if (!keyword) return items
+  return items.map((item) => {
+    const start = item.name.toLowerCase().indexOf(keyword.toLowerCase())
+    if (start < 0) return item
+    return { ...item, name: (
+      <span>
+        {item.name.slice(0, start)}
+        <strong className={styles.match}>{item.name.slice(start, start + keyword.length)}</strong>
+        {item.name.slice(start + keyword.length)}
+      </span>
+    ) }
   })
+}
+
+function exactMatch(items, value) {
+  const name = value.trim().toLocaleLowerCase()
+  return items.find((item) => item.name.trim().toLocaleLowerCase() === name)
 }
 
 export default function ProfileCreatePage() {
   const page = useRef(null)
+  const organizationRequest = useRef(0)
+  const departmentRequest = useRef(0)
+  const organizationTimer = useRef(null)
+  const departmentTimer = useRef(null)
+  const savingRef = useRef(false)
+  const navigate = useNavigate()
+  const { completeProfile } = useContext(AuthContext)
   const [open, setOpen] = useState(true)
   const [phone, setPhone] = useState('')
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState(false)
-  const [department, setDepartment] = useState('')
-  const [departmentQuery, setDepartmentQuery] = useState(null)
+  const [selectedOrganization, setSelectedOrganization] = useState(null)
+  const [organizationResults, setOrganizationResults] = useState(null)
+  const [organizationSearch, setOrganizationSearch] = useState('')
+  const [organizationSearching, setOrganizationSearching] = useState(false)
+  const [organizationError, setOrganizationError] = useState('')
+  const [departmentQuery, setDepartmentQuery] = useState('')
+  const [selectedDepartment, setSelectedDepartment] = useState(null)
+  const [departmentResults, setDepartmentResults] = useState(null)
+  const [departmentSearch, setDepartmentSearch] = useState('')
+  const [departmentSearching, setDepartmentSearching] = useState(false)
+  const [departmentError, setDepartmentError] = useState('')
   const [position, setPosition] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [phoneTouched, setPhoneTouched] = useState(false)
-  const keyword = query.trim()
-  const results = keyword && !selected ? searchItems(exampleNames, keyword) : null
-  const departments = departmentQuery === null ? null : searchItems(exampleDepartments, departmentQuery.trim())
-  const phoneError = (submitted || phoneTouched) && !/^\d+$/.test(phone)
-  const affiliationError = submitted && !selected
+  const [phoneServerError, setPhoneServerError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const phoneError = phoneServerError || ((submitted || phoneTouched) && !/^[0-9]{9,11}$/.test(phone)
+    ? '올바른 휴대전화 번호를 입력해 주세요.' : '')
+  const affiliationError = submitted && !selectedOrganization
+  const departmentSelectionError = departmentQuery.trim() && !selectedDepartment
+    ? '목록에서 부서를 선택하거나 입력 내용을 지워 주세요.' : ''
 
   function editOrganization(value) {
+    window.clearTimeout(organizationTimer.current)
+    window.clearTimeout(departmentTimer.current)
+    organizationRequest.current += 1
+    departmentRequest.current += 1
     setQuery(value)
-    setSelected(false)
-    setDepartment('')
-    setDepartmentQuery(null)
+    setSelectedOrganization(null)
+    setOrganizationResults(null)
+    setOrganizationSearching(false)
+    setOrganizationError('')
+    setDepartmentQuery('')
+    setSelectedDepartment(null)
+    setDepartmentResults(null)
+    setDepartmentSearching(false)
+    setDepartmentError('')
+    setSaveError('')
+    if (value.trim()) {
+      organizationTimer.current = window.setTimeout(() => searchOrganizations(value), 250)
+    }
   }
+
+  async function searchOrganizations(keyword) {
+    window.clearTimeout(organizationTimer.current)
+    const trimmed = keyword.trim()
+    if (!trimmed) {
+      setOrganizationResults(null)
+      setOrganizationError('검색어를 입력해 주세요.')
+      return
+    }
+    const request = ++organizationRequest.current
+    setOrganizationSearching(true)
+    setOrganizationResults(null)
+    setOrganizationError('')
+    try {
+      const options = await findOrganizations(trimmed)
+      if (request !== organizationRequest.current) return
+      setOrganizationSearch(trimmed)
+      setOrganizationResults(options)
+    } catch {
+      if (request !== organizationRequest.current) return
+      setOrganizationError('소속을 불러오지 못했습니다. 다시 검색해 주세요.')
+    } finally {
+      if (request === organizationRequest.current) setOrganizationSearching(false)
+    }
+  }
+
+  async function searchDepartments(keyword, organizationId = selectedOrganization?.id) {
+    window.clearTimeout(departmentTimer.current)
+    if (organizationId == null) return
+    const trimmed = keyword.trim()
+    const request = ++departmentRequest.current
+    setDepartmentSearching(true)
+    setDepartmentResults(null)
+    setDepartmentError('')
+    try {
+      const options = await findDepartments(organizationId, trimmed)
+      if (request !== departmentRequest.current) return
+      setDepartmentSearch(trimmed)
+      setDepartmentResults(options)
+    } catch {
+      if (request !== departmentRequest.current) return
+      setDepartmentError('부서를 불러오지 못했습니다. 다시 검색해 주세요.')
+    } finally {
+      if (request === departmentRequest.current) setDepartmentSearching(false)
+    }
+  }
+
+  function selectOrganization(item) {
+    window.clearTimeout(organizationTimer.current)
+    window.clearTimeout(departmentTimer.current)
+    organizationRequest.current += 1
+    departmentRequest.current += 1
+    setQuery(item.name)
+    setSelectedOrganization(item)
+    setOrganizationResults(null)
+    setOrganizationError('')
+    setDepartmentQuery('')
+    setSelectedDepartment(null)
+    setDepartmentResults(null)
+    setDepartmentError('')
+    setSaveError('')
+  }
+
+  async function saveProfile() {
+    setSubmitted(true)
+    setSaveError('')
+    if (savingRef.current) return
+    if (!/^[0-9]{9,11}$/.test(phone)) {
+      setSaveError('전화번호를 확인해 주세요.')
+      return
+    }
+    savingRef.current = true
+    setSaving(true)
+    window.clearTimeout(organizationTimer.current)
+    window.clearTimeout(departmentTimer.current)
+    organizationRequest.current += 1
+    departmentRequest.current += 1
+    try {
+      let organization = selectedOrganization
+      if (!organization) {
+        if (!query.trim()) {
+          setOrganizationError('소속을 입력해 주세요.')
+          setSaveError('소속을 확인해 주세요.')
+          return
+        }
+        try {
+          organization = exactMatch(await findOrganizations(query.trim()), query)
+        } catch {
+          setOrganizationError('소속을 확인하지 못했습니다. 다시 시도해 주세요.')
+          setSaveError('소속을 확인하지 못했습니다. 다시 시도해 주세요.')
+          return
+        }
+        if (!organization) {
+          setOrganizationError('등록된 소속 이름과 일치하지 않습니다. 검색 결과에서 선택해 주세요.')
+          setSaveError('소속을 확인해 주세요.')
+          return
+        }
+        setSelectedOrganization(organization)
+        setQuery(organization.name)
+        setOrganizationResults(null)
+      }
+
+      let department = selectedDepartment
+      if (departmentQuery.trim() && !department) {
+        try {
+          department = exactMatch(await findDepartments(organization.id, departmentQuery.trim()), departmentQuery)
+        } catch {
+          setDepartmentError('부서를 확인하지 못했습니다. 다시 시도해 주세요.')
+          setSaveError('부서를 확인하지 못했습니다. 다시 시도해 주세요.')
+          return
+        }
+        if (!department) {
+          setDepartmentError('등록된 부서 이름과 일치하지 않습니다. 검색 결과에서 선택하거나 입력을 지워 주세요.')
+          setSaveError('부서를 확인해 주세요.')
+          return
+        }
+        setSelectedDepartment(department)
+        setDepartmentQuery(department.name)
+        setDepartmentResults(null)
+      }
+
+      const result = await createProfile({
+        phone,
+        organizationId: organization.id,
+        department: department?.id,
+        position: position.trim(),
+      })
+      if (result?.profileCompleted !== true) {
+        setSaveError('프로필 저장 상태를 확인할 수 없습니다. 다시 시도해 주세요.')
+        return
+      }
+      completeProfile()
+      navigate('/', { replace: true })
+    } catch (error) {
+      const code = error.response?.data?.data?.code
+      const details = error.response?.data?.data?.detail
+      if (error.status === 400 && code === 'INVALID_INPUT' && details?.includes('phone')) {
+        setPhoneServerError('올바른 휴대전화 번호를 입력해 주세요.')
+      } else if (error.status === 404 && code === 'ORGANIZATION_NOT_FOUND') {
+        setOrganizationError('선택한 소속을 찾을 수 없습니다. 다시 검색해 주세요.')
+      } else if (error.status === 400 && code === 'INVALID_DEPARTMENT') {
+        setDepartmentError('선택한 부서가 소속과 맞지 않습니다. 다시 선택해 주세요.')
+      } else {
+        setSaveError('프로필을 저장하지 못했습니다. 다시 시도해 주세요.')
+      }
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }
+
+  useEffect(() => () => {
+    window.clearTimeout(organizationTimer.current)
+    window.clearTimeout(departmentTimer.current)
+    organizationRequest.current += 1
+    departmentRequest.current += 1
+  }, [])
 
   // 검색 결과와 오류 문구로 모달 높이가 달라져도 로고는 모달 바로 위에 둔다.
   useLayoutEffect(() => {
@@ -71,7 +262,7 @@ export default function ProfileCreatePage() {
         open={open}
         title="프로필 정보 입력"
         onClose={() => setOpen(false)}
-        footer={<Button size="lg" onClick={() => setSubmitted(true)}>프로필 저장</Button>}
+        footer={<Button size="lg" disabled={saving} onClick={saveProfile}>{saving ? '저장 중...' : '프로필 저장'}</Button>}
       >
         <div className={styles.section}>
           <div className={styles.heading}>
@@ -87,9 +278,13 @@ export default function ProfileCreatePage() {
           inputMode="numeric"
           placeholder={phoneError ? '하이픈(-) 없이 숫자만 입력해 주세요.' : '01000000000'}
           value={phone}
-          onChange={(event) => setPhone(event.target.value)}
+          onChange={(event) => {
+            setPhone(event.target.value)
+            setPhoneServerError('')
+            setSaveError('')
+          }}
           onBlur={() => setPhoneTouched(true)}
-          error={phoneError ? '올바른 휴대전화 번호를 입력해 주세요.' : ''}
+          error={phoneError}
         />
         <div className={styles.affiliation}>
           <h3>소속 정보</h3>
@@ -104,34 +299,43 @@ export default function ProfileCreatePage() {
             placeholder="소속을 검색해 주세요."
             value={query}
             onChange={(event) => editOrganization(event.target.value)}
-            onSearch={() => editOrganization(query)}
+            onSearch={(value) => {
+              if (selectedOrganization) editOrganization(value)
+              searchOrganizations(value)
+            }}
+            error={organizationError}
           />
-          {results && (
+          {organizationSearching && <p role="status">소속을 검색하는 중입니다.</p>}
+          {organizationResults && !selectedOrganization && (
             <div className={styles.results}>
               <Dropdown
                 type="affiliation"
                 label="소속 검색 결과"
-                items={results}
-                note={results.length
+                items={highlightMatches(organizationResults, organizationSearch)}
+                note={organizationResults.length
                   ? '등록된 회사 기반으로 설정할 수 있습니다.'
                   : '검색 결과가 없습니다.'}
-                onSelect={({ id }) => {
-                  setQuery(id)
-                  setSelected(true)
-                }}
+                onSelect={(item) => selectOrganization(organizationResults.find((option) => option.id === item.id))}
               />
             </div>
           )}
         </div>
         <div>
           <div className={styles.row}>
-            {selected ? (
+            {selectedOrganization ? (
               <div
                 onFocus={(event) => {
-                  if (event.target.type === 'search') setDepartmentQuery((value) => value ?? department)
+                  if (event.target.type === 'search' && departmentResults === null) {
+                    searchDepartments(departmentQuery)
+                  }
                 }}
                 onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) setDepartmentQuery(null)
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    window.clearTimeout(departmentTimer.current)
+                    departmentRequest.current += 1
+                    setDepartmentResults(null)
+                    setDepartmentSearching(false)
+                  }
                 }}
               >
                 <SearchField
@@ -139,23 +343,37 @@ export default function ProfileCreatePage() {
                   showLabel
                   size="lg"
                   placeholder="예: 개발팀"
-                  value={departmentQuery ?? department}
+                  value={departmentQuery}
                   onChange={(event) => {
-                    setDepartment('')
-                    setDepartmentQuery(event.target.value)
+                    const value = event.target.value
+                    window.clearTimeout(departmentTimer.current)
+                    departmentRequest.current += 1
+                    setSelectedDepartment(null)
+                    setDepartmentQuery(value)
+                    setDepartmentResults(null)
+                    setDepartmentSearching(false)
+                    setDepartmentError('')
+                    setSaveError('')
+                    departmentTimer.current = window.setTimeout(() => searchDepartments(value), 250)
                   }}
-                  onSearch={() => setDepartmentQuery((value) => value ?? '')}
+                  onSearch={searchDepartments}
+                  error={departmentError || (submitted && departmentSelectionError)}
                 />
-                {departments && (
+                {departmentSearching && <p role="status">부서를 검색하는 중입니다.</p>}
+                {departmentResults && (
                   <div className={styles.results}>
                     <Dropdown
                       type="affiliation"
                       label="부서 검색 결과"
-                      items={departments}
-                      note={departments.length ? undefined : '검색 결과가 없습니다.'}
-                      onSelect={({ id }) => {
-                        setDepartment(id)
-                        setDepartmentQuery(null)
+                      items={highlightMatches(departmentResults, departmentSearch)}
+                      note={departmentResults.length ? undefined : '검색 결과가 없습니다.'}
+                      onSelect={(item) => {
+                        window.clearTimeout(departmentTimer.current)
+                        const selected = departmentResults.find((option) => option.id === item.id)
+                        setSelectedDepartment(selected)
+                        setDepartmentQuery(selected.name)
+                        setDepartmentResults(null)
+                        setDepartmentError('')
                       }}
                     />
                   </div>
@@ -168,15 +386,14 @@ export default function ProfileCreatePage() {
               label={<>직책 <small>(선택)</small></>}
               placeholder="예: 팀원"
               value={position}
+              maxLength={50}
               onChange={(event) => setPosition(event.target.value)}
             />
           </div>
           {affiliationError && (
             <p className={styles.error} role="alert">원활한 회의 참여를 위해 소속 정보를 입력해 주세요.</p>
           )}
-          {submitted && selected && !phoneError && (
-            <p role="status">화면 미리보기에서는 프로필이 저장되지 않습니다.</p>
-          )}
+          {saveError && <p className={styles.error} role="alert">{saveError}</p>}
         </div>
       </Modal>
       <Footer links={[]} />
