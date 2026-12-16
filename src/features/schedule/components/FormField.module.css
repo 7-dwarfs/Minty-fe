@@ -1,0 +1,41 @@
+/* 라벨과 입력칸 사이 8 (DESIGN.md 폼 항목 간격) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.label {
+  font: var(--font-typography-label-m-medium);
+  color: var(--text-primary);
+}
+
+/* 공통 TextField 라벨과 같은 간격으로 맞춘다. */
+.required {
+  margin-left: var(--space-2);
+  color: var(--status-danger);
+}
+
+.optional {
+  margin-left: var(--space-4);
+  font: var(--font-typography-caption-m-regular);
+  color: var(--text-tertiary);
+}
+
+.count {
+  margin-left: var(--space-8);
+  font: var(--font-typography-caption-m-regular);
+  color: var(--text-tertiary);
+}
+
+/* 안내 문구는 인원 수보다 한 단계 진한 글자색으로 구분한다 */
+.countNote {
+  color: var(--text-secondary);
+}
+
+.error {
+  margin: 0;
+  font: var(--font-typography-control-m-regular);
+  color: var(--status-danger);
+}

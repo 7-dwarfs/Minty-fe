@@ -18,6 +18,15 @@
   cursor: pointer;
 }
 
+/* 아직 고르지 않음(value ''): placeholder 색. 펼친 목록의 항목은 본문 색을 유지한다 */
+.placeholder {
+  color: var(--text-tertiary);
+}
+
+.placeholder option {
+  color: var(--text-primary);
+}
+
 .withIcon .select {
   padding-left: calc(var(--control-padding-x-lg) + 20px + var(--control-gap-lg));
 }

@@ -1,0 +1,45 @@
+/* DESIGN.md card-selected-place: 기본 918×274. 너비는 입력칸에 맞춘다.
+   그림자는 DESIGN.md의 Raised Strong 대신 Figma Selected Place Card의 Raised를 따른다(팀 결정).
+   테두리·모서리는 DESIGN.md에 없어 card와 같게 했다 · 확인 필요 */
+.card {
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  box-shadow: var(--elevation-raised);
+}
+
+/* 지도 자리 표시. 높이는 기본 274에서 테두리(위아래 1)와 글자 영역(72)을 뺀 값이다 (Figma Selected Place Card 974×274) */
+.map {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  background-color: var(--bg-subtle);
+}
+
+/* 글자 영역 위아래 12 · 좌우 16, 장소명과 주소 사이 2 (DESIGN.md) */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-16);
+}
+
+/* 장소 값은 말줄임 없이 단어 단위로 줄바꿈한다(DESIGN.md). 글자 스타일은 Figma Selected Place Card를 따른다 */
+.name,
+.address {
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font: var(--font-typography-heading-h5);
+  color: var(--text-primary);
+}
+
+.address {
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}

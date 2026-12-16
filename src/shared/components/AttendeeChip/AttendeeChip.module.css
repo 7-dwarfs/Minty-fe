@@ -1,27 +1,36 @@
-/* 높이 36 · Full · 아바타 24 · 글자 13px. 좌우 여백과 사이 간격은 DESIGN.md에 없다 · 확인 필요 */
+/* Figma Minty/Domain/Attendee Chip: 높이 36 · Full · 흰 면(Bg/Surface) + 1px Border/Default ·
+   왼쪽 4 · 오른쪽 12 · 위아래 4 · 아바타 24 · 사이 8 */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-8);
+  box-sizing: border-box;
   height: 36px;
-  padding-inline: var(--space-6) var(--space-12);
+  padding: var(--space-4) var(--space-12) var(--space-4) var(--space-4);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-full);
-  background-color: var(--active-selected-bg);
+  background-color: var(--bg-surface);
   color: var(--text-primary);
 }
 
+/* ✕ 클릭 영역(24) 안쪽 여백 4만큼 줄여, 보이는 ✕ 오른쪽이 12가 되게 한다 · 확인 필요 */
 .removable {
-  padding-right: var(--space-6);
+  padding-right: var(--space-8);
 }
 
+/* 이름: Control/M/Regular 14. 주최자 이름만 Label/M/Bold(Figma 회의 예약 화면) */
 .name {
-  font: var(--font-typography-caption-l-medium);
+  font: var(--font-typography-control-m-regular);
   white-space: nowrap;
 }
 
-/* 주최자 표시는 강조한다: 민트 글자(DESIGN.md key-mint 쓰임 "주최자 글자") */
+.hostName {
+  font: var(--font-typography-label-m-bold);
+}
+
+/* 「주최자」: Caption/L/Medium · 민트 글자(DESIGN.md key-mint 쓰임 "주최자 글자") */
 .host {
-  font: var(--font-typography-caption-l-bold);
+  font: var(--font-typography-caption-l-medium);
   color: var(--key-mint);
 }
 
