@@ -8,7 +8,7 @@
   box-shadow: var(--elevation-raised-strong);
 }
 
-/* 지도 자리 표시. 높이는 기본 274에서 글자 영역(작게 72)을 뺀 값이다 · 확인 필요 */
+/* 지도 자리 표시. 높이는 기본 274에서 글자 영역(작게 72)을 뺀 값이다 (Figma Selected Place Card 974×274) */
 .map {
   display: flex;
   align-items: center;

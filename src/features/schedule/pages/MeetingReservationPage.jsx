@@ -190,27 +190,29 @@ export default function MeetingReservationPage() {
                 </FormField>
               )}
               {form.meetingType === 'external' && (
-                <>
-                  <FormField label="장소" required>
-                    <PlaceSearch
-                      onSelect={(place) => updateForm('place', place)}
-                      error={validationErrors.location}
+                <div className={styles.externalPlace}>
+                  <div className={styles.externalFields}>
+                    <FormField label="장소" required>
+                      <PlaceSearch
+                        onSelect={(place) => updateForm('place', place)}
+                        error={validationErrors.location}
+                      />
+                    </FormField>
+                    {/* placeholder 문구는 Figma에서 확인하지 못해 정한 값 · 확인 필요 */}
+                    <TextField
+                      label={
+                        <>
+                          상세 위치 · 안내<span className={styles.optional}>(선택)</span>
+                        </>
+                      }
+                      placeholder="예: 2층 창가 자리"
+                      maxLength={PLACE_DETAIL_MAX_LENGTH}
+                      value={form.placeDetail}
+                      onChange={(event) => updateForm('placeDetail', event.target.value)}
                     />
-                    {form.place && <SelectedPlaceCard place={form.place} />}
-                  </FormField>
-                  {/* placeholder 문구는 Figma에서 확인하지 못해 정한 값 · 확인 필요 */}
-                  <TextField
-                    label={
-                      <>
-                        상세 위치 · 안내<span className={styles.optional}>(선택)</span>
-                      </>
-                    }
-                    placeholder="예: 2층 창가 자리"
-                    maxLength={PLACE_DETAIL_MAX_LENGTH}
-                    value={form.placeDetail}
-                    onChange={(event) => updateForm('placeDetail', event.target.value)}
-                  />
-                </>
+                  </div>
+                  {form.place && <SelectedPlaceCard place={form.place} />}
+                </div>
               )}
             </div>
 
