@@ -15,6 +15,7 @@ import ReservationPreview from '../components/ReservationPreview.jsx';
 import RoomSelect from '../components/RoomSelect.jsx';
 import SelectedPlaceCard from '../components/SelectedPlaceCard.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
+import useMeetingRooms from '../hooks/useMeetingRooms.js';
 import { createReservation, getReservationHost } from '../api/reservationApi.js';
 import { toDateKey } from '../utils/calendar.js';
 import { buildReservationRequest, END_TIMES, START_TIMES } from '../utils/reservation.js';
@@ -67,6 +68,35 @@ const AGENDA_MAX_LENGTH = 1000;
 const MAX_ATTENDEES = 15;
 const ATTENDEES_FULL_MESSAGE = `주최자를 포함해 최대 ${MAX_ATTENDEES}명까지 초대할 수 있어요.`;
 
+// 고른 회의실이 그 시간에 이미 예약됐을 때(Figma 회의 예약 페이지 - 회의실 시간 겹침 (409)).
+// 서버 409 문구는 Figma와 달라 화면에서는 이 문구를 쓴다.
+const ROOM_CONFLICT_MESSAGE = '이미 예약된 회의실입니다. 다른 회의실이나 시간을 선택해 주세요.';
+
+// 서버가 수용 인원 초과로 거절할 때 보내는 문구(백엔드 MeetingErrorCode.MEETING_EXCEEDS_ROOM_CAPACITY).
+// 오류 코드가 오지 않아 문구로 구분한다.
+const SERVER_CAPACITY_REASON = '최대 인원이 회의실 수용 인원보다 많습니다.';
+
+// 참여자 수가 회의실 수용 인원을 넘을 때. Figma에 없어 정한 문구 · 확인 필요
+function getCapacityMessage(capacity) {
+  return `참여자 수가 회의실 수용 인원(${capacity}명)을 넘습니다.`;
+}
+
+// 회의실 목록을 요청할 시간. 날짜·시작·종료를 모두 골랐고 순서가 맞을 때만 보낸다.
+function getRoomTimeRange(form) {
+  if (!form.date || !form.startTime || !form.endTime || form.endTime <= form.startTime) {
+    return { startAt: null, endAt: null };
+  }
+  return { startAt: `${form.date}T${form.startTime}:00`, endAt: `${form.date}T${form.endTime}:00` };
+}
+
+// 고른 회의실을 지금 시간·인원으로 쓸 수 없는 이유. 빠진 값이 아니라 틀린 값이라 바로 보여 준다.
+function getRoomError(room, attendeeCount) {
+  if (!room) return undefined;
+  if (room.available === false) return ROOM_CONFLICT_MESSAGE;
+  if (attendeeCount > room.capacity) return getCapacityMessage(room.capacity);
+  return undefined;
+}
+
 // 처음 상태에서 아무것도 바꾸지 않았는지. Figma는 빈 폼에서만 「회의 예약하기」를 비활성으로 두고,
 // 실시간 미리보기도 이때만 빈 안내를 보여 준다.
 function isUntouched(form) {
@@ -84,7 +114,7 @@ function isUntouched(form) {
   );
 }
 
-function validateReservation(form, hostId) {
+function validateReservation(form, hostId, roomError) {
   const errors = {};
 
   if (form.title.trim() === '') errors.title = '회의명을 입력해 주세요.';
@@ -107,6 +137,8 @@ function validateReservation(form, hostId) {
   const hasLocation = form.meetingType === 'internal' ? Boolean(form.room) : Boolean(form.place);
   if (!hasLocation) {
     errors.location = '회의 장소를 선택해 주세요.';
+  } else if (form.meetingType === 'internal' && roomError) {
+    errors.location = roomError;
   }
 
   const agendaError = getAgendaError(form.agenda);
@@ -136,12 +168,21 @@ export default function MeetingReservationPage() {
   const [hostRetry, setHostRetry] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [roomServerError, setRoomServerError] = useState('');
+  const [roomReloadKey, setRoomReloadKey] = useState(0);
   const submittingRef = useRef(false);
   const mountedRef = useRef(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const hostId = host?.id ?? PENDING_HOST.id;
 
-  const validationErrors = validationAttempted ? validateReservation(form, hostId) : {};
+  // 내부 회의일 때만 회의실 목록을 부른다. 일시가 바뀌면 예약 가능 여부도 다시 받는다.
+  const roomTimeRange = form.meetingType === 'internal' ? getRoomTimeRange(form) : { startAt: null, endAt: null };
+  const roomList = useMeetingRooms(roomTimeRange.startAt, roomTimeRange.endAt, roomReloadKey);
+  // 고른 회의실의 예약 가능 여부·수용 인원은 지금 시간의 목록 기준이다.
+  const currentRoom = form.room ? (roomList.rooms.find((room) => room.id === form.room.id) ?? form.room) : null;
+  const roomError = getRoomError(currentRoom, form.attendees.length);
+
+  const validationErrors = validationAttempted ? validateReservation(form, hostId, roomError) : {};
   const isAttendeesFull = form.attendees.length >= MAX_ATTENDEES;
 
   useEffect(() => {
@@ -169,11 +210,13 @@ export default function MeetingReservationPage() {
 
   function updateForm(key, value) {
     setSubmitError('');
+    setRoomServerError('');
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
   // 시간을 먼저 고른 뒤 날짜를 오늘로 바꾸면 이미 지난 시간이 남을 수 있어, 그 시간은 지우고 다시 고르게 한다.
   function changeDate(date) {
+    setRoomServerError('');
     setForm((previous) => ({
       ...previous,
       date,
@@ -183,6 +226,7 @@ export default function MeetingReservationPage() {
   }
 
   function addAttendee(attendee) {
+    setRoomServerError('');
     setForm((previous) =>
       previous.attendees.length >= MAX_ATTENDEES || previous.attendees.some((item) => item.id === attendee.id)
         ? previous
@@ -192,6 +236,7 @@ export default function MeetingReservationPage() {
 
   // 주최자는 칩에 ✕가 없어 뺄 수 없다.
   function removeAttendee(id) {
+    setRoomServerError('');
     setForm((previous) => ({
       ...previous,
       attendees: previous.attendees.filter((attendee) => attendee.id === hostId || attendee.id !== id),
@@ -204,7 +249,8 @@ export default function MeetingReservationPage() {
     if (submittingRef.current || !host) return;
     setValidationAttempted(true);
     setSubmitError('');
-    if (Object.keys(validateReservation(form, hostId)).length > 0) return;
+    setRoomServerError('');
+    if (Object.keys(validateReservation(form, hostId, roomError)).length > 0) return;
 
     const submittedForm = form;
     submittingRef.current = true;
@@ -219,6 +265,18 @@ export default function MeetingReservationPage() {
     } catch (error) {
       if (!mountedRef.current) return;
       const reason = error.response?.data?.data?.reason;
+      // 회의실을 고르고 예약하기 전 사이에 다른 사람이 먼저 예약했거나 수용 인원이 바뀐 경우다.
+      // 회의실 칸 아래에 오류를 보여 주고, 목록을 다시 받아 지금 상태(사용 중·수용 인원)를 반영한다.
+      if (submittedForm.meetingType === 'internal' && error.response?.status === 409) {
+        setRoomServerError(ROOM_CONFLICT_MESSAGE);
+        setRoomReloadKey((previous) => previous + 1);
+        return;
+      }
+      if (submittedForm.meetingType === 'internal' && reason === SERVER_CAPACITY_REASON) {
+        setRoomServerError(getCapacityMessage(currentRoom.capacity));
+        setRoomReloadKey((previous) => previous + 1);
+        return;
+      }
       setSubmitError(reason || '회의를 예약하지 못했습니다. 입력 내용과 회의 목록을 확인한 뒤 다시 시도해 주세요.');
     } finally {
       submittingRef.current = false;
@@ -335,10 +393,12 @@ export default function MeetingReservationPage() {
                 )}
               </FormField>
               {form.meetingType === 'internal' && (
-                <FormField label="회의실" required error={validationErrors.location}>
+                <FormField label="회의실" required error={validationErrors.location || roomServerError || roomError}>
                   {(labelId) => (
                     <RoomSelect
-                      value={form.room?.id}
+                      selectedRoom={form.room}
+                      rooms={roomList.rooms}
+                      status={roomList.status}
                       onChange={(room) => updateForm('room', room)}
                       labelledBy={labelId}
                     />
