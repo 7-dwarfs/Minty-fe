@@ -15,6 +15,7 @@ import ReservationPreview from '../components/ReservationPreview.jsx';
 import RoomSelect from '../components/RoomSelect.jsx';
 import SelectedPlaceCard from '../components/SelectedPlaceCard.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
+import { toDateKey } from '../utils/calendar.js';
 import { TIME_OPTIONS } from '../utils/reservation.js';
 import styles from './MeetingReservationPage.module.css';
 
@@ -24,8 +25,22 @@ const HOST = { id: 'me', name: '김서연' };
 // Figma 모바일(390) 화면: 767 이하. 카드 안쪽 16, 하단 버튼 전체 너비
 const MOBILE_QUERY = '(max-width: 767px)';
 
-const START_TIME_OPTIONS = [{ value: '', label: '시작 시간' }, ...TIME_OPTIONS.map((time) => ({ value: time, label: time }))];
-const END_TIME_OPTIONS = [{ value: '', label: '종료 시간' }, ...TIME_OPTIONS.map((time) => ({ value: time, label: time }))];
+// 고른 날짜가 오늘이고 시간이 지금 시각보다 이른지(#12 입력 검증).
+// 예: 14:10이면 14:00은 지난 시간이고 14:30은 아니다.
+function isPastTime(dateKey, time) {
+  const now = new Date();
+  if (dateKey !== toDateKey(now)) return false;
+  const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return time < nowTime;
+}
+
+// 시간 목록. 지난 시간은 회색으로 두고 고를 수 없게 한다.
+function buildTimeOptions(placeholder, dateKey) {
+  return [
+    { value: '', label: placeholder },
+    ...TIME_OPTIONS.map((time) => ({ value: time, label: time, disabled: isPastTime(dateKey, time) })),
+  ];
+}
 
 const INITIAL_FORM = {
   title: '',
@@ -112,6 +127,16 @@ export default function MeetingReservationPage() {
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
+  // 시간을 먼저 고른 뒤 날짜를 오늘로 바꾸면 이미 지난 시간이 남을 수 있어, 그 시간은 지우고 다시 고르게 한다.
+  function changeDate(date) {
+    setForm((previous) => ({
+      ...previous,
+      date,
+      startTime: isPastTime(date, previous.startTime) ? '' : previous.startTime,
+      endTime: isPastTime(date, previous.endTime) ? '' : previous.endTime,
+    }));
+  }
+
   function addAttendee(attendee) {
     setForm((previous) =>
       previous.attendees.length >= MAX_ATTENDEES
@@ -163,12 +188,12 @@ export default function MeetingReservationPage() {
 
             <FormField label="일시" required error={validationErrors.dateTime}>
               <div className={styles.dateTime}>
-                <DateField value={form.date} onChange={(value) => updateForm('date', value)} />
+                <DateField value={form.date} onChange={changeDate} />
                 <div className={styles.time}>
                   <Select
                     label="시작 시간"
                     icon="schedule"
-                    options={START_TIME_OPTIONS}
+                    options={buildTimeOptions('시작 시간', form.date)}
                     value={form.startTime}
                     onChange={(event) => updateForm('startTime', event.target.value)}
                   />
@@ -180,7 +205,7 @@ export default function MeetingReservationPage() {
                   <Select
                     label="종료 시간"
                     icon="schedule"
-                    options={END_TIME_OPTIONS}
+                    options={buildTimeOptions('종료 시간', form.date)}
                     value={form.endTime}
                     onChange={(event) => updateForm('endTime', event.target.value)}
                   />

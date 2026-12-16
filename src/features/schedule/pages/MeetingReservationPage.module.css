@@ -140,6 +140,16 @@
   background-color: var(--bg-subtle);
 }
 
+/* 오늘의 지난 시간: 회색 글자이고 고를 수 없다(공통 Select의 disabled 항목) */
+.time option:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.time option:disabled:hover {
+  background-color: transparent;
+}
+
 .time option:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--key-deep-mint);

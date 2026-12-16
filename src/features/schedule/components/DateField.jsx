@@ -49,12 +49,14 @@ function toValue(date) {
 
 // 회의 날짜 입력(Figma Date Input). 공통 컴포넌트가 아니라 회의 예약 화면에서만 쓴다(카탈로그 5절).
 // 보이는 글자는 「2026년 12월 10일 (목)」 형식이고, 누르면 칸 아래에 달력(react-day-picker)이 열린다.
-// value·onChange는 'YYYY-MM-DD' 문자열이다.
+// value·onChange는 'YYYY-MM-DD' 문자열이다. 오늘 이전 날짜는 고를 수 없고, 이번 달보다 앞 달로는 넘어가지 않는다(#12 입력 검증).
 export default function DateField({ value, onChange, label = '날짜' }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const selected = toDate(value);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   // 달력 바깥을 누르면 닫는다.
   useEffect(() => {
@@ -114,6 +116,8 @@ export default function DateField({ value, onChange, label = '날짜' }) {
             selected={selected}
             defaultMonth={selected}
             onSelect={handleSelect}
+            disabled={{ before: today }}
+            startMonth={today}
             modifiers={{ sunday: { dayOfWeek: [0] } }}
             modifiersClassNames={{ sunday: styles.sunday }}
             classNames={CALENDAR_CLASS_NAMES}
