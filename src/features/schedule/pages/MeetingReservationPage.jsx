@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router';
 import AttendeeChip from '@/shared/components/AttendeeChip';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
-import SearchField from '@/shared/components/SearchField';
 import Select from '@/shared/components/Select';
 import TextField from '@/shared/components/TextField';
 import Textarea from '@/shared/components/Textarea';
+import AttendeeSearch from '../components/AttendeeSearch.jsx';
 import DateField from '../components/DateField.jsx';
 import FormField from '../components/FormField.jsx';
 import MeetingTypeOptions from '../components/MeetingTypeOptions.jsx';
@@ -45,6 +45,11 @@ const PLACE_DETAIL_MAX_LENGTH = 30;
 
 // 회의 내용은 최대 1000자. 팀이 정한 값으로, 백엔드 MeetingCreateRequestDTO.MAX_AGENDA_LENGTH와 같다.
 const AGENDA_MAX_LENGTH = 1000;
+
+// 회의 참여 인원은 주최자를 포함해 최대 15명. 팀이 정한 값으로, 백엔드 MeetingCreateRequestDTO.MAX_PARTICIPANTS,
+// 실시간 회의 BroadcastRoom.MAX_VIEWER_COUNT와 같다.
+const MAX_ATTENDEES = 15;
+const ATTENDEES_FULL_MESSAGE = `주최자를 포함해 최대 ${MAX_ATTENDEES}명까지 초대할 수 있어요.`;
 
 // 처음 상태에서 아무것도 바꾸지 않았는지. Figma는 빈 폼에서만 「회의 예약하기」를 비활성으로 둔다.
 function isUntouched(form) {
@@ -97,13 +102,29 @@ function getAgendaError(agenda) {
 export default function MeetingReservationPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL_FORM);
-  const [attendeeQuery, setAttendeeQuery] = useState('');
   const [validationAttempted, setValidationAttempted] = useState(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const validationErrors = validationAttempted ? validateReservation(form) : {};
+  const isAttendeesFull = form.attendees.length >= MAX_ATTENDEES;
 
   function updateForm(key, value) {
     setForm((previous) => ({ ...previous, [key]: value }));
+  }
+
+  function addAttendee(attendee) {
+    setForm((previous) =>
+      previous.attendees.length >= MAX_ATTENDEES
+        ? previous
+        : { ...previous, attendees: [...previous.attendees, attendee] },
+    );
+  }
+
+  // 주최자는 칩에 ✕가 없어 뺄 수 없다.
+  function removeAttendee(id) {
+    setForm((previous) => ({
+      ...previous,
+      attendees: previous.attendees.filter((attendee) => attendee.id === HOST.id || attendee.id !== id),
+    }));
   }
 
   // 참여자 검색칸(공통 SearchField)이 안에 <form>을 쓰므로 화면 전체를 <form>으로 감싸지 않고,
@@ -166,23 +187,33 @@ export default function MeetingReservationPage() {
               </div>
             </FormField>
 
-            {/* 참여자 검색·추가·삭제는 다음 단계에서 붙인다. */}
-            <FormField label="참여자 초대" required>
-              <SearchField
-                label="참여자 검색"
-                size="lg"
-                placeholder="참여자를 선택해 주세요"
-                value={attendeeQuery}
-                onChange={(event) => setAttendeeQuery(event.target.value)}
-                onClear={() => setAttendeeQuery('')}
+            {/* 인원 수(1/15)와 최대 인원 문구는 Figma에 없어 정한 모양 · 확인 필요 */}
+            <FormField
+              label="참여자 초대"
+              required
+              count={`${form.attendees.length}/${MAX_ATTENDEES}`}
+              countNote={isAttendeesFull ? ATTENDEES_FULL_MESSAGE : undefined}
+            >
+              <AttendeeSearch
+                selectedIds={form.attendees.map((attendee) => attendee.id)}
+                isFull={isAttendeesFull}
+                onAdd={addAttendee}
+                onRemove={removeAttendee}
                 error={validationErrors.attendees}
               />
               <ul className={styles.attendees}>
-                {form.attendees.map((attendee) => (
-                  <li key={attendee.id}>
-                    <AttendeeChip name={attendee.name} isHost={attendee.id === HOST.id} />
-                  </li>
-                ))}
+                {form.attendees.map((attendee) => {
+                  const isHost = attendee.id === HOST.id;
+                  return (
+                    <li key={attendee.id}>
+                      <AttendeeChip
+                        name={attendee.name}
+                        isHost={isHost}
+                        onRemove={isHost ? undefined : () => removeAttendee(attendee.id)}
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             </FormField>
 

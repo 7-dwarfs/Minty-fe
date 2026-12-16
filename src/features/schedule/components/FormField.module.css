@@ -23,6 +23,17 @@
   color: var(--text-tertiary);
 }
 
+.count {
+  margin-left: var(--space-8);
+  font: var(--font-typography-caption-m-regular);
+  color: var(--text-tertiary);
+}
+
+/* 안내 문구는 인원 수보다 한 단계 진한 글자색으로 구분한다 */
+.countNote {
+  color: var(--text-secondary);
+}
+
 .error {
   margin: 0;
   font: var(--font-typography-control-m-regular);
