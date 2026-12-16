@@ -12,7 +12,7 @@ import { meetingDetailPath, meetingMinutesPath, meetingRoomPath } from '@/routes
 import MeetingList from '../components/MeetingList.jsx'
 import useOverviewCounts from '../hooks/useOverviewCounts.js'
 import useOverviewMeetings from '../hooks/useOverviewMeetings.js'
-import { OVERVIEW_TABS, parseAbsentOnly, parseKeyword, parsePage, parseSort, parseTab, toListSearch } from '../utils/overview.js'
+import { OVERVIEW_TABS, parseAbsentOnly, parseKeyword, parsePage, parseSort, parseTab, toListSearch } from '../services/overview.js'
 import styles from './MeetingListPage.module.css'
 
 // 401(토큰 만료·잘못된 토큰)은 공통 apiClient가 로그아웃시키므로, 여기서는 그 밖의 오류 문구를 고른다.

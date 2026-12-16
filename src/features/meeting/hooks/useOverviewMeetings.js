@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getOverviewMeetings } from '../api/overviewApi.js'
-import { PAGE_SIZE } from '../utils/overview.js'
+import { PAGE_SIZE } from '../services/overview.js'
 
 // 목록 조건(탭·쪽(화면 번호, 1부터)·정렬·미참석·검색어)의 회의 목록을 불러온다. reload는 같은 조건을 다시 요청한다.
 export default function useOverviewMeetings({ tab, page, sort, absentOnly, keyword = '' }) {

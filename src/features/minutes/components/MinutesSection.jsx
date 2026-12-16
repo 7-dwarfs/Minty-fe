@@ -4,7 +4,7 @@ import Card from '@/shared/components/Card'
 import Icon from '@/shared/components/Icon'
 import MinutesDocument from './MinutesDocument.jsx'
 import MinutesStatusView from './MinutesStatusView.jsx'
-import { daysUntil, formatFailedAt, formatStartNotice } from '../utils/formatMinutesView.js'
+import { daysUntil, formatFailedAt, formatStartNotice } from '../services/formatMinutesView.js'
 import { meetingRoomPath } from '../../../routes.js'
 import styles from '../pages/MeetingMinutesPage.module.css'
 

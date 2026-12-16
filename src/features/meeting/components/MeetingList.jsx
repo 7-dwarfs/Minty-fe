@@ -13,7 +13,7 @@ import {
   formatStartAt,
   getStatusBadge,
   toRoleBadge,
-} from '../utils/overview.js'
+} from '../services/overview.js'
 import SortMenu from './SortMenu.jsx'
 import styles from './MeetingList.module.css'
 

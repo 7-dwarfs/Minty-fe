@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getOverviewMeetings } from '../api/overviewApi.js'
-import { findMyLiveMeeting } from '../utils/overview.js'
+import { findMyLiveMeeting } from '../services/overview.js'
 
 // 헤더 「회의실 입장」에 쓸 내 진행 중 회의. 내 회의 탭 기본 순서의 첫 회의 한 건(size=1)만 묻는다(회의별 요청 없음).
 // 고르는 조건은 findMyLiveMeeting(진행 중 + 내 역할)이다. 불러오지 못하면 null이다(헤더 버튼은 회색으로 누를 수 없음).

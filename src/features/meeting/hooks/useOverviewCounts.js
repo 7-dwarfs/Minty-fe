@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getOverviewMeetings } from '../api/overviewApi.js'
-import { OVERVIEW_TABS } from '../utils/overview.js'
+import { OVERVIEW_TABS } from '../services/overview.js'
 
 // 지금 탭이 아닌 두 탭의 회의 수. 탭마다 한 건짜리 쪽(size=1)을 한 번 요청해 totalElements만 읽는다(회의별 요청 없음).
 // 지금 탭의 수는 목록 응답의 totalElements를 쓴다(쓰는 쪽).

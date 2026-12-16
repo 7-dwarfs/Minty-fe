@@ -6,7 +6,7 @@ import { matchRoutes } from 'react-router'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { getMeetingMinutesMock } from '../src/features/minutes/api/meetingMinutesMock.js'
-import { getMinutesView } from '../src/features/minutes/utils/minutesStatus.js'
+import { getMinutesView } from '../src/features/minutes/services/minutesStatus.js'
 
 // 실제 자격증명 대신 의미 없는 가짜 문자열로 공통 getter의 Bearer 전달만 확인한다.
 const FAKE_TOKEN_A = 'fake-token-a'
@@ -135,7 +135,7 @@ for (const useMock of ['true', 'false']) {
 
       // 제목 아래 첫 줄은 일시 · 호스트 · 참석자, 다음 줄은 장소(회의실 이름, 없으면 직접 입력한 장소)다.
       // 값이 없거나 공백이면 그 항목과 구분자를 빼고, null·undefined를 글자로 그리지 않는다.
-      const { formatHostName, formatPlace } = await server.ssrLoadModule('/src/features/minutes/utils/formatMinutesView.js')
+      const { formatHostName, formatPlace } = await server.ssrLoadModule('/src/features/minutes/services/formatMinutesView.js')
       assert.equal(formatHostName({ participantId: 10, name: ' 홍길동 ' }), '홍길동')
       for (const host of [null, undefined, {}, { name: null }, { name: '  ' }]) assert.equal(formatHostName(host), '')
       assert.equal(formatPlace({ roomName: '본사 4층 중회의실', location: '외부 카페' }), '본사 4층 중회의실')
@@ -167,7 +167,7 @@ for (const useMock of ['true', 'false']) {
     const { getMeetingMinutes } = await server.ssrLoadModule('/src/features/minutes/api/meetingMinutesApi.js')
     const { default: client, toApiError, unwrapApiResponse } = await server.ssrLoadModule('/src/features/minutes/api/client.js')
     const sharedApi = await server.ssrLoadModule('/src/shared/api/index.js')
-    const { getMinutesErrorText } = await server.ssrLoadModule('/src/features/minutes/utils/minutesErrorText.js')
+    const { getMinutesErrorText } = await server.ssrLoadModule('/src/features/minutes/services/minutesErrorText.js')
     // 회의록 전용 인스턴스를 만들지 않고 공통 apiClient와 그 인증 훅을 그대로 쓴다.
     assert.equal(client, sharedApi.apiClient)
     // 연동 후 계약에서는 공통 apiClient가 쓰는 것과 같은 토큰 저장 모듈로 저장과 삭제를 확인한다.

@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '@/shared/components/Icon'
 import TableFilterButton from '@/shared/components/TableFilterButton'
-import { DEFAULT_SORT_LABEL, SORT_DIRECTIONS } from '../utils/overview.js'
+import { DEFAULT_SORT_LABEL, SORT_DIRECTIONS } from '../services/overview.js'
 import styles from './SortMenu.module.css'
 
 const OPTIONS = [{ value: null, label: DEFAULT_SORT_LABEL }, ...SORT_DIRECTIONS]

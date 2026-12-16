@@ -88,7 +88,7 @@ const check = async (name, fn) => {
 }
 
 try {
-  const utils = await server.ssrLoadModule('/src/features/meeting/utils/overview.js')
+  const utils = await server.ssrLoadModule('/src/features/meeting/services/overview.js')
   const { default: MeetingList } = await server.ssrLoadModule('/src/features/meeting/components/MeetingList.jsx')
   const { default: MeetingRow, MeetingRowHeader } = await server.ssrLoadModule('/src/shared/components/MeetingRow/index.js')
   const renderList = (meetings, sort = null) => renderToStaticMarkup(createElement(MeetingList, {

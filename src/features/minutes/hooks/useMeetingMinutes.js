@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getMeetingMinutes } from '../api/meetingMinutesApi.js'
-import { isMinutesInProgress } from '../utils/minutesStatus.js'
+import { isMinutesInProgress } from '../services/minutesStatus.js'
 
 const SUMMARY_POLL_MS = 5000
 const BLOCKING_STATUSES = [401, 403, 404]
