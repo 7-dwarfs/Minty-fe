@@ -3,23 +3,19 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAuth, RequireProfile } from './guards/RouteGuard.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
-import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import MeetingMinutesPage from '../pages/MeetingMinutesPage/MeetingMinutesPage.jsx';
 import MinutesExamples from '../pages/MeetingMinutesPage/MinutesExamples.jsx';
 import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import MeetingReservationPage from '@/features/schedule/pages/MeetingReservationPage.jsx';
 import MeetingReservationCompletePage from '@/features/schedule/pages/MeetingReservationCompletePage.jsx';
+import MeetingDetailPage from '@/features/schedule/pages/MeetingDetailPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfilePage from '@/features/profile/pages/ProfilePage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
 import LiveMeetingPage from '@/features/meeting/pages/LiveMeetingPage.jsx';
 import DashboardPage from '@/features/meeting/pages/DashboardPage.jsx';
 import MeetingListPage from '@/features/meeting/MeetingListPage.jsx';
-
-function placeholder(featureId, title, description) {
-  return createElement(PlaceholderPage, { featureId, title, description });
-}
 
 function routeElement(Component) {
   return createElement(Component, null);
@@ -82,7 +78,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'meetings/:meetingId',
-            element: placeholder('F-004-001', '회의 상세', 'F-004-001 회의 상세 화면입니다.'),
+            element: routeElement(MeetingDetailPage),
           },
           {
             path: MEETING_MINUTES_ROUTE,
