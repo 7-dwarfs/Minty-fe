@@ -19,7 +19,7 @@ import filePdfIcon from '@/shared/assets/file-pdf.svg';
 import notePencilIcon from '@/shared/assets/note-pencil.svg';
 import { DASHBOARD_AGENDA, DASHBOARD_DATE, EVENT_DATES } from '../dashboardMockData.js';
 import useDashboardCards from '../hooks/useDashboardCards.js';
-import { countByTab, DASHBOARD_TABS, filterByTab, orderForDashboard, toDashboardCardView } from '../utils/dashboardCard.js';
+import { countByTab, DASHBOARD_TABS, selectDashboardCards, toDashboardCardView } from '../utils/dashboardCard.js';
 import styles from './DashboardPage.module.css';
 
 const FOOTER_ICONS = {
@@ -31,7 +31,8 @@ const FOOTER_ICONS = {
 
 // 회의 카드는 GET /api/overview/dashboard/card 응답으로 그린다(F-003-005, #53).
 // 필터는 받은 카드의 meetingStatus로 프론트에서 나눈다.
-// 순서는 진행 중·예정 카드가 위, 회의록 카드(종료)가 아래이고, 각 묶음 안에서는 서버 순서(시작 시각 순)를 따른다.
+// 처음에는 진행 중·예정됨·배포됨·수정됨의 가장 최근 회의 한 건씩(최대 4건)만 보이고, '회의 전체 보기'로 모두 펼친다.
+// 펼친 순서는 진행 중 → 예정 → 종료이고, 각 묶음 안에서는 최근 순(시작 시각이 늦은 순)이다.
 const EMPTY_TEXT = {
   ALL: { title: '참여하는 회의가 없습니다', description: '수락한 회의가 생기면 여기에 표시됩니다.' },
   IN_PROGRESS: { title: '진행 중인 회의가 없습니다' },
@@ -187,7 +188,7 @@ function MinutesCard({ card }) {
   );
 }
 
-function DashboardCards({ cards, status, error, reload, tab }) {
+function DashboardCards({ cards, status, error, reload, tab, expanded }) {
   if (status === 'loading') {
     return (
       <div className={styles.cardsState} role="status">
@@ -207,7 +208,7 @@ function DashboardCards({ cards, status, error, reload, tab }) {
       </div>
     );
   }
-  const views = orderForDashboard(filterByTab(cards, tab)).map(toDashboardCardView).filter(Boolean);
+  const views = selectDashboardCards(cards, tab, expanded).visible.map(toDashboardCardView).filter(Boolean);
   if (views.length === 0) {
     const text = EMPTY_TEXT[tab] ?? EMPTY_TEXT.ALL;
     return (
@@ -228,7 +229,15 @@ function DashboardCards({ cards, status, error, reload, tab }) {
 export default function DashboardPage() {
   const { cards, status, error, reload } = useDashboardCards();
   const [tab, setTab] = useState('ALL');
+  // 처음에는 카드 일부만 보이고, '회의 전체 보기'를 누르면 그 탭의 카드를 모두 펼친다. 탭을 바꾸면 다시 접는다.
+  const [expanded, setExpanded] = useState(false);
   const counts = countByTab(cards);
+  const { hasMore } = selectDashboardCards(cards, tab, expanded);
+
+  function selectTab(key) {
+    setTab(key);
+    setExpanded(false);
+  }
 
   return (
     <div className={styles.page} data-dashboard-page>
@@ -247,7 +256,7 @@ export default function DashboardPage() {
           <div className={styles.toolbar}>
             <div className={styles.filters}>
               {DASHBOARD_TABS.map(({ key, label }) => (
-                <FilterChip key={key} variant="tab" selected={tab === key} onClick={() => setTab(key)}>
+                <FilterChip key={key} variant="tab" selected={tab === key} onClick={() => selectTab(key)}>
                   {status === 'success' ? `${label} (${counts[key]})` : label}
                 </FilterChip>
               ))}
@@ -257,13 +266,20 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <DashboardCards cards={cards} status={status} error={error} reload={reload} tab={tab} />
+          <DashboardCards cards={cards} status={status} error={error} reload={reload} tab={tab} expanded={expanded} />
 
-          <div className={styles.allMeetingsRow}>
-            <Button variant="secondary" size="md" trailingIcon="chevron_right" staticPreview>
-              회의 전체 보기
-            </Button>
-          </div>
+          {status === 'success' && hasMore && (
+            <div className={styles.allMeetingsRow}>
+              <Button
+                variant="secondary"
+                size="md"
+                trailingIcon={expanded ? 'expand_less' : 'chevron_right'}
+                onClick={() => setExpanded((value) => !value)}
+              >
+                {expanded ? '접기' : '회의 전체 보기'}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>
