@@ -44,10 +44,17 @@ function useContentInset() {
   return matches.some((match) => match.handle?.contentInset === 'wide') ? 'wide' : 'default';
 }
 
+// 홈 대시보드(F-003-005) 전용: 라우트 handle에 dashboard: true가 있으면 헤더·사이드바의 홈 표시를 켠다.
+function useDashboard() {
+  const matches = useMatches();
+  return matches.some((match) => match.handle?.dashboard === true);
+}
+
 export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const contentInset = useContentInset();
+  const isDashboard = useDashboard();
 
   return (
     <div className={styles.shell}>
@@ -59,15 +66,31 @@ export default function WorkspaceLayout() {
           onNavigate={(key) => navigate(SIDEBAR_PATHS[key])}
           user={USER}
           onProfileClick={() => navigate('/profile')}
+          dashboard={isDashboard}
         />
       </div>
       <div className={styles.column}>
-        {/* 진행 중인 회의(회의실 입장)와 알림 숫자·드롭다운(F-002-003)은 각 기능 이슈에서 연결한다. */}
-        <Header onNewMeeting={() => navigate('/meetings/new')} />
-        <main className={contentInset === 'wide' ? `${styles.main} ${styles.mainWide}` : styles.main}>
+        {/* 진행 중인 회의(회의실 입장)와 알림 숫자·드롭다운(F-002-003)은 각 기능 이슈에서 연결한다.
+            홈 대시보드(F-003-005)는 데모 표시(notificationCount=3, 활성 회의실)만 켠다. */}
+        <Header
+          onNewMeeting={() => navigate('/meetings/new')}
+          dashboard={isDashboard}
+          notificationCount={isDashboard ? 3 : 0}
+          hasLiveMeeting={isDashboard}
+        />
+        {/* 홈 대시보드(F-003-005)는 본문 위쪽 여백 32px만 홈 전용으로 맞춘다(Figma 홈 기준). 홈 푸터는 저작권만 표시한다. */}
+        <main
+          className={[
+            styles.main,
+            contentInset === 'wide' && styles.mainWide,
+            isDashboard && styles.mainDashboard,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <Outlet />
         </main>
-        <Footer />
+        <Footer links={isDashboard ? [] : undefined} />
       </div>
     </div>
   );
