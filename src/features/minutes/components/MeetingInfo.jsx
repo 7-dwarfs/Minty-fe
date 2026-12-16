@@ -2,8 +2,8 @@ import { Fragment } from 'react'
 import AiSummaryStatusBadge from '@/shared/components/AiSummaryStatusBadge'
 import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge'
 import MinutesStatusBadge from '@/shared/components/MinutesStatusBadge'
-import { formatHostName, formatMeetingRange, formatParticipants, formatPlace } from './formatMinutesView.js'
-import styles from './MeetingMinutesPage.module.css'
+import { formatHostName, formatMeetingRange, formatParticipants, formatPlace } from '../utils/formatMinutesView.js'
+import styles from '../pages/MeetingMinutesPage.module.css'
 
 // API의 회의록 상태를 공통 AI 요약 상태 배지의 status로 옮긴다.
 const aiSummaryStatus = {

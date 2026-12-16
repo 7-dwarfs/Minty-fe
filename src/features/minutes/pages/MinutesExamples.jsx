@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { meetingMinutesPath } from '../../routes.js'
+import { meetingMinutesPath } from '../../../routes.js'
 import styles from './MinutesExamples.module.css'
 
 const examples = [

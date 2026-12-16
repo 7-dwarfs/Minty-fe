@@ -1,5 +1,5 @@
 import client, { toApiError, unwrapApiResponse } from './client.js'
-import { getMeetingMinutesMock } from '../mocks/meetingMinutesMock.js'
+import { getMeetingMinutesMock } from './meetingMinutesMock.js'
 
 export async function getMeetingMinutes(meetingId, { signal } = {}) {
   if (import.meta.env.VITE_USE_MOCK === 'true') {

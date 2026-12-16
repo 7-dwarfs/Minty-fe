@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { apiClient } from '../shared/api/index.js'
+import { apiClient } from '../../../shared/api/index.js'
 
 // 인증은 공통 apiClient가 맡는다. setAuthTokenGetter에 등록된 getter를 요청마다 읽어 Authorization: Bearer를 붙이며,
 // getter 등록과 401 처리기 연결은 로그인 기능(#5)이 한다.

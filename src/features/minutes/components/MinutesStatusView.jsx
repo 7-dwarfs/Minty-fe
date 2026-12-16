@@ -1,6 +1,6 @@
 import Icon from '@/shared/components/Icon'
 import Logo from '@/shared/components/Logo'
-import styles from './MeetingMinutesPage.module.css'
+import styles from '../pages/MeetingMinutesPage.module.css'
 
 export default function MinutesStatusView({ icon, iconClass = '', logo = false, spinner = false, title, description, badge, children, isError = false }) {
   return (
