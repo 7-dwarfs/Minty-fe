@@ -3,9 +3,7 @@ import { apiClient } from '@/shared/api';
 function readProfile(response) {
   const profile = response?.data?.data;
   if (!profile || typeof profile !== 'object'
-    || typeof profile.name !== 'string'
-    || typeof profile.email !== 'string'
-    || typeof profile.phone !== 'string'
+    || ![profile.name, profile.email, profile.phone].every(value => value === null || typeof value === 'string')
     || typeof profile.profileCompleted !== 'boolean') {
     throw new Error('프로필 정보를 읽을 수 없습니다.');
   }
@@ -25,6 +23,10 @@ export async function updateProfile(changes) {
   return readProfile(response);
 }
 
+export async function requestAccountWithdrawal() {
+  await apiClient.delete('/users/me');
+}
+
 export async function findProfileDepartments(organizationId, keyword) {
   if (organizationId == null) throw new Error('소속 정보를 확인할 수 없습니다.');
   const response = await apiClient.get(`/organizations/${organizationId}/departments`, {
@@ -42,17 +44,24 @@ export function toProfile(data, previous = {}) {
   const imageUrl = Object.hasOwn(data, 'profileImageUrl')
     ? data.profileImageUrl
     : data.profile_image_url;
+  const field = (key, previousKey = key) => (
+    Object.hasOwn(data, key) ? data[key] ?? '' : previous[previousKey] ?? ''
+  );
   return {
     ...previous,
-    name: data.name ?? previous.name ?? '',
-    nickname: data.nickname ?? '',
-    phone: data.phone ?? '',
-    email: data.email ?? '',
-    company: data.organizationName ?? previous.company ?? '',
-    organizationId: data.organizationId ?? previous.organizationId,
-    department: data.departmentName ?? '',
-    departmentId: data.departmentId ?? data.department ?? null,
-    position: data.position ?? '',
+    name: field('name'),
+    nickname: field('nickname'),
+    phone: field('phone'),
+    email: field('email'),
+    company: field('organizationName', 'company'),
+    organizationId: Object.hasOwn(data, 'organizationId')
+      ? data.organizationId ?? undefined
+      : previous.organizationId,
+    department: field('departmentName', 'department'),
+    departmentId: Object.hasOwn(data, 'departmentId')
+      ? data.departmentId ?? null
+      : Object.hasOwn(data, 'department') ? data.department ?? null : previous.departmentId ?? null,
+    position: field('position'),
     profileCompleted: data.profileCompleted,
     showPhoto: previous.showPhoto ?? true,
     photoSrc: typeof imageUrl === 'string' && imageUrl.trim() ? imageUrl : undefined,

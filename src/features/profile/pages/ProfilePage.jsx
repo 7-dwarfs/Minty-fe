@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router';
+import { useLocation, useNavigate, useOutletContext } from 'react-router';
 import { useContext } from 'react';
 import Avatar from '@/shared/components/Avatar';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
+import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import Dropdown from '@/shared/components/Dropdown';
 import IconButton from '@/shared/components/IconButton';
 import SearchField from '@/shared/components/SearchField';
 import TextField from '@/shared/components/TextField';
 import Toggle from '@/shared/components/Toggle';
 import { AuthContext } from '@/features/auth/authContext.js';
-import { findProfileDepartments, getProfile, toProfile, updateProfile } from '../api/profileApi.js';
+import { findProfileDepartments, getProfile, requestAccountWithdrawal, toProfile, updateProfile } from '../api/profileApi.js';
 import styles from './ProfilePage.module.css';
 
 const basicFields = [
@@ -25,11 +26,13 @@ function optionalLabel(label) {
 }
 
 export default function ProfilePage() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useContext(AuthContext);
+  const { clearSession, completeProfile, logout } = useContext(AuthContext);
   const { profile, setProfile, showPhoto, setPhotoPreview } = useOutletContext();
   const previousProfile = useRef(profile);
-  const [editing, setEditing] = useState(false);
+  const initialProfileData = useRef(location.state?.profileData ?? null);
+  const [editing, setEditing] = useState(location.state?.openEditing === true);
   const [draft, setDraft] = useState(profile);
   const [showErrors, setShowErrors] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -38,6 +41,10 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
+  const [withdrawalOpen, setWithdrawalOpen] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawalError, setWithdrawalError] = useState('');
+  const withdrawalInFlight = useRef(false);
   const [departmentOptions, setDepartmentOptions] = useState(null);
   const [departmentSearching, setDepartmentSearching] = useState(false);
   const [departmentOpen, setDepartmentOpen] = useState(false);
@@ -48,16 +55,27 @@ export default function ProfilePage() {
 
   const loadProfile = useCallback(async () => {
     try {
-      const nextProfile = toProfile(await getProfile(), previousProfile.current);
+      const profileData = initialProfileData.current ?? await getProfile();
+      initialProfileData.current = null;
+      const nextProfile = toProfile(profileData, previousProfile.current);
       previousProfile.current = nextProfile;
       setProfile(nextProfile);
       setDraft(nextProfile);
+      if (profileData.profileCompleted) completeProfile();
     } catch {
       setLoadError('프로필을 불러오지 못했습니다. 다시 시도해 주세요.');
     } finally {
       setLoading(false);
     }
-  }, [setProfile]);
+  }, [completeProfile, setProfile]);
+
+  useEffect(() => {
+    if (!location.state?.profileData) return;
+    navigate(location.pathname, {
+      replace: true,
+      state: { openEditing: location.state.openEditing === true },
+    });
+  }, [location.pathname, location.state, navigate]);
 
   useEffect(() => { loadProfile(); }, [loadProfile]);
 
@@ -142,6 +160,7 @@ export default function ProfilePage() {
       previousProfile.current = nextProfile;
       setProfile({ ...nextProfile, showPhoto });
       setDraft(nextProfile);
+      if (nextProfile.profileCompleted) completeProfile();
       setPhotoPreview(undefined);
       setShowErrors(false);
       setEditing(false);
@@ -220,6 +239,24 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleWithdrawal() {
+    if (withdrawalInFlight.current) return;
+    withdrawalInFlight.current = true;
+    setWithdrawing(true);
+    setWithdrawalError('');
+    try {
+      await requestAccountWithdrawal();
+      clearSession();
+      navigate('/login', { replace: true });
+    } catch {
+      setWithdrawalError('회원 탈퇴를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      setWithdrawalOpen(false);
+    } finally {
+      withdrawalInFlight.current = false;
+      setWithdrawing(false);
+    }
+  }
+
   return (
     <div className={styles.page} data-editing={editing}>
       <div className={styles.title}>
@@ -248,6 +285,7 @@ export default function ProfilePage() {
           </div>
         </div>
         {logoutError && <p className={styles.formError} role="alert">{logoutError}</p>}
+        {withdrawalError && <p className={styles.formError} role="alert">{withdrawalError}</p>}
       </Card>
       <Card>
         <div className={styles.fields}>
@@ -314,13 +352,26 @@ export default function ProfilePage() {
             }} />
           {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
           <div className={styles.submit}>
-            {!editing && <Button variant="danger" size="lg" disabled={saving}>회원 탈퇴</Button>}
+            {!editing && <Button variant="danger" size="lg" disabled={saving || withdrawing} onClick={() => {
+              setWithdrawalError('');
+              setWithdrawalOpen(true);
+            }}>회원 탈퇴</Button>}
             <Button size="lg" disabled={saving} onClick={editing ? previewSave : startEditing}>
               {editing && saving ? '저장 중...' : `프로필 ${editing ? '저장' : '수정'}`}
             </Button>
           </div>
         </div>
       </Card>
+      <ConfirmDialog
+        open={withdrawalOpen}
+        onClose={() => { if (!withdrawing) setWithdrawalOpen(false); }}
+        onConfirm={handleWithdrawal}
+        title="회원 탈퇴"
+        description="탈퇴하면 계정에 다시 로그인할 수 없습니다. 정말 탈퇴하시겠습니까?"
+        confirmLabel={withdrawing ? '탈퇴 처리 중...' : '탈퇴하기'}
+        cancelLabel="취소"
+        tone="danger"
+      />
     </div>
   );
 }
