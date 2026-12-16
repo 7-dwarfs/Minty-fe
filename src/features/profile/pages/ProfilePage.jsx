@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router';
+import { useContext } from 'react';
 import Avatar from '@/shared/components/Avatar';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
@@ -8,6 +9,7 @@ import IconButton from '@/shared/components/IconButton';
 import SearchField from '@/shared/components/SearchField';
 import TextField from '@/shared/components/TextField';
 import Toggle from '@/shared/components/Toggle';
+import { AuthContext } from '@/features/auth/authContext.js';
 import { findProfileDepartments, getProfile, toProfile, updateProfile } from '../api/profileApi.js';
 import styles from './ProfilePage.module.css';
 
@@ -24,6 +26,7 @@ function optionalLabel(label) {
 
 export default function ProfilePage() {
   const navigate = useNavigate();
+  const { logout } = useContext(AuthContext);
   const { profile, setProfile, showPhoto, setPhotoPreview } = useOutletContext();
   const previousProfile = useRef(profile);
   const [editing, setEditing] = useState(false);
@@ -33,6 +36,8 @@ export default function ProfilePage() {
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   const [departmentOptions, setDepartmentOptions] = useState(null);
   const [departmentSearching, setDepartmentSearching] = useState(false);
   const [departmentOpen, setDepartmentOpen] = useState(false);
@@ -202,6 +207,19 @@ export default function ProfilePage() {
     setEditing(true);
   }
 
+  async function handleLogout() {
+    setLoggingOut(true);
+    setLogoutError('');
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch {
+      setLogoutError('로그아웃하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   return (
     <div className={styles.page} data-editing={editing}>
       <div className={styles.title}>
@@ -224,9 +242,12 @@ export default function ProfilePage() {
             계정 상태: 활성화
             {editing
               ? <Toggle label="사진 표시" checked={showPhoto} onChange={setPhotoPreview} />
-              : <Button variant="secondary" size="lg">로그아웃</Button>}
+              : <Button variant="secondary" size="lg" disabled={loggingOut} onClick={handleLogout}>
+                {loggingOut ? '로그아웃 중...' : '로그아웃'}
+              </Button>}
           </div>
         </div>
+        {logoutError && <p className={styles.formError} role="alert">{logoutError}</p>}
       </Card>
       <Card>
         <div className={styles.fields}>

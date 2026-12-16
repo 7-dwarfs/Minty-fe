@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiClient, setUnauthorizedHandler } from '@/shared/api';
 import { clearAccessToken, getAccessToken, saveAccessToken } from '@/shared/api/tokenStorage.js';
+import { requestLogout } from './api/logoutApi.js';
 import { AuthContext } from './authContext.js';
 
 function getTokenProblem(token) {
@@ -110,10 +111,17 @@ export default function AuthProvider({ children }) {
       : current);
   }, []);
 
+  const logout = useCallback(async () => {
+    await requestLogout();
+    clearAccessToken();
+    observedTokenRef.current = null;
+    setAuth({ status: 'guest', profileCompleted: false });
+  }, []);
+
   const retry = useCallback(() => {
     setAuth({ status: 'checking', profileCompleted: false });
     setRetryCount((count) => count + 1);
   }, []);
 
-  return <AuthContext.Provider value={{ ...auth, completeLogin, completeProfile, retry }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...auth, completeLogin, completeProfile, logout, retry }}>{children}</AuthContext.Provider>;
 }
