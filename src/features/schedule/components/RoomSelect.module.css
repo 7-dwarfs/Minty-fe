@@ -1,0 +1,119 @@
+/* 목록을 버튼 아래에 띄우는 기준 */
+.container {
+  position: relative;
+}
+
+/* Figma Select / 회의실: LG 48 · 전체 너비 · 좌우 16 · 아이콘과 글자 사이 8 */
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-lg);
+  width: 100%;
+  height: var(--control-height-lg);
+  padding-inline: var(--control-padding-x-lg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  font: var(--font-typography-control-l-regular);
+  text-align: left;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: none;
+  border-color: var(--key-deep-mint);
+  box-shadow: inset 0 0 0 1px var(--key-deep-mint);
+}
+
+.icon {
+  display: flex;
+  color: var(--text-tertiary);
+}
+
+.placeholder,
+.value {
+  flex: 1;
+  min-width: 0;
+}
+
+.placeholder {
+  color: var(--text-tertiary);
+}
+
+.value {
+  color: var(--text-primary);
+}
+
+/* Figma Dropdown / 회의실 목록: 버튼 아래 8 · 버튼과 같은 너비 · 흰 면 + 회색 테두리 · 모서리 MD · Dropdown 그림자
+   최대 높이는 일시의 시간 목록과 같은 172이고, 넘치면 목록 안에서 스크롤한다 */
+.list {
+  position: absolute;
+  top: calc(100% + var(--space-8));
+  right: 0;
+  left: 0;
+  z-index: 10;
+  max-height: 172px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  box-shadow: var(--elevation-dropdown);
+}
+
+/* 항목 사이 1px 구분선 */
+.item + .item {
+  border-top: 1px solid var(--border-default);
+}
+
+/* 항목 높이 44(글자 24 + 위아래 10) · 좌우 16
+   상태는 이름 바로 옆 8에 둔다. Figma는 오른쪽 끝이지만 목록이 넓어 눈이 오가는 거리가 멀어 바꿨다 */
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-10) var(--space-16);
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 공통 Hover(회색 면) · Focus(2px 안쪽 테두리) — 공통 Dropdown 항목과 같다 */
+.option:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+}
+
+.option:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--key-deep-mint);
+}
+
+/* 사용 중: 이름도 회색이고 누를 수 없다 */
+.option:disabled {
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.name {
+  font: var(--font-typography-control-l-regular);
+}
+
+/* 상태 글자: 예약 가능 key-mint · 사용 중 text-tertiary (DESIGN.md select) */
+.available,
+.inUse {
+  flex-shrink: 0;
+  font: var(--font-typography-body-m-regular);
+}
+
+.available {
+  color: var(--key-mint);
+}
+
+.inUse {
+  color: var(--text-tertiary);
+}

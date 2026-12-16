@@ -1,0 +1,12 @@
+.container {
+  position: relative;
+}
+
+/* 검색 목록은 입력칸 아래 8 (DESIGN.md 「같이 정한 값」). 아래 입력칸 위에 떠 보이게 한다 */
+.dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-8));
+  right: 0;
+  left: 0;
+  z-index: 10;
+}

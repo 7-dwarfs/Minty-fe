@@ -1,0 +1,168 @@
+/* 패널 안 사이 24 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+/* Figma Card Header L: 제목 Heading/H4 + 설명 Body/M, 사이 8 */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.title {
+  margin: 0;
+  font: var(--font-typography-heading-h4);
+  color: var(--text-primary);
+}
+
+.description {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}
+
+/* 빈 미리보기: 높이 220 · 테두리 · MD 모서리 · 가운데 글자 */
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  padding: var(--space-24);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.emptyText {
+  margin: 0;
+  font: var(--font-typography-body-l-medium);
+  color: var(--text-secondary);
+}
+
+/* Figma Helper Text Hint: Body/M · Text/Secondary */
+.notice {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}
+
+/* Figma Preview / 회의 카드: 테두리 · MD 모서리 · 안쪽 24 · 위·구분선·행 사이 24 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-24);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+/* 회의명과 일시 사이 12 */
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+/* 점 10 · 점과 글자 사이 8 */
+.meetingTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font: var(--font-typography-heading-h4);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--text-tertiary);
+}
+
+.dateTime {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}
+
+.divider {
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--border-default);
+}
+
+/* 행 사이 20 */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  margin: 0;
+}
+
+/* 라벨 너비 72 · 라벨과 값 사이 12 */
+.row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: start;
+}
+
+/* 라벨은 값 첫 줄 높이(22)에 맞춘다. 참여자 칩 줄(36)에서는 가운데에 오도록 위 8을 둔다 · 확인 필요 */
+.label {
+  padding-top: var(--space-2);
+  font: var(--font-typography-label-m-medium);
+  color: var(--text-secondary);
+}
+
+.row:first-child .label {
+  padding-top: var(--space-8);
+}
+
+.value {
+  min-width: 0;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.text,
+.subText {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  color: var(--text-primary);
+}
+
+.subText {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+}
+
+/* 회의 내용은 3줄까지 보여 주고 나머지는 …로 줄인다. 입력한 줄바꿈은 그대로 둔다 */
+.agenda {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-primary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
