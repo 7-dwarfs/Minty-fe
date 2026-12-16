@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
+import { sampleProfile } from '@/features/profile/sampleProfile';
 import Footer from '@/shared/components/Footer';
 import Header from '@/shared/components/Header';
 import Sidebar from '@/shared/components/Sidebar';
@@ -26,9 +28,6 @@ const SIDEBAR_PATHS = {
   calendar: '/calendar',
 };
 
-// 로그인 사용자 연동(F-001) 전까지 쓰는 고정 값
-const USER = { name: '김서연' };
-
 // 회의 상세·회의록도 전체 회의 목록에 속한 화면으로 본다. 내 프로필은 선택할 메뉴가 없다.
 function getActiveKey(pathname) {
   if (pathname === '/') return 'dashboard';
@@ -48,16 +47,19 @@ export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const contentInset = useContentInset();
+  const [profile, setProfile] = useState(sampleProfile);
+  const [photoPreview, setPhotoPreview] = useState();
+  const showPhoto = photoPreview ?? profile.showPhoto;
 
   return (
     <div className={styles.shell}>
       <div className={styles.sidebar}>
-        {/* 사이드바 접기·펼치기(onToggle)와 사용자 사진은 이번 범위 밖이다. */}
         <Sidebar
           items={SIDEBAR_ITEMS}
           activeKey={getActiveKey(pathname)}
           onNavigate={(key) => navigate(SIDEBAR_PATHS[key])}
-          user={USER}
+          user={profile}
+          showPhoto={showPhoto}
           onProfileClick={() => navigate('/profile')}
         />
       </div>
@@ -65,7 +67,7 @@ export default function WorkspaceLayout() {
         {/* 진행 중인 회의(회의실 입장)와 알림 숫자·드롭다운(F-002-003)은 각 기능 이슈에서 연결한다. */}
         <Header onNewMeeting={() => navigate('/meetings/new')} />
         <main className={contentInset === 'wide' ? `${styles.main} ${styles.mainWide}` : styles.main}>
-          <Outlet />
+          <Outlet context={{ profile, setProfile, showPhoto, setPhotoPreview }} />
         </main>
         <Footer />
       </div>
