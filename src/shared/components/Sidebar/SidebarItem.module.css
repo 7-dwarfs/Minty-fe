@@ -40,3 +40,13 @@
 .sub.active {
   color: var(--rail-icon);
 }
+
+/* 홈 대시보드 하위 메뉴: 들여쓰기 래퍼 20 + 좌우 여백 12 */
+.subDashboard {
+  padding-left: calc(var(--space-20) + var(--space-12));
+}
+
+/* 홈 대시보드 상위 메뉴: Figma 홈 기본 화면에서는 선택 배경을 넣지 않는다(aria-current는 유지) */
+.dashboardNoFill.active {
+  background-color: transparent;
+}

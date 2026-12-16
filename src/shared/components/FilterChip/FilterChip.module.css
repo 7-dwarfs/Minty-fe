@@ -35,3 +35,10 @@
   outline: none;
   box-shadow: var(--elevation-focus-ring);
 }
+
+/* 홈 대시보드 필터 탭(Figma 홈 기본 화면): 높이 40은 기본 칩과 같고, 모서리 MD·좌우 12·14px Medium이다 */
+.tab {
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-md);
+  font: var(--font-typography-button-m-medium);
+}
