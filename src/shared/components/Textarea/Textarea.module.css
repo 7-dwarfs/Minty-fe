@@ -81,3 +81,8 @@
   font: var(--font-typography-control-m-regular);
   color: var(--text-tertiary);
 }
+
+/* 글자 수가 maxLength에 닿았을 때 */
+.countLimit {
+  color: var(--status-danger);
+}

@@ -4,6 +4,7 @@ import styles from './Textarea.module.css'
 // 여러 줄 입력(DESIGN.md textarea). 너비는 부모를 채우고 높이는 고정이다.
 // size: 'sm'(72px) · 'md'(112px). 나머지 props는 <textarea>에 넘긴다.
 // maxLength를 주면 오른쪽 아래에 글자 수(예: 120/1000)를 보여 준다(TextField와 같다, 회의 예약의 회의 내용).
+// maxLength에서 입력이 막히고, 글자 수가 maxLength에 닿으면 숫자를 빨간색으로 바꾼다.
 export default function Textarea({
   label,
   required = false,
@@ -53,7 +54,7 @@ export default function Textarea({
             </p>
           )}
           {showCount && (
-            <span className={styles.count}>
+            <span className={[styles.count, value.length >= maxLength && styles.countLimit].filter(Boolean).join(' ')}>
               {value.length}/{maxLength}
             </span>
           )}
