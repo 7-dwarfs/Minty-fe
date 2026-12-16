@@ -2,7 +2,6 @@ import { createElement, Fragment } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAuth, RequireProfile } from './guards/RouteGuard.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
-import MeetingRoomLayout from './layouts/MeetingRoomLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
 import PlaceholderPage from './pages/PlaceholderPage.jsx';
 import MeetingMinutesPage from '../pages/MeetingMinutesPage/MeetingMinutesPage.jsx';
@@ -11,6 +10,7 @@ import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
+import LiveMeetingPage from '@/features/meeting/pages/LiveMeetingPage.jsx';
 
 function placeholder(featureId, title, description) {
   return createElement(PlaceholderPage, { featureId, title, description });
@@ -91,11 +91,11 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: routeElement(MeetingRoomLayout),
+        element: routeElement(WorkspaceLayout),
         children: [
           {
             path: 'meetings/:meetingId/room',
-            element: placeholder('F-003-002~004', '실시간 화상회의', 'F-003-002~004 실시간 화상회의 화면입니다.'),
+            element: routeElement(LiveMeetingPage),
           },
         ],
       },
