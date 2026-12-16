@@ -15,6 +15,7 @@ import RoleBadge from '@/shared/components/RoleBadge';
 import { getAccessToken } from '@/shared/api/tokenStorage.js';
 import { endLiveMeeting, getLiveRoomInfo } from '../api/liveMeetingApi.js';
 import { CHAT_MAX_LENGTH, useLiveMeeting } from '../hooks/useLiveMeeting.js';
+import { RECORDER_STATUS, useMeetingRecorder } from '../hooks/useMeetingRecorder.js';
 import styles from './LiveMeetingPage.module.css';
 
 // 실시간 송출 화면 (F-003-003, Figma 민-트-최종본 4프레임, 실시간 자막 없음)
@@ -27,6 +28,9 @@ import styles from './LiveMeetingPage.module.css';
 // - 회의 종료: POST /api/meetings/{id}/end (#59), 주최자만.
 // - 채팅(F-003-004): 같은 WebSocket CHAT 도메인 SEND/MESSAGE + 이력 조회.
 //   서버가 발신자 포함 전원에게 되돌려주므로 로컬 에코는 하지 않는다.
+// - 녹음(F-003-002, #62): 주최자만 시작할 수 있고, 녹음 전용 WebSocket으로
+//   마이크 음성(WebM/Opus 1초 조각)을 보낸다. 송출 소켓과는 별도 연결이라
+//   녹음을 멈춰도 회의는 이어진다. 회의 종료 시에는 녹음을 먼저 마무리한다.
 export default function LiveMeetingPage() {
   const { meetingId: meetingIdParam } = useParams();
   const meetingId = Number(meetingIdParam);
@@ -69,6 +73,14 @@ export default function LiveMeetingPage() {
   const participantWrapRef = useRef(null);
   const participantListId = useId();
   const joinStartedRef = useRef(false);
+  const {
+    status: recorderStatus,
+    error: recorderError,
+    elapsedSeconds: recorderElapsed,
+    start: startRecording,
+    stop: stopRecording,
+  } = useMeetingRecorder(meetingId);
+  const recorderErrorRef = useRef(null);
 
   const loadRoomInfo = useCallback(() => {
     if (!validMeetingId) return Promise.resolve();
@@ -166,9 +178,11 @@ export default function LiveMeetingPage() {
     };
   }, [participantListVisible]);
 
-  const elapsedLabel = [elapsed / 3600, (elapsed / 60) % 60, elapsed % 60]
-    .map((value) => String(Math.floor(value)).padStart(2, '0'))
-    .join(':');
+  const formatDuration = (totalSeconds) =>
+    [totalSeconds / 3600, (totalSeconds / 60) % 60, totalSeconds % 60]
+      .map((value) => String(Math.floor(value)).padStart(2, '0'))
+      .join(':');
+  const elapsedLabel = formatDuration(elapsed);
 
   const isHost = role === 'HOST' || (role == null && roomInfo?.role === 'HOST');
   const hostName =
@@ -187,6 +201,60 @@ export default function LiveMeetingPage() {
     (hostDisconnected ||
       (participants.length > 0 && !participants.some((p) => p.role === 'HOST')));
 
+  const recordingActive =
+    recorderStatus === RECORDER_STATUS.RECORDING ||
+    recorderStatus === RECORDER_STATUS.STARTING ||
+    recorderStatus === RECORDER_STATUS.STOPPING;
+  // 참석자 REC 표시는 BE가 녹음 상태를 실어 보낼 때만 켜진다.
+  // 현재 BE 계약(MEDIA_STATE·입장 조회)에는 녹음 상태가 없어 참석자 화면에는 뜨지 않는다.
+  const remoteRecording =
+    !isHost &&
+    phase === 'joined' &&
+    Boolean(
+      remoteMediaState?.recordingEnabled ||
+        roomInfo?.mediaState?.recordingEnabled,
+    );
+
+  // 녹음 오류(마이크 권한·연결 끊김 등)는 채팅창 시스템 메시지로 알린다.
+  useEffect(() => {
+    if (recorderError && recorderErrorRef.current !== recorderError) {
+      recorderErrorRef.current = recorderError;
+      notify(recorderError);
+    }
+    if (!recorderError) recorderErrorRef.current = null;
+  }, [recorderError, notify]);
+
+  // 회의가 끝나면(주최자 종료·BROADCAST_ENDED·연결 종료) 녹음 전송도 멈춘다.
+  // 녹음 소켓을 닫아야 서버가 파일을 닫고 ended_at을 기록한다.
+  useEffect(() => {
+    if (phase === 'ended' && recorderStatus === RECORDER_STATUS.RECORDING) {
+      stopRecording();
+    }
+  }, [phase, recorderStatus, stopRecording]);
+
+  const prevRecorderStatusRef = useRef(RECORDER_STATUS.IDLE);
+  useEffect(() => {
+    const prev = prevRecorderStatusRef.current;
+    prevRecorderStatusRef.current = recorderStatus;
+    if (
+      prev === RECORDER_STATUS.STARTING &&
+      recorderStatus === RECORDER_STATUS.RECORDING
+    ) {
+      notify('녹음을 시작했어요.');
+    }
+  }, [recorderStatus, notify]);
+
+  const handleToggleRecording = () => {
+    if (recorderStatus === RECORDER_STATUS.RECORDING) {
+      stopRecording().then(() => notify('녹음을 종료했어요.'));
+    } else if (
+      recorderStatus === RECORDER_STATUS.IDLE ||
+      recorderStatus === RECORDER_STATUS.ERROR
+    ) {
+      startRecording();
+    }
+  };
+
   const handleLeave = () => {
     leave();
     navigate('/');
@@ -195,6 +263,11 @@ export default function LiveMeetingPage() {
   const handleEndMeeting = async () => {
     setEnding(true);
     try {
+      // 마지막 녹음 조각까지 보내고 녹음 소켓을 닫은 뒤 회의를 종료한다.
+      // (BE #134 회의 종료 시 녹음 종료 연결과 겹쳐도, 먼저 닫힌 녹음은 그대로 마무리된다.)
+      if (recorderStatus === RECORDER_STATUS.RECORDING) {
+        await stopRecording();
+      }
       await endLiveMeeting(meetingId);
       setEndConfirmOpen(false);
       leave();
@@ -272,6 +345,20 @@ export default function LiveMeetingPage() {
         <header className={styles.header}>
           <h1 className={styles.title}>{roomInfo?.title || '실시간 회의'}</h1>
           {phase === 'joined' && <MeetingStatusBadge status="live" />}
+          {phase === 'joined' && isHost && recordingActive && (
+            <span className={styles.recBadge} role="status" aria-label="녹음 중">
+              <span className={styles.recDot} aria-hidden="true" />
+              {recorderStatus === RECORDER_STATUS.STARTING
+                ? 'REC 준비 중'
+                : `REC ${formatDuration(recorderElapsed)}`}
+            </span>
+          )}
+          {remoteRecording && (
+            <span className={styles.recBadge} role="status" aria-label="녹음 중">
+              <span className={styles.recDot} aria-hidden="true" />
+              녹음 중
+            </span>
+          )}
           <RoleBadge role={isHost ? 'host' : 'attendee'} />
           <span className={styles.headerSpacer} />
           {phase === 'joined' && !isHost && (
@@ -442,6 +529,28 @@ export default function LiveMeetingPage() {
                 화면 송출 재개
               </Button>
             )}
+            <Button
+              variant={
+                recorderStatus === RECORDER_STATUS.RECORDING
+                  ? 'danger'
+                  : 'secondary'
+              }
+              size="lg"
+              icon="radio_button_checked"
+              onClick={handleToggleRecording}
+              disabled={
+                recorderStatus === RECORDER_STATUS.STARTING ||
+                recorderStatus === RECORDER_STATUS.STOPPING
+              }
+            >
+              {recorderStatus === RECORDER_STATUS.RECORDING
+                ? `음성 녹음 중 ${formatDuration(recorderElapsed)}`
+                : recorderStatus === RECORDER_STATUS.STARTING
+                  ? '녹음 시작 중…'
+                  : recorderStatus === RECORDER_STATUS.STOPPING
+                    ? '녹음 종료 중…'
+                    : '녹음 시작'}
+            </Button>
             <Button
               variant="danger"
               size="lg"

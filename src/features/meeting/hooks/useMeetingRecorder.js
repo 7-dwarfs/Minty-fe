@@ -109,6 +109,7 @@ function openRecordingSocket(ticket) {
 export function useMeetingRecorder(meetingId) {
   const [status, setStatus] = useState(RECORDER_STATUS.IDLE);
   const [error, setError] = useState(null); // 화면에 보여 줄 안내 문구
+  const [elapsedSeconds, setElapsedSeconds] = useState(0); // REC 배지 경과 시간
 
   // 마이크·녹음기·소켓은 화면에 그릴 값이 아니고, 이벤트 처리 함수가 항상 "지금 것"을 봐야 해서 ref에 둔다.
   const streamRef = useRef(null);
@@ -116,6 +117,8 @@ export function useMeetingRecorder(meetingId) {
   const socketRef = useRef(null);
   // 시작 도중(await 사이)에 정리되면 이 번호가 바뀐다. 늦게 도착한 마이크·소켓을 버리는 데 쓴다.
   const attemptRef = useRef(0);
+  const startedAtRef = useRef(null);
+  const stopResolveRef = useRef(null);
 
   const fail = useCallback((message) => {
     setError(message);
@@ -147,6 +150,9 @@ export function useMeetingRecorder(meetingId) {
     streamRef.current = null;
     recorderRef.current = null;
     socketRef.current = null;
+    startedAtRef.current = null;
+    stopResolveRef.current?.();
+    stopResolveRef.current = null;
   }, []);
 
   const start = useCallback(async () => {
@@ -157,6 +163,7 @@ export function useMeetingRecorder(meetingId) {
       return;
     }
 
+    setElapsedSeconds(0);
     setStatus(RECORDER_STATUS.STARTING);
     const attempt = ++attemptRef.current;
     const isCancelled = () => attempt !== attemptRef.current;
@@ -215,6 +222,7 @@ export function useMeetingRecorder(meetingId) {
       };
 
       recorder.start(TIMESLICE_MS);
+      startedAtRef.current = Date.now();
       setStatus(RECORDER_STATUS.RECORDING);
     } catch {
       if (isCancelled()) return;
@@ -223,15 +231,36 @@ export function useMeetingRecorder(meetingId) {
     }
   }, [meetingId, cleanup, fail]);
 
+  // 마지막 조각까지 보내고 소켓을 닫은 뒤에 끝나는 Promise를 돌려준다.
+  // 회의 종료 전에 녹음을 먼저 마무리할 때 기다리는 용도다.
+  // onstop이 오지 않아도 회의 종료가 막히지 않게 3초 뒤에는 그냥 끝낸다.
   const stop = useCallback(() => {
     const recorder = recorderRef.current;
-    if (!recorder || recorder.state !== 'recording') return;
+    if (!recorder || recorder.state !== 'recording') return Promise.resolve();
     setStatus(RECORDER_STATUS.STOPPING);
+    const stopped = new Promise((resolve) => {
+      stopResolveRef.current = resolve;
+      setTimeout(resolve, 3000);
+    });
     recorder.stop(); // 소켓은 onstop에서 닫는다.
+    return stopped;
   }, []);
+
+  // REC 경과 시간은 녹음 중에만 1초마다 센다.
+  useEffect(() => {
+    if (status !== RECORDER_STATUS.RECORDING) return undefined;
+    const tick = () => {
+      if (startedAtRef.current) {
+        setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [status]);
 
   // 화면을 떠나면(언마운트) 녹음이 남지 않게 정리한다.
   useEffect(() => cleanup, [cleanup]);
 
-  return { status, error, start, stop };
+  return { status, error, elapsedSeconds, start, stop };
 }
