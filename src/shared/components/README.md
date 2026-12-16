@@ -37,7 +37,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | --- | --- | --- | --- | --- |
 | `Button` | 저장·배포·취소·입장 등 글자 버튼, 헤더 「새 회의 예약」, 표 안 버튼 | **`variant`** primary·secondary·danger·live·dangerOutline·ghost, **`size`** sm(32)·md(40)·lg(48), `icon`, `trailingIcon`, `fullWidth`, **`disabled`**, `staticPreview`(누를 수 없는 정적 미리보기, 버튼 대신 글자로 표시) | Hover(채움은 밑줄, 나머지는 회색 면), Focus, Pressed, Disabled | `button-action`, `button-new-meeting`, `button-title-row`, `button-table` |
 | `IconButton` | 아이콘만 있는 버튼(뒤로, 닫기, 메뉴) | `icon`, `label`(필수), **`size`** lg(48)·md(40), `iconSize`, **`variant`** ghost·muted·outline·filled·primary·rail, **`disabled`**, `staticPreview`(누를 수 없는 정적 미리보기) | Hover, Focus | `icon-button` |
-| `EnterRoomButton` | 헤더 「회의실 입장」 | **`active`**(진행 중 회의 있음), `showIcon`(모바일은 false), `dashboard`(홈 대시보드: 아이콘 상자 없음) | 활성·비활성, Hover, Focus | `button-enter-room` |
+| `EnterRoomButton` | 헤더 「회의실 입장」 | **`active`**(진행 중 회의 있음), `showIcon`(모바일은 false), `dashboard`(홈 대시보드: 아이콘 상자 없음), `staticPreview`(누를 수 없는 정적 미리보기) | 활성·비활성, Hover, Focus | `button-enter-room` |
 | `NotificationButton` | 헤더 알림 종 | `count`(0이면 숫자 없음), `expanded`, `onClick`, `icon`, `filled`, `dashboard`(홈 대시보드 표시) | 알림 없음·있음 | `button-notification` |
 | `SocialButton` | GitHub·카카오 로그인 | **`provider`** github·kakao, `logo`(브랜드 자산) | Hover, Focus | `button-social` |
 | `TextField` | 한 줄 입력 | `label`, `required`, `hint`, `error`, **`disabled`**, `readOnly`, `maxLength`(글자 수 카운터) + `<input>` props | 기본·포커스·입력됨·오류·비활성·읽기 전용 | `text-field` |
@@ -80,7 +80,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 
 | 컴포넌트 | 쓰는 상황 | 주요 props | 상태 | 모양 |
 | --- | --- | --- | --- | --- |
-| `MeetingRow`, `MeetingRowHeader` | 회의 목록 표의 행과 머리 행 | `title`, `onTitleClick`, `role`, `location`, `datetime`, `status`(배지 노드), `action`(버튼 노드) / `filters` | Hover, Focus | `table-meeting-list` |
+| `MeetingRow`, `MeetingRowHeader` | 회의 목록 표의 행과 머리 행. 회의명 열이 남는 폭을 맡고(최소 160px), 긴 회의명·장소·일시는 한 줄 말줄임표(글자면 `title`로 전체) | `title`, `onTitleClick`, `role`(host·attendee, 없으면 역할 칸에 「—」), `location`, `datetime`, `status`(배지 노드), `action`(버튼 노드) / `filters`(열 이름을 눌러도 그 버튼이 눌림), `sorts`(열별 aria-sort) | Hover, Focus | `table-meeting-list` |
 | `ToolbarButton` | 화상회의 주최자 툴바 | `icon`, **`state`** on·off·recording | 켜짐·꺼짐·녹음(Hover·Pressed 없음) | `toolbar-button` |
 | `AttendeeChip` | 참여자 칩 | `name`, `isHost`, `onRemove` | — | `chip-attendee` |
 | `EventSwatch` | 일정 색 고르기 | **`color`** gray·mint·sky·purple·pink·amber, **`selected`**, `label`, `onClick` | 기본·선택, Hover, Focus | `swatch-event` |

@@ -26,7 +26,13 @@ export default function Header({
   dashboard = false,
 }) {
   const enterRoom = (
-    <EnterRoomButton active={hasLiveMeeting} showIcon={!compact} dashboard={dashboard} onClick={onEnterRoom} />
+    <EnterRoomButton
+      active={hasLiveMeeting}
+      showIcon={!compact}
+      dashboard={dashboard}
+      staticPreview={dashboard && !onEnterRoom}
+      onClick={onEnterRoom}
+    />
   )
   const newMeeting = (
     <Button size="lg" icon={compact ? undefined : 'add'} onClick={onNewMeeting}>
