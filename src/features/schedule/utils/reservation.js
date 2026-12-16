@@ -15,6 +15,22 @@ const TIME_SLOTS = Array.from({ length: (DAY_END_HOUR - DAY_START_HOUR) * 2 + 1 
 export const START_TIMES = TIME_SLOTS.slice(0, -1);
 export const END_TIMES = TIME_SLOTS.slice(1);
 
+// LocalDateTime 요청은 선택한 날짜·시각을 시간대 변환 없이 보낸다.
+export function buildReservationRequest(form, hostId) {
+  const isInternal = form.meetingType === 'internal';
+  return {
+    title: form.title.trim(),
+    startAt: `${form.date}T${form.startTime}:00`,
+    endAt: `${form.date}T${form.endTime}:00`,
+    meetingRoomId: isInternal ? form.room.id : null,
+    location: isInternal ? null : form.place.name,
+    locationDetail: isInternal ? null : form.placeDetail.trim() || null,
+    maxParticipants: form.attendees.length,
+    participantIds: form.attendees.filter((attendee) => attendee.id !== hostId).map((attendee) => attendee.id),
+    agenda: form.agenda.trim() || null,
+  };
+}
+
 // 'YYYY-MM-DD'를 날짜 입력칸에 보이는 형식(2026년 12월 10일 (목))으로 바꾼다.
 export function formatDateLabel(dateKey) {
   const [year, month, day] = dateKey.split('-').map(Number);
