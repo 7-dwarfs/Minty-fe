@@ -58,6 +58,7 @@ const minutesStore = new Map([
   ['1', structuredClone(minutes)],
   ['8', { ...structuredClone(minutes), version: minutes.version + 1 }],
   ['7', { ...structuredClone(minutes), version: minutes.version + 1, publishedAt: '2026-12-16T10:00:00', publishedBy: { participantId: 10, name: '홍길동' } }],
+  ['9', { ...structuredClone(minutes), version: minutes.version + 1, publishedAt: '2026-12-16T10:00:00', publishedBy: { participantId: 10, name: '홍길동' } }],
 ])
 const unfinishedMeetings = new Set(['2', '3', '4'])
 const pendingHistoryStore = new Map()
@@ -111,7 +112,7 @@ function checkMeeting(meetingId) {
   if (meetingId === '403') {
     throw { status: 403, code: 'MEETING_ACCESS_DENIED', message: '이 회의의 기록을 볼 권한이 없습니다' }
   }
-  if (!['1', '2', '3', '4', '5', '6', '7', '8'].includes(meetingId)) {
+  if (!['1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(meetingId)) {
     throw { status: 404, code: 'MEETING_NOT_FOUND', message: '회의를 찾을 수 없습니다' }
   }
 }
@@ -490,4 +491,31 @@ export async function minutesPanelMock(meetingId, method, path, payload = {}, pa
     return structuredClone({ ...reply, mine: true })
   }
   return null
+}
+
+const mockPdf = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+  + '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\ntrailer<</Root 1 0 R/Size 4>>\n%%EOF\n'
+
+// 서버 PDF 내려받기(BE #51)와 같은 순서로 실패한다. 9번 회의는 배포됐지만 내보내기 권한이 없는 경우를 흉내 낸다.
+// 성공 Blob은 내려받기 흐름만 확인하는 최소 PDF이고, 응답 헤더가 없으므로 파일 이름은 null이다.
+export async function exportMeetingMinutesPdfMock(meetingId, { signal } = {}) {
+  await waitForMock(signal)
+  const id = String(meetingId)
+  try {
+    checkMeeting(id)
+  } catch (error) {
+    throw { ...error, detail: null }
+  }
+  // 열람처럼 참여자가 아니면 내보낼 수 없다.
+  if (id === '9' || !getViewer(id).participant) {
+    throw { status: 403, code: 'MEETING_ACCESS_DENIED', message: '이 회의록을 내보낼 권한이 없습니다', detail: null }
+  }
+  const stored = minutesStore.get(id)
+  if (!stored || unfinishedMeetings.has(id) || stored.status !== 'COMPLETED' || !stored.content?.content?.length) {
+    throw { status: 409, code: 'MINUTES_NOT_READY', message: '회의록이 아직 완성되지 않았습니다', detail: null }
+  }
+  if (!stored.publishedAt) {
+    throw { status: 409, code: 'MINUTES_NOT_PUBLISHED', message: '배포된 회의록만 내보낼 수 있습니다', detail: null }
+  }
+  return { blob: new Blob([mockPdf], { type: 'application/pdf' }), filename: null }
 }

@@ -224,6 +224,9 @@
   .document ol { padding-left: var(--space-32); }
   .document :global(.minutes-comment), .document :global(.minutes-comment-selected), .document :global(.minutes-comment-draft) { background: none; cursor: auto; }
   .document :global(.minutes-comment-count), .document :global(.minutes-summary-hint) { display: none; }
+  /* 배포 전 문서를 편집하던 중에 인쇄해도 표 칸 선택 바탕과 요약 상자 편집 테두리는 나오지 않게 한다. */
+  .document :global(.selectedCell)::after { display: none; }
+  .document :global(.minutes-summary-editing) { border-color: var(--border-default); box-shadow: none; }
   .document h3, .document h4, .document h5 { break-after: avoid; }
   .document p, .document li, .document tr, .document blockquote { break-inside: avoid; }
   .document table { border-radius: 0; }
