@@ -327,6 +327,9 @@ export function useLiveMeeting() {
           setRemoteMediaState({
             micEnabled: Boolean(payload.micEnabled),
             screenEnabled: Boolean(payload.screenEnabled),
+            // 녹음 상태는 아직 BE MEDIA_STATE 계약에 없다(2026-12-16 main 기준).
+            // BE가 recordingEnabled를 실어 보내면 참석자 화면 REC 표시가 바로 동작한다.
+            recordingEnabled: Boolean(payload.recordingEnabled),
           })
           break
         }
