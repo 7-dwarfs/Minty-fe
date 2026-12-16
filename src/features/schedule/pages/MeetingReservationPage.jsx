@@ -229,7 +229,13 @@ export default function MeetingReservationPage() {
               </FormField>
               {form.meetingType === 'internal' && (
                 <FormField label="회의실" required error={validationErrors.location}>
-                  {(labelId) => <RoomSelect labelledBy={labelId} />}
+                  {(labelId) => (
+                    <RoomSelect
+                      value={form.roomId}
+                      onChange={(roomId) => updateForm('roomId', roomId)}
+                      labelledBy={labelId}
+                    />
+                  )}
                 </FormField>
               )}
               {form.meetingType === 'external' && (
