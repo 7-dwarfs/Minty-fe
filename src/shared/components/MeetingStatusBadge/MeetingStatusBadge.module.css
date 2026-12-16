@@ -29,3 +29,15 @@
   background-color: var(--status-live);
   color: var(--text-on-primary);
 }
+
+/* 홈 대시보드 카드 속 배지(Figma 홈 기본 화면): 높이 가변(위아래 4), 14px Medium. 예정됨은 딥 민트 채움 */
+.home {
+  height: auto;
+  padding-block: var(--space-4);
+  font: var(--font-typography-button-m-medium);
+}
+
+.home.scheduled {
+  background-color: var(--key-deep-mint);
+  color: var(--text-on-primary);
+}

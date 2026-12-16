@@ -25,3 +25,13 @@
   outline: none;
   box-shadow: var(--elevation-focus-ring);
 }
+
+/* 홈 대시보드 진행 중 카드(Figma 홈 기본 화면): 기본 회색 테두리보다 진한 테두리 */
+.strongBorder {
+  border-color: var(--border-strong);
+}
+
+/* 홈 대시보드(#50) 카드(Figma 홈 기본 화면): Elevation/Card 그림자 없음 */
+.noShadow {
+  box-shadow: none;
+}

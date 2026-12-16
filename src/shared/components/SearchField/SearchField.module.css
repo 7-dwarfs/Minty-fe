@@ -94,3 +94,37 @@
   font: var(--font-typography-control-m-regular);
   color: var(--status-danger);
 }
+
+/* 정적 미리보기(홈 대시보드): 입력칸·폼 없이 검색 아이콘·값·지우기 아이콘만 보인다 */
+.staticBox {
+  gap: var(--space-8);
+  padding-inline: var(--control-padding-x-lg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  color: var(--text-tertiary);
+}
+
+.staticBox.md {
+  height: var(--control-height-md);
+}
+
+.staticBox.lg {
+  height: var(--control-height-lg);
+}
+
+.staticIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.staticValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--font-typography-control-l-regular);
+  color: var(--text-tertiary);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

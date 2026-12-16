@@ -1,0 +1,322 @@
+/* 홈 대시보드(F-003-005) · Figma 1920×1080 기준 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+/* 본문: 왼쪽 560px 미니 달력 + 오른쪽 열, 사이 간격 24 */
+.content {
+  display: flex;
+  gap: var(--space-24);
+  align-items: flex-start;
+}
+
+.leftColumn {
+  flex-shrink: 0;
+  width: 560px;
+}
+
+.rightColumn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  align-items: flex-end;
+}
+
+/* ── 미니 달력 카드 ── */
+/* Card는 className을 받지 않으므로 구조용 래퍼가 크기를 맡고, 안쪽 div가 세로 배치를 맡는다 */
+.calendarWrap {
+  width: 100%;
+}
+
+.calendarCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.calendarToolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding-left: var(--space-12);
+}
+
+.calendarNav {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.calendarMonth {
+  margin: 0;
+  font: var(--font-typography-heading-h3);
+  color: var(--text-primary);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.calendarSpacer {
+  width: 177px;
+  height: 1px;
+}
+
+.weekdayHeader {
+  display: flex;
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.weekdayCell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 16px Bold 토큰은 heading-h5(700 16px/24px)다. body-l-bold 토큰은 없다 */
+  font: var(--font-typography-heading-h5);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.weekdaySunday {
+  color: var(--key-red);
+}
+
+.calendarWeeks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.weekRow {
+  display: flex;
+}
+
+.weekRow > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── 오늘 일정 목록 ── */
+.agendaSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border-default);
+}
+
+.agendaTitle {
+  margin: 0;
+  font: var(--font-typography-heading-h5);
+  color: var(--text-primary);
+}
+
+.agendaList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.agendaItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+
+.agendaContent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.agendaItemTitle {
+  font: var(--font-typography-body-l-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agendaItemTitleBold {
+  font: var(--font-typography-heading-h5);
+}
+
+.agendaItemTime {
+  flex-shrink: 0;
+  font: var(--font-typography-button-m-medium);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* ── 오른쪽 툴바 ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: var(--space-16);
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.searchWrapper {
+  width: 480px;
+  flex-shrink: 0;
+}
+
+/* ── 카드 그리드 2×2 ── */
+/* 열 너비를 고정한다: 세로 스크롤바가 생기는 순간(클라이언트 너비 축소)에도 flex-wrap처럼 1열로 무너지지 않게 */
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 496px);
+  gap: var(--space-24);
+  width: 100%;
+  padding-right: var(--space-16);
+}
+
+/* 카드 크기는 래퍼가 맡고, Card 루트는 높이를 채운다 */
+.cardWrap {
+  width: 496px;
+  height: 284px;
+  flex-shrink: 0;
+}
+
+.cardWrap > * {
+  height: 100%;
+}
+
+.cardInner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardTime {
+  font: var(--font-typography-body-l-medium);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.cardTitle {
+  margin: 0;
+  font: var(--font-typography-heading-h3);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.metaLabel {
+  flex-shrink: 0;
+  width: 39px;
+  font: var(--font-typography-button-m-medium);
+  color: var(--text-tertiary);
+  line-height: 22px;
+}
+
+.metaValue {
+  flex: 1;
+  min-width: 0;
+  font: var(--font-typography-body-l-regular);
+  color: var(--text-primary);
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardSummary {
+  margin: 0;
+  font: var(--font-typography-body-l-regular);
+  color: var(--text-primary);
+  line-height: 24px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border-default);
+}
+
+.footerText {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  font: var(--font-typography-body-l-medium);
+  color: var(--text-primary);
+}
+
+.footerText span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footerIcon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+/* 카드 버튼 너비 112는 공통 Button을 감싼 상자가 맡는다 */
+.cardButtonBox {
+  flex-shrink: 0;
+  width: 112px;
+}
+
+/* 회의 전체 보기: 카드 열의 가운데에 두고 카드와 간격 20(열 간격 16 + 4)을 맞춘다 */
+.allMeetingsRow {
+  width: 100%;
+  padding-right: var(--space-16);
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}

@@ -59,3 +59,12 @@
 .button:not(:has(.iconBox)) {
   padding-inline: var(--control-padding-x-lg);
 }
+
+/* 정적 미리보기(홈 대시보드 데모): 활성 모양은 그대로 두고 누를 수 없게 한다 */
+.staticPreview {
+  cursor: default;
+}
+
+.staticPreview:hover .label {
+  text-decoration: none;
+}

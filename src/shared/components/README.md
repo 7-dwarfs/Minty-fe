@@ -35,24 +35,24 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 
 | 컴포넌트 | 쓰는 상황 | 주요 props | 상태 | 모양 |
 | --- | --- | --- | --- | --- |
-| `Button` | 저장·배포·취소·입장 등 글자 버튼, 헤더 「새 회의 예약」, 표 안 버튼 | **`variant`** primary·secondary·danger·live·dangerOutline·ghost, **`size`** sm(32)·md(40)·lg(48), `icon`, `trailingIcon`, `fullWidth`, **`disabled`** | Hover(채움은 밑줄, 나머지는 회색 면), Focus, Pressed, Disabled | `button-action`, `button-new-meeting`, `button-title-row`, `button-table` |
-| `IconButton` | 아이콘만 있는 버튼(뒤로, 닫기, 메뉴) | `icon`, `label`(필수), **`size`** lg(48)·md(40), `iconSize`, **`variant`** ghost·muted·outline·filled·primary·rail, **`disabled`** | Hover, Focus | `icon-button` |
-| `EnterRoomButton` | 헤더 「회의실 입장」 | **`active`**(진행 중 회의 있음), `showIcon`(모바일은 false) | 활성·비활성, Hover, Focus | `button-enter-room` |
-| `NotificationButton` | 헤더 알림 종 | `count`(0이면 숫자 없음), `expanded`, `onClick` | 알림 없음·있음 | `button-notification` |
+| `Button` | 저장·배포·취소·입장 등 글자 버튼, 헤더 「새 회의 예약」, 표 안 버튼 | **`variant`** primary·secondary·danger·live·dangerOutline·ghost, **`size`** sm(32)·md(40)·lg(48), `icon`, `trailingIcon`, `fullWidth`, **`disabled`**, `staticPreview`(누를 수 없는 정적 미리보기, 버튼 대신 글자로 표시) | Hover(채움은 밑줄, 나머지는 회색 면), Focus, Pressed, Disabled | `button-action`, `button-new-meeting`, `button-title-row`, `button-table` |
+| `IconButton` | 아이콘만 있는 버튼(뒤로, 닫기, 메뉴) | `icon`, `label`(필수), **`size`** lg(48)·md(40), `iconSize`, **`variant`** ghost·muted·outline·filled·primary·rail, **`disabled`**, `staticPreview`(누를 수 없는 정적 미리보기) | Hover, Focus | `icon-button` |
+| `EnterRoomButton` | 헤더 「회의실 입장」 | **`active`**(진행 중 회의 있음), `showIcon`(모바일은 false), `dashboard`(홈 대시보드: 아이콘 상자 없음), `staticPreview`(누를 수 없는 정적 미리보기) | 활성·비활성, Hover, Focus | `button-enter-room` |
+| `NotificationButton` | 헤더 알림 종 | `count`(0이면 숫자 없음), `expanded`, `onClick`, `icon`, `filled`, `dashboard`(홈 대시보드 표시) | 알림 없음·있음 | `button-notification` |
 | `SocialButton` | GitHub·카카오 로그인 | **`provider`** github·kakao, `logo`(브랜드 자산) | Hover, Focus | `button-social` |
 | `TextField` | 한 줄 입력 | `label`, `required`, `hint`, `error`, **`disabled`**, `readOnly`, `maxLength`(글자 수 카운터) + `<input>` props | 기본·포커스·입력됨·오류·비활성·읽기 전용 | `text-field` |
 | `Textarea` | 여러 줄 입력 | **`size`** sm(72)·md(112), `label`, `hint`, `error`, `maxLength`(글자 수 카운터, 한도에 닿으면 빨간색) + `<textarea>` props | Placeholder·Filled | `textarea` |
 | `Select` | 시작·종료 시간 등 값 고르기 | `label`, `icon`(기능 아이콘 20), `options` [{value, label, disabled}](disabled 항목은 고를 수 없음), `value`, `onChange` | Placeholder(`value`가 `''`이면 Text/Tertiary, 안내 문구는 `options` 맨 앞 `{ value: '', label }`), Focus, Disabled | `select` |
-| `SearchField` | 모든 검색칸(목록·장소·참여자·소속) | **`size`** md(40, 목록)·lg(48, 장소·참여자·소속), `onSearch`(돋보기·Enter), `onClear`(넘기면 글자가 있을 때 지우기 버튼), `showLabel`, `required`, `error` | 기본·포커스·입력됨·오류 | `search`, `search-combobox` |
+| `SearchField` | 모든 검색칸(목록·장소·참여자·소속) | **`size`** md(40, 목록)·lg(48, 장소·참여자·소속), `onSearch`(돋보기·Enter), `onClear`(넘기면 글자가 있을 때 지우기 버튼), `showLabel`, `required`, `error`, `staticPreview`(입력 없이 표시), `showClear`(정적 미리보기 지우기 아이콘) | 기본·포커스·입력됨·오류 | `search`, `search-combobox` |
 | `Toggle` | 켜기·끄기(사진 표시) | `checked`, `onChange(다음 값)`, `label` | 켜짐·꺼짐 | `toggle-photo` |
 | `ViewToggle` | 보기 전환 탭 | `options` [{value, label, icon}], `value`, `onChange` | Default·Selected | `toggle-view` |
 | `Checkbox` | 필터 체크 | `checked`, `onChange`, `label`, **`disabled`** | 선택 안 됨·선택, Hover, Focus | `checkbox-filter` |
-| `FilterChip` | 목록 필터 칩 | **`selected`**, `onClick` | 선택·선택 안 됨, Hover, Focus | `chip-filter` |
+| `FilterChip` | 목록 필터 칩 | **`selected`**, `onClick`, **`variant`** chip(알약형)·tab(홈 대시보드 필터 탭, 40px·모서리 MD), `staticPreview`(누를 수 없는 표시) | 선택·선택 안 됨, Hover, Focus | `chip-filter` |
 | `TableFilterButton` | 표 머리글 필터 | **`open`**, `label` | 기본·마우스 올림·열림 | `button-table-filter` |
 | `Pagination` | 번호 페이지 | `page`, `totalPages`, `onChange` | 현재 페이지, Hover, Focus | `pagination` |
-| `MeetingStatusBadge` | 회의 상태(예정됨·진행 중·녹음 중) | **`status`** scheduled·live·recording, `size` auto·table(100) | — | `badge-meeting-status` |
+| `MeetingStatusBadge` | 회의 상태(예정됨·진행 중·녹음 중) | **`status`** scheduled·live·recording, `size` auto·table(100), `appearance` default·home(홈 대시보드 카드 속: 예정됨 딥 민트 채움, 녹음 중 '진행 중 · 녹음 중') | — | `badge-meeting-status` |
 | `AiSummaryStatusBadge` | AI 요약 상태(대기·요약 중·완료·실패) | **`status`** waiting·summarizing·done·failed, `size` auto·table | — | `badge-minutes-status` |
-| `MinutesStatusBadge` | 회의록 상태(AI 초안·수정됨·배포됨) | **`status`** draft·edited·published, `appearance` outline(카드 속)·subtle(제목 옆 배포됨) | — | `badge-minutes-status` |
+| `MinutesStatusBadge` | 회의록 상태(AI 초안·수정됨·배포됨) | **`status`** draft·edited·published, `appearance` outline(카드 속)·subtle(제목 옆 배포됨), `showPdf`(배포됨을 '배포됨 · PDF'로, 기본 false) | — | `badge-minutes-status` |
 | `RoleBadge` | 내 역할 | **`role`** host(주최자)·attendee(참여자) | — | `badge-role` |
 | `CountBadge` | 숫자 | `count`, `max`, **`tone`** alert(빨강)·neutral(회색), `size` md·header(20) | — | `badge-count` |
 | `Avatar` | 이름 원·사진 | `name`, `src`, **`size`** 24·32·36, `tone` default·rail | — | 반복 패턴 Avatar |
@@ -65,7 +65,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 
 | 컴포넌트 | 쓰는 상황 | 주요 props | 상태 | 모양 |
 | --- | --- | --- | --- | --- |
-| `Card` | 흰 상자 | `padding` md(24)·sm(16), `interactive`(Hover 그림자), `as` | — | `card` |
+| `Card` | 흰 상자 | `padding` md(24)·sm(16), `interactive`(Hover 그림자), `strongBorder`(홈 대시보드 진행 중 카드용 진한 테두리), `noShadow`(그림자 없음, 홈 대시보드 #50 전용), `as` | — | `card` |
 | `Modal` | 폼·수정 모달 | `open`, `onClose`, `title`, **`size`** form(576)·edit(1040), `footer`, `fullScreenOnMobile` | — | `modal 공통`, `modal-form`, `modal-edit` |
 | `ConfirmDialog` | 되돌릴 수 없는 동작 확인 | `open`, `onClose`, `onConfirm`, `title`, `description`, **`tone`** danger·primary, `confirmLabel`, `children`(정보 상자, 있으면 640·없으면 440) | — | `modal-confirm`, `dialog-confirm` |
 | `Dropdown` | 검색 결과 목록 | **`type`** participant·affiliation·place, `caption`, `items`, `selectedIds`, `onSelect`, `context` page(288)·modal(224), `note` | 항목 Hover, Focus | `dropdown-search`, `dropdown-affiliation-search`, `dropdown-place-search` |
@@ -80,11 +80,11 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 
 | 컴포넌트 | 쓰는 상황 | 주요 props | 상태 | 모양 |
 | --- | --- | --- | --- | --- |
-| `MeetingRow`, `MeetingRowHeader` | 회의 목록 표의 행과 머리 행 | `title`, `onTitleClick`, `role`, `location`, `datetime`, `status`(배지 노드), `action`(버튼 노드) / `filters` | Hover, Focus | `table-meeting-list` |
+| `MeetingRow`, `MeetingRowHeader` | 회의 목록 표의 행과 머리 행. 회의명 열이 남는 폭을 맡고(최소 160px), 긴 회의명·장소·일시는 한 줄 말줄임표(글자면 `title`로 전체) | `title`, `onTitleClick`, `role`(host·attendee, 없으면 역할 칸에 「—」), `location`, `datetime`, `status`(배지 노드), `action`(버튼 노드) / `filters`(열 이름을 눌러도 그 버튼이 눌림), `sorts`(열별 aria-sort) | Hover, Focus | `table-meeting-list` |
 | `ToolbarButton` | 화상회의 주최자 툴바 | `icon`, **`state`** on·off·recording | 켜짐·꺼짐·녹음(Hover·Pressed 없음) | `toolbar-button` |
 | `AttendeeChip` | 참여자 칩 | `name`, `isHost`, `onRemove` | — | `chip-attendee` |
 | `EventSwatch` | 일정 색 고르기 | **`color`** gray·mint·sky·purple·pink·amber, **`selected`**, `label`, `onClick` | 기본·선택, Hover, Focus | `swatch-event` |
-| `CalendarDay` | 캘린더 날짜 한 칸 | **`variant`** mini·month·monthCompact, `day`, **`today`**, **`sunday`**, **`outside`**, **`disabled`**, `label`, `onClick`, `children`(일정) | Default·Hover·Focus·Disabled·Sunday·Outside Month | `calendar` |
+| `CalendarDay` | 캘린더 날짜 한 칸 | **`variant`** mini·month·monthCompact, `day`, **`today`**, **`sunday`**, **`outside`**, **`disabled`**, `label`, `onClick`, `children`(일정), `dashboard`(홈 대시보드 미니 달력: 56px 칸·34px 오늘 원·6px 일정 점 자리), `eventDot`(일정 점 채우기) | Default·Hover·Focus·Disabled·Sunday·Outside Month | `calendar` |
 | `CalendarEvent` | 캘린더 칸 안의 일정 | **`variant`** month·compact, **`status`** scheduled·live·ended, `color`, `title`, `time`, `onClick` | 예정·진행·종료 | `calendar`, `event-dot` |
 | `MapMarker` | 지도 핀 | **`selected`**, `label` | 기본·선택 | `map-marker` |
 | `MapZoom` | 지도 확대·축소 | `onZoomIn`, `onZoomOut` | Hover, Focus | `map-zoom` |
@@ -96,9 +96,9 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 
 | 컴포넌트 | 쓰는 상황 | 주요 props | 상태 | 모양 |
 | --- | --- | --- | --- | --- |
-| `Header` | 위쪽 헤더 | `hasLiveMeeting`, `onEnterRoom`, `onNewMeeting`, `notificationCount`, `notificationOpen`, `onNotificationClick`, `notificationPanel`, `sidebarCollapsed`, `onMenuClick`, `compact`(모바일 56) | 회의 있음·없음 × 알림 있음·없음 | `header` |
-| `Sidebar`, `SidebarItem` | 왼쪽 메뉴 | `items` [{key, label, icon, children}], `activeKey`, `onNavigate`, `user`, `showPhoto`, `onProfileClick`, `onToggle` / `label`, `icon`, `active`, `sub` | 기본·선택·Hover·Focus, 프로필=이름·사진 | `sidebar` |
-| `PageHeader` | 화면 제목 줄 | `title`, `description`, `onBack`, `badges`, `meta`, `actions`, `compact`, `width` md·lg·xl(1024·1216·1392) | Desktop·Compact | `title-row` |
+| `Header` | 위쪽 헤더 | `hasLiveMeeting`, `onEnterRoom`, `onNewMeeting`, `notificationCount`, `notificationOpen`, `onNotificationClick`, `notificationPanel`, `sidebarCollapsed`, `onMenuClick`, `compact`(모바일 56), `dashboard`(홈 대시보드: 입장·새 회의 사이 구분선, 버튼 간격 20, 알림 종 notifications_active) | 회의 있음·없음 × 알림 있음·없음 | `header` |
+| `Sidebar`, `SidebarItem` | 왼쪽 메뉴 | `items` [{key, label, icon, children}], `activeKey`, `onNavigate`, `user`, `showPhoto`, `onProfileClick`, `onToggle`, `dashboard`(홈 대시보드: 브랜드 아래 구분선·간격 8·하위 메뉴 들여쓰기 32·프로필 여백 8·상위 메뉴 선택 배경 없음) / `label`, `icon`, `active`, `sub`, `dashboard`(하위 메뉴 들여쓰기) | 기본·선택·Hover·Focus, 프로필=이름·사진 | `sidebar` |
+| `PageHeader` | 화면 제목 줄 | `title`, `description`, `onBack`, `badges`, `meta`, `actions`, `compact`, `width` md·lg·xl(1024·1216·1392), `inline`(홈 대시보드용: 흰 바·아래 선·최대 너비·안쪽 여백 없음, 설명 글자 Text/Primary) | Desktop·Compact | `title-row` |
 | `Footer` | 아래쪽 푸터 | `links` [{label, href}], `copyright` | — | `footer` |
 
 - 레이아웃(`src/app/layouts/WorkspaceLayout`)이 `Sidebar`·`Header`·`Footer`를 조합하고, 회의·알림 데이터를 받아 props로 넘긴다. 지금 WorkspaceLayout(#29)은 이 컴포넌트를 쓰지 않는다. 차이는 [`docs/design-review-components-2026-12-14.md`](../../../docs/design-review-components-2026-12-14.md) 4절에 있다.
