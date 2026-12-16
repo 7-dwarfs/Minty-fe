@@ -175,7 +175,8 @@ function MinutesCard({ card }) {
             <div className={styles.cardHeader}>
               {card.badge?.kind === 'minutes' && <MinutesStatusBadge status={card.badge.status} showPdf={card.showPdf} />}
               {card.badge?.kind === 'summary' && <AiSummaryStatusBadge status={card.badge.status} />}
-              {!card.badge && <span />}
+              {/* 회의록·AI 요약 상태가 없는 종료 카드만 종료됨(회색)으로 배지 자리를 채운다 */}
+              {!card.badge && <MeetingStatusBadge status="ended" appearance="home" />}
               <span className={styles.cardTime}>{card.date}</span>
             </div>
             <h3 className={styles.cardTitle}>{card.title}</h3>

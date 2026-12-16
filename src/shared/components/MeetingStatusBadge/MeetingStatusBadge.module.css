@@ -30,6 +30,12 @@
   color: var(--text-on-primary);
 }
 
+/* 종료됨: 회색 면 + 보조 글자(DESIGN.md에 아직 없음 · 확인 필요) */
+.ended {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
 /* 홈 대시보드 카드 속 배지(Figma 홈 기본 화면): 높이 가변(위아래 4), 14px Medium. 예정됨은 딥 민트 채움 */
 .home {
   height: auto;
