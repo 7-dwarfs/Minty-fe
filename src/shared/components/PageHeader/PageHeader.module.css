@@ -71,6 +71,26 @@
   gap: var(--space-8);
 }
 
+/* Inline(홈 대시보드): 본문 안에 넣어 흰 바·아래 선·최대 너비·안쪽 여백을 뺀다. 제목과 설명 사이는 8 */
+.inline {
+  border-bottom: none;
+  background-color: transparent;
+}
+
+.inline .inner {
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}
+
+.inline .main {
+  gap: var(--space-8);
+}
+
+.inline .description {
+  color: var(--text-primary);
+}
+
 /* Compact: 제목 H2, ← 버튼은 제목 앞(바깥 여백이 없어서) */
 .compact .title {
   font: var(--font-typography-heading-h2);

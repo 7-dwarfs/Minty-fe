@@ -20,6 +20,11 @@
   background-color: var(--bg-subtle);
 }
 
+/* 홈 대시보드 헤더: Figma 홈 기본 화면의 알림 종은 Neutral/900이다 */
+.dashboard {
+  color: var(--text-primary);
+}
+
 .button:focus-visible {
   outline: none;
   box-shadow: var(--elevation-focus-ring);

@@ -6,6 +6,7 @@ import styles from './SearchField.module.css'
 // 돋보기를 누르거나 Enter를 누르면 onSearch(검색어)를 부른다. 글자를 칠 때마다 검색하지 않는다.
 // size: 'md'(40px, 목록·대시보드) · 'lg'(48px, 장소·참여자·소속)
 // showLabel: 소속 검색처럼 라벨을 화면에 보일 때 true. error: 칸 아래 오류 문구
+// staticPreview: 입력·제출 없이 보여 주는 미리보기(홈 대시보드). value를 placeholder처럼 보이고, showClear면 지우기 아이콘도 보인다.
 export default function SearchField({
   label = '검색',
   showLabel = false,
@@ -16,6 +17,8 @@ export default function SearchField({
   onSearch,
   size = 'md',
   error,
+  staticPreview = false,
+  showClear = false,
 }) {
   const id = useId()
   const errorId = `${id}-error`
@@ -23,6 +26,24 @@ export default function SearchField({
   function handleSubmit(event) {
     event.preventDefault()
     onSearch?.(value)
+  }
+
+  if (staticPreview) {
+    return (
+      <div className={styles.field}>
+        <div className={[styles.box, styles[size], styles.staticBox].join(' ')}>
+          <span className={styles.staticIcon} aria-hidden="true">
+            <Icon name="search" size={20} />
+          </span>
+          <span className={styles.staticValue}>{value}</span>
+          {showClear && (
+            <span className={styles.staticIcon} aria-hidden="true">
+              <Icon name="close" size={20} />
+            </span>
+          )}
+        </div>
+      </div>
+    )
   }
 
   return (

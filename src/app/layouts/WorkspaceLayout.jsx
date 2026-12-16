@@ -1,4 +1,8 @@
+import { useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
+import { sampleProfile } from '@/features/profile/sampleProfile';
+import useMyLiveMeeting from '@/features/meeting/hooks/useMyLiveMeeting.js';
+import { meetingRoomPath } from '@/routes.js';
 import Footer from '@/shared/components/Footer';
 import Header from '@/shared/components/Header';
 import Sidebar from '@/shared/components/Sidebar';
@@ -26,9 +30,6 @@ const SIDEBAR_PATHS = {
   calendar: '/calendar',
 };
 
-// 로그인 사용자 연동(F-001) 전까지 쓰는 고정 값
-const USER = { name: '김서연' };
-
 // 회의 상세·회의록도 전체 회의 목록에 속한 화면으로 본다. 내 프로필은 선택할 메뉴가 없다.
 function getActiveKey(pathname) {
   if (pathname === '/') return 'dashboard';
@@ -44,30 +45,60 @@ function useContentInset() {
   return matches.some((match) => match.handle?.contentInset === 'wide') ? 'wide' : 'default';
 }
 
+// 홈 대시보드(F-003-005) 전용: 라우트 handle에 dashboard: true가 있으면 헤더·사이드바의 홈 표시를 켠다.
+function useDashboard() {
+  const matches = useMatches();
+  return matches.some((match) => match.handle?.dashboard === true);
+}
+
 export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const contentInset = useContentInset();
+  const [profile, setProfile] = useState(sampleProfile);
+  const [photoPreview, setPhotoPreview] = useState();
+  const showPhoto = photoPreview ?? profile.showPhoto;
+  const isDashboard = useDashboard();
+  // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
+  const liveMeeting = useMyLiveMeeting(pathname);
 
   return (
     <div className={styles.shell}>
       <div className={styles.sidebar}>
-        {/* 사이드바 접기·펼치기(onToggle)와 사용자 사진은 이번 범위 밖이다. */}
         <Sidebar
           items={SIDEBAR_ITEMS}
           activeKey={getActiveKey(pathname)}
           onNavigate={(key) => navigate(SIDEBAR_PATHS[key])}
-          user={USER}
+          user={profile}
+          showPhoto={showPhoto}
           onProfileClick={() => navigate('/profile')}
+          dashboard={isDashboard}
         />
       </div>
       <div className={styles.column}>
-        {/* 진행 중인 회의(회의실 입장)와 알림 숫자·드롭다운(F-002-003)은 각 기능 이슈에서 연결한다. */}
-        <Header onNewMeeting={() => navigate('/meetings/new')} />
-        <main className={contentInset === 'wide' ? `${styles.main} ${styles.mainWide}` : styles.main}>
-          <Outlet />
+        {/* 알림 숫자·드롭다운(F-002-003)은 그 기능 이슈에서 연결한다.
+            홈 대시보드(F-003-005)는 데모 표시(notificationCount=3, 활성 회의실)만 켠다.
+            진행 중인 회의가 실제로 있으면 홈에서도 회의실 입장 클릭이 그 회의실로 바로 간다. */}
+        <Header
+          dashboard={isDashboard}
+          notificationCount={isDashboard ? 3 : 0}
+          hasLiveMeeting={isDashboard || Boolean(liveMeeting)}
+          onEnterRoom={liveMeeting ? () => navigate(meetingRoomPath(liveMeeting.meetingId)) : undefined}
+          onNewMeeting={() => navigate('/meetings/new')}
+        />
+        {/* 홈 대시보드(F-003-005)는 본문 위쪽 여백 32px만 홈 전용으로 맞춘다(Figma 홈 기준). 홈 푸터는 저작권만 표시한다. */}
+        <main
+          className={[
+            styles.main,
+            contentInset === 'wide' && styles.mainWide,
+            isDashboard && styles.mainDashboard,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <Outlet context={{ profile, setProfile, showPhoto, setPhotoPreview }} />
         </main>
-        <Footer />
+        <Footer links={isDashboard ? [] : undefined} />
       </div>
     </div>
   );
