@@ -80,6 +80,25 @@
   gap: var(--space-32);
 }
 
+.fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.status {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}
+
+.submitError {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--status-danger);
+}
+
 /* 날짜 · 시작 시간 - 종료 시간, 사이 12 */
 .dateTime {
   display: flex;

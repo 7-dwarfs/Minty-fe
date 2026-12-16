@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import AttendeeChip from '@/shared/components/AttendeeChip';
 import Button from '@/shared/components/Button';
@@ -15,12 +15,13 @@ import ReservationPreview from '../components/ReservationPreview.jsx';
 import RoomSelect from '../components/RoomSelect.jsx';
 import SelectedPlaceCard from '../components/SelectedPlaceCard.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
+import { createReservation, getReservationHost } from '../api/reservationApi.js';
 import { toDateKey } from '../utils/calendar.js';
-import { END_TIMES, START_TIMES } from '../utils/reservation.js';
+import { buildReservationRequest, END_TIMES, START_TIMES } from '../utils/reservation.js';
 import styles from './MeetingReservationPage.module.css';
 
-// 로그인 사용자 연동(F-001) 전까지 쓰는 고정 값. 예약하는 사람이 주최자다.
-const HOST = { id: 'me', name: '김서연' };
+// 사용자 조회가 끝나면 실제 주최자 정보로 교체한다.
+const PENDING_HOST = { id: 'me', name: '주최자' };
 
 // Figma 모바일(390) 화면: 767 이하. 카드 안쪽 16, 하단 버튼 전체 너비
 const MOBILE_QUERY = '(max-width: 767px)';
@@ -47,7 +48,7 @@ const INITIAL_FORM = {
   date: '',
   startTime: '',
   endTime: '',
-  attendees: [HOST],
+  attendees: [PENDING_HOST],
   meetingType: 'internal',
   room: null,
   place: null,
@@ -83,19 +84,23 @@ function isUntouched(form) {
   );
 }
 
-function validateReservation(form) {
+function validateReservation(form, hostId) {
   const errors = {};
 
   if (form.title.trim() === '') errors.title = '회의명을 입력해 주세요.';
+  else if (form.title.trim().length > 100) errors.title = '회의명은 100자 이내로 입력해 주세요.';
 
   if (!form.date || !form.startTime || !form.endTime) {
     errors.dateTime = '회의 일시를 선택해 주세요.';
   } else {
     const timeOrderError = getTimeOrderError(form.startTime, form.endTime);
     if (timeOrderError) errors.dateTime = timeOrderError;
+    else if (new Date(`${form.date}T${form.startTime}:00`) <= new Date()) {
+      errors.dateTime = '회의 시작 시간은 현재 시간 이후로 설정해 주세요.';
+    }
   }
 
-  if (!form.attendees.some((attendee) => attendee.id !== HOST.id)) {
+  if (!form.attendees.some((attendee) => attendee.id !== hostId)) {
     errors.attendees = '참여자를 선택해 주세요.';
   }
 
@@ -126,11 +131,44 @@ export default function MeetingReservationPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL_FORM);
   const [validationAttempted, setValidationAttempted] = useState(false);
+  const [host, setHost] = useState(null);
+  const [hostError, setHostError] = useState('');
+  const [hostRetry, setHostRetry] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const submittingRef = useRef(false);
+  const mountedRef = useRef(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
-  const validationErrors = validationAttempted ? validateReservation(form) : {};
+  const hostId = host?.id ?? PENDING_HOST.id;
+
+  const validationErrors = validationAttempted ? validateReservation(form, hostId) : {};
   const isAttendeesFull = form.attendees.length >= MAX_ATTENDEES;
 
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getReservationHost()
+      .then((member) => {
+        if (!active) return;
+        setHost(member);
+        setForm((previous) => ({
+          ...previous,
+          attendees: [member, ...previous.attendees.filter((attendee) =>
+            attendee.id !== PENDING_HOST.id && attendee.id !== member.id)],
+        }));
+      })
+      .catch(() => {
+        if (active) setHostError('주최자 정보를 불러오지 못했습니다. 다시 시도해 주세요.');
+      });
+    return () => { active = false; };
+  }, [hostRetry]);
+
   function updateForm(key, value) {
+    setSubmitError('');
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
@@ -146,7 +184,7 @@ export default function MeetingReservationPage() {
 
   function addAttendee(attendee) {
     setForm((previous) =>
-      previous.attendees.length >= MAX_ATTENDEES
+      previous.attendees.length >= MAX_ATTENDEES || previous.attendees.some((item) => item.id === attendee.id)
         ? previous
         : { ...previous, attendees: [...previous.attendees, attendee] },
     );
@@ -156,14 +194,36 @@ export default function MeetingReservationPage() {
   function removeAttendee(id) {
     setForm((previous) => ({
       ...previous,
-      attendees: previous.attendees.filter((attendee) => attendee.id === HOST.id || attendee.id !== id),
+      attendees: previous.attendees.filter((attendee) => attendee.id === hostId || attendee.id !== id),
     }));
   }
 
   // 참여자 검색칸(공통 SearchField)이 안에 <form>을 쓰므로 화면 전체를 <form>으로 감싸지 않고,
-  // 「회의 예약하기」 버튼이 직접 검증한다. 예약 요청은 #11에서 붙인다.
-  function handleSubmit() {
+  // 「회의 예약하기」 버튼이 검증하고 요청한다. ref로 같은 렌더 안의 연속 클릭도 막는다.
+  async function handleSubmit() {
+    if (submittingRef.current || !host) return;
     setValidationAttempted(true);
+    setSubmitError('');
+    if (Object.keys(validateReservation(form, hostId)).length > 0) return;
+
+    const submittedForm = form;
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    try {
+      const meeting = await createReservation(buildReservationRequest(submittedForm, hostId));
+      if (!mountedRef.current) return;
+      navigate('/meetings/reservation-complete', {
+        replace: true,
+        state: { reservation: { meeting, attendees: submittedForm.attendees, hostId } },
+      });
+    } catch (error) {
+      if (!mountedRef.current) return;
+      const reason = error.response?.data?.data?.reason;
+      setSubmitError(reason || '회의를 예약하지 못했습니다. 입력 내용과 회의 목록을 확인한 뒤 다시 시도해 주세요.');
+    } finally {
+      submittingRef.current = false;
+      if (mountedRef.current) setIsSubmitting(false);
+    }
   }
 
   return (
@@ -183,7 +243,17 @@ export default function MeetingReservationPage() {
 
       <div className={styles.formColumn}>
         <Card padding={isMobile ? 'sm' : 'md'}>
-          <div className={styles.form}>
+          <fieldset className={[styles.form, styles.fields].join(' ')} disabled={isSubmitting} aria-busy={isSubmitting}>
+            {!host && !hostError && <p className={styles.status} role="status">주최자 정보를 불러오는 중입니다.</p>}
+            {hostError && (
+              <div className={styles.submitError} role="alert">
+                <p>{hostError}</p>
+                <Button variant="secondary" onClick={() => {
+                  setHostError('');
+                  setHostRetry((previous) => previous + 1);
+                }}>다시 불러오기</Button>
+              </div>
+            )}
             <TextField
               label="회의명"
               required
@@ -240,7 +310,7 @@ export default function MeetingReservationPage() {
               />
               <ul className={styles.attendees}>
                 {form.attendees.map((attendee) => {
-                  const isHost = attendee.id === HOST.id;
+                  const isHost = attendee.id === hostId;
                   return (
                     <li key={attendee.id}>
                       <AttendeeChip
@@ -319,25 +389,26 @@ export default function MeetingReservationPage() {
               error={getAgendaError(form.agenda)}
             />
 
+            {submitError && <p className={styles.submitError} role="alert">{submitError}</p>}
             <div className={styles.actions}>
               <p className={styles.saveNotice}>저장하면 캘린더에 일정이 등록됩니다.</p>
               <Button variant="secondary" size="lg" fullWidth={isMobile} onClick={() => navigate(-1)}>
                 취소
               </Button>
-              <Button size="lg" fullWidth={isMobile} disabled={isUntouched(form)} onClick={handleSubmit}>
-                회의 예약하기
+              <Button size="lg" fullWidth={isMobile} disabled={isUntouched(form) || !host || isSubmitting} onClick={handleSubmit}>
+                {isSubmitting ? '예약 중…' : '회의 예약하기'}
               </Button>
             </div>
-          </div>
+          </fieldset>
         </Card>
       </div>
 
       <aside className={styles.previewColumn} aria-label="실시간 미리보기">
         <ReservationPreview
           form={form}
-          hostId={HOST.id}
+          hostId={hostId}
           isEmpty={isUntouched(form)}
-          inviteeCount={form.attendees.filter((attendee) => attendee.id !== HOST.id).length}
+          inviteeCount={form.attendees.filter((attendee) => attendee.id !== hostId).length}
           compact={isMobile}
         />
       </aside>
