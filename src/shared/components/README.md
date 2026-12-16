@@ -42,7 +42,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | `SocialButton` | GitHub·카카오 로그인 | **`provider`** github·kakao, `logo`(브랜드 자산) | Hover, Focus | `button-social` |
 | `TextField` | 한 줄 입력 | `label`, `required`, `hint`, `error`, **`disabled`**, `readOnly`, `maxLength`(글자 수 카운터) + `<input>` props | 기본·포커스·입력됨·오류·비활성·읽기 전용 | `text-field` |
 | `Textarea` | 여러 줄 입력 | **`size`** sm(72)·md(112), `label`, `hint`, `error`, `maxLength`(글자 수 카운터) + `<textarea>` props | Placeholder·Filled | `textarea` |
-| `Select` | 시작·종료 시간 등 값 고르기 | `label`, `icon`(기능 아이콘 20), `options` [{value, label}], `value`, `onChange` | Placeholder(`value`가 `''`이면 Text/Tertiary, 안내 문구는 `options` 맨 앞 `{ value: '', label }`), Focus, Disabled | `select` |
+| `Select` | 시작·종료 시간 등 값 고르기 | `label`, `icon`(기능 아이콘 20), `options` [{value, label, disabled}](disabled 항목은 고를 수 없음), `value`, `onChange` | Placeholder(`value`가 `''`이면 Text/Tertiary, 안내 문구는 `options` 맨 앞 `{ value: '', label }`), Focus, Disabled | `select` |
 | `SearchField` | 모든 검색칸(목록·장소·참여자·소속) | **`size`** md(40, 목록)·lg(48, 장소·참여자·소속), `onSearch`(돋보기·Enter), `onClear`(넘기면 글자가 있을 때 지우기 버튼), `showLabel`, `required`, `error` | 기본·포커스·입력됨·오류 | `search`, `search-combobox` |
 | `Toggle` | 켜기·끄기(사진 표시) | `checked`, `onChange(다음 값)`, `label` | 켜짐·꺼짐 | `toggle-photo` |
 | `ViewToggle` | 보기 전환 탭 | `options` [{value, label, icon}], `value`, `onChange` | Default·Selected | `toggle-view` |
