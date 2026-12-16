@@ -34,7 +34,7 @@ const INITIAL_FORM = {
   endTime: '',
   attendees: [HOST],
   meetingType: 'internal',
-  roomId: '',
+  room: null,
   place: null,
   placeDetail: '',
   agenda: '',
@@ -51,7 +51,8 @@ const AGENDA_MAX_LENGTH = 1000;
 const MAX_ATTENDEES = 15;
 const ATTENDEES_FULL_MESSAGE = `주최자를 포함해 최대 ${MAX_ATTENDEES}명까지 초대할 수 있어요.`;
 
-// 처음 상태에서 아무것도 바꾸지 않았는지. Figma는 빈 폼에서만 「회의 예약하기」를 비활성으로 둔다.
+// 처음 상태에서 아무것도 바꾸지 않았는지. Figma는 빈 폼에서만 「회의 예약하기」를 비활성으로 두고,
+// 실시간 미리보기도 이때만 빈 안내를 보여 준다.
 function isUntouched(form) {
   return (
     form.title === '' &&
@@ -60,7 +61,7 @@ function isUntouched(form) {
     form.endTime === '' &&
     form.attendees.length === 1 &&
     form.meetingType === 'internal' &&
-    form.roomId === '' &&
+    form.room === null &&
     form.place === null &&
     form.placeDetail === '' &&
     form.agenda === ''
@@ -82,7 +83,7 @@ function validateReservation(form) {
     errors.attendees = '참여자를 선택해 주세요.';
   }
 
-  const hasLocation = form.meetingType === 'internal' ? Boolean(form.roomId) : Boolean(form.place);
+  const hasLocation = form.meetingType === 'internal' ? Boolean(form.room) : Boolean(form.place);
   if (!hasLocation) {
     errors.location = '회의 장소를 선택해 주세요.';
   }
@@ -231,8 +232,8 @@ export default function MeetingReservationPage() {
                 <FormField label="회의실" required error={validationErrors.location}>
                   {(labelId) => (
                     <RoomSelect
-                      value={form.roomId}
-                      onChange={(roomId) => updateForm('roomId', roomId)}
+                      value={form.room?.id}
+                      onChange={(room) => updateForm('room', room)}
                       labelledBy={labelId}
                     />
                   )}
@@ -297,6 +298,9 @@ export default function MeetingReservationPage() {
 
       <aside className={styles.previewColumn} aria-label="실시간 미리보기">
         <ReservationPreview
+          form={form}
+          hostId={HOST.id}
+          isEmpty={isUntouched(form)}
           inviteeCount={form.attendees.filter((attendee) => attendee.id !== HOST.id).length}
           compact={isMobile}
         />

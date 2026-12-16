@@ -7,7 +7,7 @@ import styles from './RoomSelect.module.css';
 // 그릴 수 없어 공통 Select 대신 이 화면에서 따로 만든다(카탈로그 6절).
 // 버튼을 누르면 아래에 목록이 열리고, 회의실을 누르면 고르고 닫는다. 사용 중인 회의실은 누를 수 없다.
 // 항목은 버튼이라 키보드는 Tab으로 옮기고 Enter로 고른다. Esc를 누르거나 바깥을 누르면 닫는다.
-// value: 고른 회의실 id · onChange(id): 회의실을 고르면 알린다 · labelledBy: 라벨 id
+// value: 고른 회의실 id · onChange(room): 고른 회의실({ id, name, capacity, available })을 알린다 · labelledBy: 라벨 id
 export default function RoomSelect({ value, onChange, labelledBy }) {
   const [rooms, setRooms] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -49,7 +49,7 @@ export default function RoomSelect({ value, onChange, labelledBy }) {
   }, [isOpen]);
 
   function handleSelect(room) {
-    onChange(room.id);
+    onChange(room);
     setIsOpen(false);
     triggerRef.current?.focus();
   }
