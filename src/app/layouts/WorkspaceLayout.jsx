@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
+import { sampleProfile } from '@/features/profile/sampleProfile';
 import useMyLiveMeeting from '@/features/meeting/hooks/useMyLiveMeeting.js';
 import { meetingRoomPath } from '@/routes.js';
 import Footer from '@/shared/components/Footer';
@@ -28,9 +30,6 @@ const SIDEBAR_PATHS = {
   calendar: '/calendar',
 };
 
-// 로그인 사용자 연동(F-001) 전까지 쓰는 고정 값
-const USER = { name: '김서연' };
-
 // 회의 상세·회의록도 전체 회의 목록에 속한 화면으로 본다. 내 프로필은 선택할 메뉴가 없다.
 function getActiveKey(pathname) {
   if (pathname === '/') return 'dashboard';
@@ -56,6 +55,9 @@ export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const contentInset = useContentInset();
+  const [profile, setProfile] = useState(sampleProfile);
+  const [photoPreview, setPhotoPreview] = useState();
+  const showPhoto = photoPreview ?? profile.showPhoto;
   const isDashboard = useDashboard();
   // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
   const liveMeeting = useMyLiveMeeting(pathname);
@@ -63,12 +65,12 @@ export default function WorkspaceLayout() {
   return (
     <div className={styles.shell}>
       <div className={styles.sidebar}>
-        {/* 사이드바 접기·펼치기(onToggle)와 사용자 사진은 이번 범위 밖이다. */}
         <Sidebar
           items={SIDEBAR_ITEMS}
           activeKey={getActiveKey(pathname)}
           onNavigate={(key) => navigate(SIDEBAR_PATHS[key])}
-          user={USER}
+          user={profile}
+          showPhoto={showPhoto}
           onProfileClick={() => navigate('/profile')}
           dashboard={isDashboard}
         />
@@ -94,7 +96,7 @@ export default function WorkspaceLayout() {
             .filter(Boolean)
             .join(' ')}
         >
-          <Outlet />
+          <Outlet context={{ profile, setProfile, showPhoto, setPhotoPreview }} />
         </main>
         <Footer links={isDashboard ? [] : undefined} />
       </div>

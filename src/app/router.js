@@ -10,6 +10,7 @@ import MinutesExamples from '../pages/MeetingMinutesPage/MinutesExamples.jsx';
 import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
+import ProfilePage from '@/features/profile/pages/ProfilePage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
 import DashboardPage from '@/features/meeting/pages/DashboardPage.jsx';
 import MeetingListPage from '@/features/meeting/MeetingListPage.jsx';
@@ -88,7 +89,7 @@ export const router = createBrowserRouter([
           {
             path: 'profile',
             handle: { contentInset: 'wide' },
-            element: placeholder('F-001-006', '내 프로필', 'F-001-006 내 프로필 화면입니다.'),
+            element: routeElement(ProfilePage),
           },
         ],
       },
