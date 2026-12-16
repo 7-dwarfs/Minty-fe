@@ -90,8 +90,9 @@ function validateReservation(form) {
 
   if (!form.date || !form.startTime || !form.endTime) {
     errors.dateTime = '회의 일시를 선택해 주세요.';
-  } else if (form.endTime <= form.startTime) {
-    errors.dateTime = '종료 시간은 시작 시간 이후로 설정해 주세요.';
+  } else {
+    const timeOrderError = getTimeOrderError(form.startTime, form.endTime);
+    if (timeOrderError) errors.dateTime = timeOrderError;
   }
 
   if (!form.attendees.some((attendee) => attendee.id !== HOST.id)) {
@@ -107,6 +108,12 @@ function validateReservation(form) {
   if (agendaError) errors.agenda = agendaError;
 
   return errors;
+}
+
+// 시간 순서 오류. 빠진 값이 아니라 틀린 값이라 「회의 예약하기」를 누르기 전에도 두 시간을 고른 순간 바로 보여 준다.
+function getTimeOrderError(startTime, endTime) {
+  if (!startTime || !endTime) return undefined;
+  return endTime <= startTime ? '종료 시간은 시작 시간 이후로 설정해 주세요.' : undefined;
 }
 
 // 회의 내용 글자 수 오류. maxLength로 입력을 막지만 한글을 조합하는 중에는 한도를 넘어 들어갈 수 있다.
@@ -186,7 +193,11 @@ export default function MeetingReservationPage() {
               error={validationErrors.title}
             />
 
-            <FormField label="일시" required error={validationErrors.dateTime}>
+            <FormField
+              label="일시"
+              required
+              error={validationErrors.dateTime ?? getTimeOrderError(form.startTime, form.endTime)}
+            >
               <div className={styles.dateTime}>
                 <DateField value={form.date} onChange={changeDate} />
                 <div className={styles.time}>
