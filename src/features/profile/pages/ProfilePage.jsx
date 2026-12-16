@@ -20,6 +20,17 @@ const basicFields = [
   { key: 'phone', label: '전화번호', placeholder: '하이픈(-) 없이 숫자만 입력해 주세요', type: 'tel' },
   { key: 'email', label: '이메일', placeholder: '이메일을 입력해 주세요', type: 'email' },
 ];
+const WITHDRAWAL_FAILURE_TYPES = new Set([
+  'MINTY_WITHDRAWAL_INVALID_STATE',
+  'OAUTH_CANCELLED',
+  'GITHUB_ACCOUNT_MISMATCH',
+  'REVOCATION_FAILED',
+  'WITHDRAWAL_FAILED',
+  'OAUTH_FAILED',
+]);
+const WITHDRAWAL_MESSAGE_ORIGIN = new URL(
+  import.meta.env.VITE_OAUTH_BASE_URL || 'http://localhost:8080',
+).origin;
 
 function optionalLabel(label) {
   return <>{label} <span className={styles.optional}>(선택)</span></>;
@@ -45,6 +56,10 @@ export default function ProfilePage() {
   const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawalError, setWithdrawalError] = useState('');
   const withdrawalInFlight = useRef(false);
+  const withdrawalPopup = useRef(null);
+  const withdrawalCloseTimer = useRef(null);
+  const withdrawalPendingUntil = useRef(0);
+  const withdrawalStatusChecking = useRef(false);
   const [departmentOptions, setDepartmentOptions] = useState(null);
   const [departmentSearching, setDepartmentSearching] = useState(false);
   const [departmentOpen, setDepartmentOpen] = useState(false);
@@ -87,6 +102,71 @@ export default function ProfilePage() {
 
   // 편집 중 다른 메뉴로 이동하면 저장하지 않은 사진 표시 설정을 되돌린다.
   useEffect(() => () => setPhotoPreview(undefined), [setPhotoPreview]);
+
+  useEffect(() => {
+    function finishWithdrawal(message, success = false, keepChecking = false) {
+      withdrawalInFlight.current = false;
+      setWithdrawing(false);
+      setWithdrawalOpen(false);
+      withdrawalPopup.current = null;
+      if (!keepChecking) withdrawalPendingUntil.current = 0;
+      if (withdrawalCloseTimer.current !== null) {
+        window.clearTimeout(withdrawalCloseTimer.current);
+        withdrawalCloseTimer.current = null;
+      }
+      if (success) {
+        clearSession();
+        navigate('/login', { replace: true });
+      } else {
+        setWithdrawalError(message);
+      }
+    }
+
+    function receiveWithdrawalMessage(event) {
+      if (event.origin !== WITHDRAWAL_MESSAGE_ORIGIN || event.source !== withdrawalPopup.current) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      if (data.type === 'MINTY_WITHDRAWAL_SUCCESS') {
+        finishWithdrawal('', true);
+      } else if (WITHDRAWAL_FAILURE_TYPES.has(data.type)) {
+        finishWithdrawal('회원 탈퇴를 완료하지 못했습니다. 다시 시도해 주세요.');
+      }
+    }
+
+    const closeInterval = window.setInterval(() => {
+      const popup = withdrawalPopup.current;
+      if (!popup?.closed || withdrawalCloseTimer.current !== null) return;
+      withdrawalCloseTimer.current = window.setTimeout(() => {
+        withdrawalCloseTimer.current = null;
+        if (withdrawalPopup.current === popup && popup.closed) {
+          finishWithdrawal('재인증 창이 닫혀 회원 탈퇴가 완료되지 않았습니다.', false, true);
+        }
+      }, 500);
+    }, 250);
+
+    // 팝업 메시지나 닫힘 감지가 실제 탈퇴 처리보다 먼저 끝나는 경우를 확인한다.
+    const statusInterval = window.setInterval(async () => {
+      if (withdrawalPendingUntil.current <= Date.now() || withdrawalStatusChecking.current) return;
+      withdrawalStatusChecking.current = true;
+      try {
+        await getProfile();
+      } catch (error) {
+        if (error.status === 401 && error.response?.data?.data?.code === 'UNAUTHORIZED') {
+          finishWithdrawal('', true);
+        }
+      } finally {
+        withdrawalStatusChecking.current = false;
+      }
+    }, 2000);
+
+    window.addEventListener('message', receiveWithdrawalMessage);
+    return () => {
+      window.removeEventListener('message', receiveWithdrawalMessage);
+      window.clearInterval(closeInterval);
+      window.clearInterval(statusInterval);
+      if (withdrawalCloseTimer.current !== null) window.clearTimeout(withdrawalCloseTimer.current);
+    };
+  }, [clearSession, navigate]);
 
   function update(key, value) {
     setDraft(current => ({ ...current, [key]: value }));
@@ -241,19 +321,42 @@ export default function ProfilePage() {
 
   async function handleWithdrawal() {
     if (withdrawalInFlight.current) return;
+    const width = Math.min(600, window.screen.availWidth);
+    const height = Math.min(700, window.screen.availHeight);
+    const left = Math.max(0, window.screenX + (window.outerWidth - width) / 2);
+    const top = Math.max(0, window.screenY + (window.outerHeight - height) / 2);
+    const features = `popup=yes,width=${width},height=${height},left=${Math.round(left)},top=${Math.round(top)}`;
+    const popup = window.open('', 'minty-github-withdrawal', features);
+    if (!popup) {
+      setWithdrawalError('팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 시도해 주세요.');
+      setWithdrawalOpen(false);
+      return;
+    }
+    withdrawalPopup.current = popup;
     withdrawalInFlight.current = true;
     setWithdrawing(true);
     setWithdrawalError('');
     try {
-      await requestAccountWithdrawal();
-      clearSession();
-      navigate('/login', { replace: true });
+      const authorizationUrl = await requestAccountWithdrawal();
+      withdrawalPendingUntil.current = Date.now() + 300000;
+      if (popup.closed) {
+        withdrawalPopup.current = null;
+        setWithdrawalError('재인증 창이 닫혀 회원 탈퇴가 완료되지 않았습니다.');
+        setWithdrawalOpen(false);
+        return;
+      }
+      popup.location.replace(authorizationUrl);
+      popup.focus();
     } catch {
+      popup.close();
+      withdrawalPopup.current = null;
       setWithdrawalError('회원 탈퇴를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.');
       setWithdrawalOpen(false);
     } finally {
-      withdrawalInFlight.current = false;
-      setWithdrawing(false);
+      if (withdrawalPopup.current !== popup) {
+        withdrawalInFlight.current = false;
+        setWithdrawing(false);
+      }
     }
   }
 

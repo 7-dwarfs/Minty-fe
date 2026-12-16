@@ -24,7 +24,12 @@ export async function updateProfile(changes) {
 }
 
 export async function requestAccountWithdrawal() {
-  await apiClient.delete('/users/me');
+  const response = await apiClient.post('/auth/withdrawal/github');
+  const authorizationUrl = response?.data?.data?.authorizationUrl ?? response?.data?.authorizationUrl;
+  if (typeof authorizationUrl !== 'string' || !/^https?:\/\//.test(authorizationUrl)) {
+    throw new Error('탈퇴 재인증 주소를 받지 못했습니다.');
+  }
+  return authorizationUrl;
 }
 
 export async function findProfileDepartments(organizationId, keyword) {
