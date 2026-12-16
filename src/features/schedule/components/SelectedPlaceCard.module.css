@@ -8,12 +8,12 @@
   box-shadow: var(--elevation-raised-strong);
 }
 
-/* 지도 자리 표시. 높이는 기본 274에서 글자 영역(작게 72)을 뺀 값이다 (Figma Selected Place Card 974×274) */
+/* 지도 자리 표시. 높이는 기본 274에서 테두리(위아래 1)와 글자 영역(72)을 뺀 값이다 (Figma Selected Place Card 974×274) */
 .map {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 202px;
+  height: 200px;
   background-color: var(--bg-subtle);
 }
 
@@ -25,7 +25,7 @@
   padding: var(--space-12) var(--space-16);
 }
 
-/* 장소 값은 말줄임 없이 단어 단위로 줄바꿈한다(DESIGN.md). 글자 스타일 · 확인 필요 */
+/* 장소 값은 말줄임 없이 단어 단위로 줄바꿈한다(DESIGN.md). 글자 스타일은 Figma Selected Place Card를 따른다 */
 .name,
 .address {
   margin: 0;
@@ -34,11 +34,11 @@
 }
 
 .name {
-  font: var(--font-typography-label-m-medium);
+  font: var(--font-typography-heading-h5);
   color: var(--text-primary);
 }
 
 .address {
-  font: var(--font-typography-caption-m-regular);
+  font: var(--font-typography-body-m-regular);
   color: var(--text-secondary);
 }
