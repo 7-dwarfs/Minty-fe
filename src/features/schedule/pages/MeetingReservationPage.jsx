@@ -43,6 +43,9 @@ const INITIAL_FORM = {
 // DESIGN.md: 상세 위치·안내는 최대 30자
 const PLACE_DETAIL_MAX_LENGTH = 30;
 
+// 회의 내용은 최대 1000자. 팀이 정한 값으로, 백엔드 MeetingCreateRequestDTO.MAX_AGENDA_LENGTH와 같다.
+const AGENDA_MAX_LENGTH = 1000;
+
 // 처음 상태에서 아무것도 바꾸지 않았는지. Figma는 빈 폼에서만 「회의 예약하기」를 비활성으로 둔다.
 function isUntouched(form) {
   return (
@@ -79,7 +82,16 @@ function validateReservation(form) {
     errors.location = '회의 장소를 선택해 주세요.';
   }
 
+  const agendaError = getAgendaError(form.agenda);
+  if (agendaError) errors.agenda = agendaError;
+
   return errors;
+}
+
+// 회의 내용 글자 수 오류. maxLength로 입력을 막지만 한글을 조합하는 중에는 한도를 넘어 들어갈 수 있다.
+// 이미 넘긴 상태라 「회의 예약하기」를 누르기 전에도 바로 보여 준다.
+function getAgendaError(agenda) {
+  return agenda.length > AGENDA_MAX_LENGTH ? '1,000자 이내로 입력해 주세요.' : undefined;
 }
 
 export default function MeetingReservationPage() {
@@ -198,7 +210,9 @@ export default function MeetingReservationPage() {
                         error={validationErrors.location}
                       />
                     </FormField>
-                    {/* placeholder 문구는 Figma에서 확인하지 못해 정한 값 · 확인 필요 */}
+                    {/* placeholder 문구는 Figma에서 확인하지 못해 정한 값 · 확인 필요
+                        Figma에 글자 수 카운터가 없어 TextField에 maxLength를 넘기지 않고(넘기면 카운터가 나온다)
+                        입력값을 30자까지만 저장한다 */}
                     <TextField
                       label={
                         <>
@@ -206,9 +220,10 @@ export default function MeetingReservationPage() {
                         </>
                       }
                       placeholder="예: 2층 창가 자리"
-                      maxLength={PLACE_DETAIL_MAX_LENGTH}
                       value={form.placeDetail}
-                      onChange={(event) => updateForm('placeDetail', event.target.value)}
+                      onChange={(event) =>
+                        updateForm('placeDetail', event.target.value.slice(0, PLACE_DETAIL_MAX_LENGTH))
+                      }
                     />
                   </div>
                   {form.place && <SelectedPlaceCard place={form.place} />}
@@ -219,13 +234,15 @@ export default function MeetingReservationPage() {
             <Textarea
               label={
                 <>
-                  회의 안건 및 메모<span className={styles.optional}>(선택)</span>
+                  회의 내용<span className={styles.optional}>(선택)</span>
                 </>
               }
               size="sm"
-              placeholder="회의 안건이나 참여자에게 전달할 내용을 입력해 주세요"
+              placeholder="참석자와 공유할 내용을 입력해 주세요"
+              maxLength={AGENDA_MAX_LENGTH}
               value={form.agenda}
               onChange={(event) => updateForm('agenda', event.target.value)}
+              error={getAgendaError(form.agenda)}
             />
 
             <div className={styles.actions}>
