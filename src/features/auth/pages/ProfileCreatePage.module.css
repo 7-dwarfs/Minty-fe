@@ -1,0 +1,90 @@
+.page {
+  --profile-offset: clamp(0px, 100dvh - var(--profile-height, 100dvh) - var(--space-24) * 2, 10dvh);
+
+  width: 100%;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-32);
+  font: var(--font-typography-body-m-regular);
+}
+
+.page > dialog {
+  inset-block-start: var(--profile-offset);
+}
+
+.page:has(> dialog[open]) > .brand {
+  position: fixed;
+  inset-inline: 0;
+  text-align: center;
+  bottom: calc((100dvh + var(--profile-height, 0px) - var(--profile-offset)) / 2 + var(--space-32));
+}
+
+.brand {
+  margin: 0;
+  font: var(--font-docs-display-56);
+  color: var(--active-default);
+}
+
+.page > footer {
+  position: fixed;
+  inset: auto 0 0;
+}
+
+.section {
+  padding-top: var(--space-8);
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary);
+}
+
+.page h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--font-typography-heading-h4);
+}
+
+.section > p,
+.affiliation > p {
+  margin: var(--space-4) 0 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}
+
+.affiliation {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border-default);
+}
+
+.results {
+  margin-top: var(--space-4);
+}
+
+.match {
+  color: var(--key-deep-mint);
+  font: var(--font-typography-label-m-bold);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.row small {
+  color: var(--text-tertiary);
+  font: var(--font-typography-caption-m-regular);
+}
+
+.row + p {
+  margin: var(--space-8) 0 0;
+  font: var(--font-typography-body-m-regular);
+}
+
+.error {
+  color: var(--status-danger);
+}

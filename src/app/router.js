@@ -11,6 +11,8 @@ import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfilePage from '@/features/profile/pages/ProfilePage.jsx';
+import ProfileEditPage from '@/features/profile/pages/ProfileEditPage.jsx';
+import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
 
 function placeholder(featureId, title, description) {
   return createElement(PlaceholderPage, { featureId, title, description });
@@ -45,7 +47,7 @@ export const router = createBrowserRouter([
       element: routeElement(AuthLayout),
       children: [{
         path: 'onboarding/profile',
-        element: placeholder('F-001-002', '프로필 설정', 'F-001-002 온보딩 프로필 설정 화면입니다.'),
+        element: routeElement(ProfileCreatePage),
       }],
     }],
   },
@@ -87,6 +89,11 @@ export const router = createBrowserRouter([
             path: 'profile',
             handle: { contentInset: 'wide' },
             element: routeElement(ProfilePage),
+          },
+          {
+            path: 'profile/edit',
+            handle: { contentInset: 'wide' },
+            element: routeElement(ProfileEditPage),
           },
         ],
       },
