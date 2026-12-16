@@ -76,10 +76,6 @@ export default function WorkspaceLayout() {
         />
       </div>
       <div className={styles.column}>
-        {/* 진행 중인 회의(회의실 입장)와 알림 숫자·드롭다운(F-002-003)은 각 기능 이슈에서 연결한다. */}
-        <Header onNewMeeting={() => navigate('/meetings/new')} />
-        <main className={contentInset === 'wide' ? `${styles.main} ${styles.mainWide}` : styles.main}>
-          <Outlet context={{ profile, setProfile, showPhoto, setPhotoPreview }} />
         {/* 알림 숫자·드롭다운(F-002-003)은 그 기능 이슈에서 연결한다.
             홈 대시보드(F-003-005)는 데모 표시(notificationCount=3, 활성 회의실)만 켠다.
             진행 중인 회의가 실제로 있으면 홈에서도 회의실 입장 클릭이 그 회의실로 바로 간다. */}
@@ -100,7 +96,7 @@ export default function WorkspaceLayout() {
             .filter(Boolean)
             .join(' ')}
         >
-          <Outlet />
+          <Outlet context={{ profile, setProfile, showPhoto, setPhotoPreview }} />
         </main>
         <Footer links={isDashboard ? [] : undefined} />
       </div>
