@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Dropdown from '@/shared/components/Dropdown';
 import SearchField from '@/shared/components/SearchField';
 import { searchInvitees } from '../api/inviteeApi.js';
@@ -12,18 +12,27 @@ import styles from './AttendeeSearch.module.css';
 export default function AttendeeSearch({ selectedIds, isFull, onAdd, onRemove, error }) {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState(null);
+  const [searchError, setSearchError] = useState('');
   const containerRef = useRef(null);
   const latestRequestRef = useRef(0);
+
+  const closeSearch = useCallback(() => {
+    latestRequestRef.current += 1;
+    setResult(null);
+    setSearchError('');
+  }, []);
+
+  useEffect(() => () => { latestRequestRef.current += 1; }, []);
 
   useEffect(() => {
     if (!result) return undefined;
 
     function handlePointerDown(event) {
-      if (!containerRef.current?.contains(event.target)) setResult(null);
+      if (!containerRef.current?.contains(event.target)) closeSearch();
     }
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') setResult(null);
+      if (event.key === 'Escape') closeSearch();
     }
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -32,19 +41,30 @@ export default function AttendeeSearch({ selectedIds, isFull, onAdd, onRemove, e
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [result]);
+  }, [result, closeSearch]);
 
   async function handleSearch(value) {
     const keyword = value.trim();
     const requestId = latestRequestRef.current + 1;
     latestRequestRef.current = requestId;
+    setSearchError('');
 
     if (keyword === '') {
       setResult(null);
       return;
     }
 
-    const invitees = await searchInvitees(keyword);
+    setResult({ keyword, items: [], loading: true });
+    let invitees;
+    try {
+      invitees = await searchInvitees(keyword);
+    } catch {
+      if (latestRequestRef.current === requestId) {
+        setResult(null);
+        setSearchError('참여자를 검색하지 못했습니다. 잠시 후 다시 검색해 주세요.');
+      }
+      return;
+    }
     // 앞선 검색의 응답이 늦게 와서 최근 결과를 덮지 않게 한다.
     if (latestRequestRef.current !== requestId) return;
     // 공통 Dropdown 참여자 항목 모양({ id, name, email, avatarSrc })으로 바꾼다.
@@ -68,7 +88,7 @@ export default function AttendeeSearch({ selectedIds, isFull, onAdd, onRemove, e
 
   function handleClear() {
     setQuery('');
-    setResult(null);
+    closeSearch();
   }
 
   return (
@@ -78,16 +98,21 @@ export default function AttendeeSearch({ selectedIds, isFull, onAdd, onRemove, e
         size="lg"
         placeholder="참여자를 선택해 주세요"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          closeSearch();
+        }}
         onSearch={handleSearch}
         onClear={handleClear}
-        error={error}
+        error={searchError || error}
       />
       {result && (
         <div className={styles.dropdown}>
           <Dropdown
             type="participant"
-            caption={`'${result.keyword}' 검색 결과 ${result.items.length}명`}
+            caption={result.loading
+              ? `'${result.keyword}' 검색 중…`
+              : `'${result.keyword}' 검색 결과 ${result.items.length}명`}
             items={result.items}
             selectedIds={selectedIds}
             onSelect={handleSelect}

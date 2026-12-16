@@ -9,6 +9,7 @@ import MinutesExamples from '../pages/MeetingMinutesPage/MinutesExamples.jsx';
 import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import MeetingReservationPage from '@/features/schedule/pages/MeetingReservationPage.jsx';
+import MeetingReservationCompletePage from '@/features/schedule/pages/MeetingReservationCompletePage.jsx';
 import AuthEntryPage from '@/features/auth/pages/AuthEntryPage.jsx';
 import ProfilePage from '@/features/profile/pages/ProfilePage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
@@ -74,6 +75,10 @@ export const router = createBrowserRouter([
           {
             path: 'meetings/new',
             element: routeElement(MeetingReservationPage),
+          },
+          {
+            path: 'meetings/reservation-complete',
+            element: routeElement(MeetingReservationCompletePage),
           },
           {
             path: 'meetings/:meetingId',
