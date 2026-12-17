@@ -16,8 +16,15 @@ import RoomSelect from '../components/RoomSelect.jsx';
 import SelectedPlaceCard from '../components/SelectedPlaceCard.jsx';
 import useMediaQuery from '../hooks/useMediaQuery.js';
 import useMeetingRooms from '../hooks/useMeetingRooms.js';
+import useParticipantConflicts from '../hooks/useParticipantConflicts.js';
 import { createReservation, getReservationHost } from '../api/reservationApi.js';
 import { toDateKey } from '../utils/calendar.js';
+import {
+  CONFLICT_CHECK_FAILED_MESSAGE,
+  getConflictMessage,
+  getConflictTimeRange,
+  PARTICIPANT_CONFLICT_REASON,
+} from '../utils/participantConflict.js';
 import { buildReservationRequest, END_TIMES, START_TIMES } from '../utils/reservation.js';
 import styles from './MeetingReservationPage.module.css';
 
@@ -170,6 +177,8 @@ export default function MeetingReservationPage() {
   const [submitError, setSubmitError] = useState('');
   const [roomServerError, setRoomServerError] = useState('');
   const [roomReloadKey, setRoomReloadKey] = useState(0);
+  const [participantServerError, setParticipantServerError] = useState('');
+  const [conflictReloadKey, setConflictReloadKey] = useState(0);
   const submittingRef = useRef(false);
   const mountedRef = useRef(false);
   const isMobile = useMediaQuery(MOBILE_QUERY);
@@ -181,6 +190,16 @@ export default function MeetingReservationPage() {
   // 고른 회의실의 예약 가능 여부·수용 인원은 지금 시간의 목록 기준이다.
   const currentRoom = form.room ? (roomList.rooms.find((room) => room.id === form.room.id) ?? form.room) : null;
   const roomError = getRoomError(currentRoom, form.attendees.length);
+
+  // 고른 시간에 다른 회의가 있는 참여자(주최자 포함). 주최자 정보를 받은 뒤에만 부른다(주최자 본인 겹침을 구분해야 해서).
+  const inviteeIds = form.attendees.filter((attendee) => attendee.id !== hostId).map((attendee) => attendee.id);
+  const participantConflicts = useParticipantConflicts(getConflictTimeRange(form), inviteeIds, conflictReloadKey, Boolean(host));
+  const hasConflict = participantConflicts.conflicts.length > 0;
+  // 조회가 실패해도 예약은 막지 않는다. 서버가 예약할 때 다시 확인해 409를 보낸다.
+  const attendeeNotice =
+    getConflictMessage(participantConflicts.conflicts, hostId) ||
+    participantServerError ||
+    (participantConflicts.status === 'error' ? CONFLICT_CHECK_FAILED_MESSAGE : undefined);
 
   const validationErrors = validationAttempted ? validateReservation(form, hostId, roomError) : {};
   const isAttendeesFull = form.attendees.length >= MAX_ATTENDEES;
@@ -211,12 +230,14 @@ export default function MeetingReservationPage() {
   function updateForm(key, value) {
     setSubmitError('');
     setRoomServerError('');
+    setParticipantServerError('');
     setForm((previous) => ({ ...previous, [key]: value }));
   }
 
   // 시간을 먼저 고른 뒤 날짜를 오늘로 바꾸면 이미 지난 시간이 남을 수 있어, 그 시간은 지우고 다시 고르게 한다.
   function changeDate(date) {
     setRoomServerError('');
+    setParticipantServerError('');
     setForm((previous) => ({
       ...previous,
       date,
@@ -227,6 +248,7 @@ export default function MeetingReservationPage() {
 
   function addAttendee(attendee) {
     setRoomServerError('');
+    setParticipantServerError('');
     setForm((previous) =>
       previous.attendees.length >= MAX_ATTENDEES || previous.attendees.some((item) => item.id === attendee.id)
         ? previous
@@ -237,6 +259,7 @@ export default function MeetingReservationPage() {
   // 주최자는 칩에 ✕가 없어 뺄 수 없다.
   function removeAttendee(id) {
     setRoomServerError('');
+    setParticipantServerError('');
     setForm((previous) => ({
       ...previous,
       attendees: previous.attendees.filter((attendee) => attendee.id === hostId || attendee.id !== id),
@@ -246,10 +269,11 @@ export default function MeetingReservationPage() {
   // 참여자 검색칸(공통 SearchField)이 안에 <form>을 쓰므로 화면 전체를 <form>으로 감싸지 않고,
   // 「회의 예약하기」 버튼이 검증하고 요청한다. ref로 같은 렌더 안의 연속 클릭도 막는다.
   async function handleSubmit() {
-    if (submittingRef.current || !host) return;
+    if (submittingRef.current || !host || hasConflict) return;
     setValidationAttempted(true);
     setSubmitError('');
     setRoomServerError('');
+    setParticipantServerError('');
     if (Object.keys(validateReservation(form, hostId, roomError)).length > 0) return;
 
     const submittedForm = form;
@@ -265,6 +289,13 @@ export default function MeetingReservationPage() {
     } catch (error) {
       if (!mountedRef.current) return;
       const reason = error.response?.data?.data?.reason;
+      // 폼에서 확인한 뒤 참여자에게 다른 회의가 생긴 경우다. 참여자 칸 아래에 서버 문구를 보여 주고,
+      // 중복을 다시 조회해 누가 겹치는지 표시한다. 회의실 중복도 409라 문구로 먼저 구분한다.
+      if (error.response?.status === 409 && reason === PARTICIPANT_CONFLICT_REASON) {
+        setParticipantServerError(reason);
+        setConflictReloadKey((previous) => previous + 1);
+        return;
+      }
       // 회의실을 고르고 예약하기 전 사이에 다른 사람이 먼저 예약했거나 수용 인원이 바뀐 경우다.
       // 회의실 칸 아래에 오류를 보여 주고, 목록을 다시 받아 지금 상태(사용 중·수용 인원)를 반영한다.
       if (submittedForm.meetingType === 'internal' && error.response?.status === 409) {
@@ -358,6 +389,7 @@ export default function MeetingReservationPage() {
               required
               count={`${form.attendees.length}/${MAX_ATTENDEES}`}
               countNote={isAttendeesFull ? ATTENDEES_FULL_MESSAGE : undefined}
+              error={attendeeNotice}
             >
               <AttendeeSearch
                 selectedIds={form.attendees.map((attendee) => attendee.id)}
@@ -455,7 +487,7 @@ export default function MeetingReservationPage() {
               <Button variant="secondary" size="lg" fullWidth={isMobile} onClick={() => navigate(-1)}>
                 취소
               </Button>
-              <Button size="lg" fullWidth={isMobile} disabled={isUntouched(form) || !host || isSubmitting} onClick={handleSubmit}>
+              <Button size="lg" fullWidth={isMobile} disabled={isUntouched(form) || !host || isSubmitting || hasConflict} onClick={handleSubmit}>
                 {isSubmitting ? '예약 중…' : '회의 예약하기'}
               </Button>
             </div>
