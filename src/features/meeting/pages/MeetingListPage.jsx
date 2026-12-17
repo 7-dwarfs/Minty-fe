@@ -58,8 +58,8 @@ export default function MeetingListPage() {
   const listQuery = { tab, page, sort, absentOnly, keyword }
   const showList = (changes) => setSearchParams(toListSearch({ ...listQuery, page: 1, ...changes }))
   const { status, pageData, stalePageData, error, reload, attempt } = useOverviewMeetings(listQuery)
-  // 지금 탭은 받은 목록의 합계를, 다른 탭은 따로 센 수를 쓴다.
-  const counts = useOverviewCounts({ tab, absentOnly, keyword, key: attempt })
+  // 지금 탭은 받은 목록의 합계를, 다른 탭은 목록이 성공한 뒤 따로 센 수를 쓴다.
+  const counts = useOverviewCounts({ tab, absentOnly, keyword, key: attempt, ready: status === 'success' })
   const countOf = (value) => (value === tab && status === 'success' ? pageData.totalElements : counts[value])
   const navigate = useNavigate()
   const tabInfo = OVERVIEW_TABS.find((option) => option.value === tab)
