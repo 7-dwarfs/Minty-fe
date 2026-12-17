@@ -2,10 +2,12 @@ import styles from './MeetingStatusBadge.module.css'
 
 // 회의 상태 배지(DESIGN.md badge-meeting-status). 글자만 쓰고 장식 아이콘은 넣지 않는다.
 // 끝난 회의는 이 배지 대신 AiSummaryStatusBadge(AI 요약 상태)를 쓴다.
+// ended: 홈 대시보드 종료 카드의 '종료됨'(회색). 회의록·AI 요약 상태가 없을 때만 쓴다(#53). DESIGN.md에는 아직 없다 · 확인 필요
 const LABELS = {
   scheduled: '예정됨',
   live: '진행 중',
   recording: '녹음 중',
+  ended: '종료됨',
 }
 
 // size: 'auto'(글자 폭) · 'table'(표 안, 너비 100)

@@ -51,7 +51,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | `FilterChip` | 목록 필터 칩 | **`selected`**, `onClick`, **`variant`** chip(알약형)·tab(홈 대시보드 필터 탭, 40px·모서리 MD), `staticPreview`(누를 수 없는 표시) | 선택·선택 안 됨, Hover, Focus | `chip-filter` |
 | `TableFilterButton` | 표 머리글 필터 | **`open`**, `label` | 기본·마우스 올림·열림 | `button-table-filter` |
 | `Pagination` | 번호 페이지 | `page`, `totalPages`, `onChange` | 현재 페이지, Hover, Focus | `pagination` |
-| `MeetingStatusBadge` | 회의 상태(예정됨·진행 중·녹음 중) | **`status`** scheduled·live·recording, `size` auto·table(100), `appearance` default·home(홈 대시보드 카드 속: 예정됨 딥 민트 채움, 녹음 중 '진행 중 · 녹음 중') | — | `badge-meeting-status` |
+| `MeetingStatusBadge` | 회의 상태(예정됨·진행 중·녹음 중·종료됨) | **`status`** scheduled·live·recording·ended(회색, 홈 대시보드에서 회의록 상태가 없는 종료 카드), `size` auto·table(100), `appearance` default·home(홈 대시보드 카드 속: 예정됨 딥 민트 채움, 녹음 중 '진행 중 · 녹음 중') | — | `badge-meeting-status` |
 | `AiSummaryStatusBadge` | AI 요약 상태(대기·요약 중·완료·실패) | **`status`** waiting·summarizing·done·failed, `size` auto·table | — | `badge-minutes-status` |
 | `MinutesStatusBadge` | 회의록 상태(AI 초안·수정됨·배포됨) | **`status`** draft·edited·published, `appearance` outline(카드 속)·subtle(제목 옆 배포됨), `showPdf`(배포됨을 '배포됨 · PDF'로, 기본 false) | — | `badge-minutes-status` |
 | `RoleBadge` | 내 역할 | **`role`** host(주최자)·attendee(참여자) | — | `badge-role` |
