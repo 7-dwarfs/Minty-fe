@@ -147,6 +147,26 @@
   margin-top: calc(-1 * var(--space-8));
 }
 
+.page[data-editing='false'] .submit > button:first-child:hover:not(:disabled) {
+  background-color: var(--key-red-strong);
+}
+
+.submit > button:last-child:hover:not(:disabled) {
+  background-color: var(--rail-active-bg);
+}
+
+.submit > button:hover:not(:disabled) > span {
+  text-decoration: none !important;
+}
+
+.page > dialog > div:last-child > button:last-child:hover:not(:disabled) {
+  background-color: var(--key-red-strong);
+}
+
+.page > dialog > div:last-child > button:last-child:hover:not(:disabled) > span {
+  text-decoration: none !important;
+}
+
 .page[data-editing='true'] .submit {
   justify-content: flex-end;
 }

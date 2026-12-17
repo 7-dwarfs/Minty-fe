@@ -8,8 +8,9 @@ import styles from './PlaceSearch.module.css';
 // 검색은 돋보기·Enter를 눌렀을 때만 한다(DESIGN.md 검색 공통 규격). 결과 목록은 입력칸 아래 8에 띄우고,
 // 장소를 고르거나 바깥을 누르거나 Esc를 누르면 닫는다.
 // onSelect(place): 고른 장소({ id, name, address, lat, lng })를 알린다. error: 입력칸 아래 오류 문구
-export default function PlaceSearch({ onSelect, error }) {
-  const [query, setQuery] = useState('');
+// initialQuery: 처음 입력칸에 넣어 둘 글자(수정 모달에서 이미 정한 장소 이름). 처음 그릴 때만 쓴다.
+export default function PlaceSearch({ onSelect, error, initialQuery = '' }) {
+  const [query, setQuery] = useState(initialQuery);
   const [result, setResult] = useState(null);
   const [searchError, setSearchError] = useState('');
   const containerRef = useRef(null);
@@ -33,7 +34,10 @@ export default function PlaceSearch({ onSelect, error }) {
     }
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') closeSearch();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSearch();
+      }
     }
 
     document.addEventListener('pointerdown', handlePointerDown);
