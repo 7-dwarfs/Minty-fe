@@ -1,7 +1,11 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import AiSummaryStatusBadge from '@/shared/components/AiSummaryStatusBadge';
 import Button from '@/shared/components/Button';
 import CalendarDay from '@/shared/components/CalendarDay';
 import { EventDot } from '@/shared/components/CalendarEvent';
 import Card from '@/shared/components/Card';
+import EmptyState from '@/shared/components/EmptyState';
 import FilterChip from '@/shared/components/FilterChip';
 import IconButton from '@/shared/components/IconButton';
 import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge';
@@ -13,7 +17,9 @@ import broadcastIcon from '@/shared/assets/broadcast.svg';
 import clockCountdownIcon from '@/shared/assets/clock-countdown.svg';
 import filePdfIcon from '@/shared/assets/file-pdf.svg';
 import notePencilIcon from '@/shared/assets/note-pencil.svg';
-import { DASHBOARD_AGENDA, DASHBOARD_CARDS, DASHBOARD_DATE, DASHBOARD_FILTERS, EVENT_DATES } from '../dashboardMockData.js';
+import { DASHBOARD_AGENDA, DASHBOARD_DATE, EVENT_DATES } from '../dashboardMockData.js';
+import useDashboardCards from '../hooks/useDashboardCards.js';
+import { countByTab, DASHBOARD_TABS, selectDashboardCards, toDashboardCardView } from '../utils/dashboardCard.js';
 import styles from './DashboardPage.module.css';
 
 const FOOTER_ICONS = {
@@ -23,11 +29,25 @@ const FOOTER_ICONS = {
   'note-pencil': notePencilIcon,
 };
 
-// 필터 건수는 카드 목업에서 계산한다 (전체·진행 중·예정됨·종료된 회의)
-function getFilterCount(key) {
-  if (key === 'all') return DASHBOARD_CARDS.length;
-  if (key === 'ended') return DASHBOARD_CARDS.filter((card) => card.status === 'published' || card.status === 'edited').length;
-  return DASHBOARD_CARDS.filter((card) => card.status === key).length;
+// 회의 카드는 GET /api/overview/dashboard/card 응답으로 그린다(F-003-005, #53).
+// 필터는 받은 카드의 meetingStatus로 프론트에서 나눈다.
+// 처음에는 진행 중·예정됨·배포됨·수정됨의 가장 최근 회의 한 건씩(최대 4건)만 보이고, '회의 전체 보기'로 모두 펼친다.
+// 펼친 순서는 진행 중 → 예정 → 종료이고, 각 묶음 안에서는 최근 순(시작 시각이 늦은 순)이다.
+const EMPTY_TEXT = {
+  ALL: { title: '참여하는 회의가 없습니다', description: '수락한 회의가 생기면 여기에 표시됩니다.' },
+  IN_PROGRESS: { title: '진행 중인 회의가 없습니다' },
+  SCHEDULED: { title: '예정된 회의가 없습니다' },
+  ENDED: { title: '종료된 회의가 없습니다' },
+};
+
+function errorTextOf(error) {
+  if (error?.status === 401) {
+    return { title: '로그인이 필요합니다', description: '로그인 상태를 확인한 뒤 다시 시도해 주세요.' };
+  }
+  if (error?.isNetworkError) {
+    return { title: '서버에 연결하지 못했습니다', description: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.' };
+  }
+  return { title: '회의를 불러오지 못했습니다', description: '잠시 뒤 다시 시도해 주세요.' };
 }
 
 function MiniCalendar() {
@@ -97,25 +117,29 @@ function MiniCalendar() {
   );
 }
 
+// 버튼은 meetingId로 화면 이동만 한다. 이동한 화면의 API는 그 화면이 부른다.
 function CardFooter({ card }) {
+  const navigate = useNavigate();
   return (
     <div className={styles.cardFooter}>
       <div className={styles.footerText}>
-        <img src={FOOTER_ICONS[card.footerIcon]} alt="" className={styles.footerIcon} />
-        <span>{card.footerText}</span>
+        {card.footerIcon && <img src={FOOTER_ICONS[card.footerIcon]} alt="" className={styles.footerIcon} />}
+        {card.footerText && <span>{card.footerText}</span>}
       </div>
-      <div className={styles.cardButtonBox}>
-        <Button variant={card.buttonVariant} size="md" fullWidth staticPreview>
-          {card.buttonLabel}
-        </Button>
-      </div>
+      {card.action && (
+        <div className={styles.cardButtonBox}>
+          <Button variant={card.action.variant} size="md" fullWidth onClick={() => navigate(card.action.to)}>
+            {card.action.label}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
 function MeetingCard({ card }) {
   return (
-    <div className={styles.cardWrap} data-dashboard-card={card.id}>
+    <div className={styles.cardWrap} data-dashboard-card={card.key}>
       <Card padding="md" strongBorder={card.strongBorder} noShadow>
         <div className={styles.cardInner}>
           <div className={styles.cardBody}>
@@ -144,12 +168,15 @@ function MeetingCard({ card }) {
 
 function MinutesCard({ card }) {
   return (
-    <div className={styles.cardWrap} data-dashboard-card={card.id}>
+    <div className={styles.cardWrap} data-dashboard-card={card.key}>
       <Card padding="md" noShadow>
         <div className={styles.cardInner}>
           <div className={styles.cardBody}>
             <div className={styles.cardHeader}>
-              <MinutesStatusBadge status={card.status} showPdf={card.showPdf} />
+              {card.badge?.kind === 'minutes' && <MinutesStatusBadge status={card.badge.status} showPdf={card.showPdf} />}
+              {card.badge?.kind === 'summary' && <AiSummaryStatusBadge status={card.badge.status} />}
+              {/* 회의록·AI 요약 상태가 없는 종료 카드만 종료됨(회색)으로 배지 자리를 채운다 */}
+              {!card.badge && <MeetingStatusBadge status="ended" appearance="home" />}
               <span className={styles.cardTime}>{card.date}</span>
             </div>
             <h3 className={styles.cardTitle}>{card.title}</h3>
@@ -162,7 +189,57 @@ function MinutesCard({ card }) {
   );
 }
 
+function DashboardCards({ cards, status, error, reload, tab, expanded }) {
+  if (status === 'loading') {
+    return (
+      <div className={styles.cardsState} role="status">
+        <EmptyState title="회의를 불러오는 중입니다." />
+      </div>
+    );
+  }
+  if (status === 'error') {
+    const text = errorTextOf(error);
+    return (
+      <div className={styles.cardsState} role="alert">
+        <EmptyState
+          title={text.title}
+          description={text.description}
+          action={<Button variant="secondary" size="md" onClick={reload}>다시 시도</Button>}
+        />
+      </div>
+    );
+  }
+  const views = selectDashboardCards(cards, tab, expanded).visible.map(toDashboardCardView).filter(Boolean);
+  if (views.length === 0) {
+    const text = EMPTY_TEXT[tab] ?? EMPTY_TEXT.ALL;
+    return (
+      <div className={styles.cardsState}>
+        <EmptyState title={text.title} description={text.description} />
+      </div>
+    );
+  }
+  return (
+    <div className={styles.cardsGrid}>
+      {views.map((card) =>
+        card.type === 'meeting' ? <MeetingCard key={card.key} card={card} /> : <MinutesCard key={card.key} card={card} />,
+      )}
+    </div>
+  );
+}
+
 export default function DashboardPage() {
+  const { cards, status, error, reload } = useDashboardCards();
+  const [tab, setTab] = useState('ALL');
+  // 처음에는 카드 일부만 보이고, '회의 전체 보기'를 누르면 그 탭의 카드를 모두 펼친다. 탭을 바꾸면 다시 접는다.
+  const [expanded, setExpanded] = useState(false);
+  const counts = countByTab(cards);
+  const { hasMore } = selectDashboardCards(cards, tab, expanded);
+
+  function selectTab(key) {
+    setTab(key);
+    setExpanded(false);
+  }
+
   return (
     <div className={styles.page} data-dashboard-page>
       <PageHeader
@@ -179,9 +256,9 @@ export default function DashboardPage() {
         <div className={styles.rightColumn}>
           <div className={styles.toolbar}>
             <div className={styles.filters}>
-              {DASHBOARD_FILTERS.map((filter) => (
-                <FilterChip key={filter.key} variant="tab" selected={filter.selected} staticPreview>
-                  {`${filter.label} (${getFilterCount(filter.key)})`}
+              {DASHBOARD_TABS.map(({ key, label }) => (
+                <FilterChip key={key} variant="tab" selected={tab === key} onClick={() => selectTab(key)}>
+                  {status === 'success' ? `${label} (${counts[key]})` : label}
                 </FilterChip>
               ))}
             </div>
@@ -190,17 +267,20 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className={styles.cardsGrid}>
-            {DASHBOARD_CARDS.map((card) =>
-              card.type === 'meeting' ? <MeetingCard key={card.id} card={card} /> : <MinutesCard key={card.id} card={card} />,
-            )}
-          </div>
+          <DashboardCards cards={cards} status={status} error={error} reload={reload} tab={tab} expanded={expanded} />
 
-          <div className={styles.allMeetingsRow}>
-            <Button variant="secondary" size="md" trailingIcon="chevron_right" staticPreview>
-              회의 전체 보기
-            </Button>
-          </div>
+          {status === 'success' && hasMore && (
+            <div className={styles.allMeetingsRow}>
+              <Button
+                variant="secondary"
+                size="md"
+                trailingIcon={expanded ? 'expand_less' : 'chevron_right'}
+                onClick={() => setExpanded((value) => !value)}
+              >
+                {expanded ? '접기' : '회의 전체 보기'}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>
