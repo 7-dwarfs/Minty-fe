@@ -109,6 +109,7 @@ export default function WorkspaceLayout() {
           showPhoto={showPhoto}
           onProfileClick={() => navigate('/profile')}
           onToggle={() => setSidebarCollapsed(true)}
+          onLogoClick={() => navigate('/')}
           dashboard={isDashboard}
         />
         )}
@@ -138,6 +139,7 @@ export default function WorkspaceLayout() {
           onNewMeeting={() => navigate('/meetings/new')}
           sidebarCollapsed={sidebarCollapsed}
           onMenuClick={() => setSidebarCollapsed(false)}
+          onLogoClick={() => navigate('/')}
         />
         {/* 홈 대시보드(F-003-005)는 본문 위쪽 여백 32px만 홈 전용으로 맞춘다(Figma 홈 기준). 홈 푸터는 저작권만 표시한다. */}
         <main

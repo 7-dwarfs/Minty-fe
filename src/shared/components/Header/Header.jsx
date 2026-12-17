@@ -12,6 +12,7 @@ import styles from './Header.module.css'
 // compact: 모바일 헤더(높이 56, 메뉴 버튼 48×48, 로고 없음, 버튼은 아이콘 없이 글자만)
 // dashboard: 홈 대시보드 헤더(Figma 홈 기본 화면). 회의실 입장과 새 회의 예약 사이에 구분선, 버튼 사이 간격 20,
 //            새 회의 예약·알림 묶음 간격 12, 입장 아이콘 상자 없음, 알림 종은 notifications_active
+// onLogoClick: 넘기면 사이드바를 접었을 때 나오는 로고(M)가 버튼이 된다(대시보드로 이동 등, #125)
 export default function Header({
   hasLiveMeeting = false,
   onEnterRoom,
@@ -22,6 +23,7 @@ export default function Header({
   notificationPanel,
   sidebarCollapsed = false,
   onMenuClick,
+  onLogoClick,
   compact = false,
   dashboard = false,
 }) {
@@ -60,7 +62,19 @@ export default function Header({
         {!compact && sidebarCollapsed && (
           <>
             <IconButton icon="menu" label="사이드바 펼치기" size="md" iconSize={24} variant="primary" onClick={onMenuClick} />
-            <Logo size="sm" tone="onLight" withName={false} />
+            {onLogoClick ? (
+              // CSS 파일을 고치지 않고 브라우저 기본 버튼 모양(바탕·테두리·여백)만 지운다
+              <button
+                type="button"
+                aria-label="대시보드로 이동"
+                onClick={onLogoClick}
+                style={{ display: 'flex', padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}
+              >
+                <Logo size="sm" tone="onLight" withName={false} />
+              </button>
+            ) : (
+              <Logo size="sm" tone="onLight" withName={false} />
+            )}
           </>
         )}
       </div>
