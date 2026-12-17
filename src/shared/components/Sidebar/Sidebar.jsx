@@ -8,12 +8,25 @@ import styles from './Sidebar.module.css'
 // items: [{ key, label, icon, children: [{ key, label }] }]
 // user: { name, photoSrc } · showPhoto: 「사진 표시」를 켠 사용자면 true(프로필=사진)
 // dashboard: 홈 대시보드(Figma 홈 기본 화면). 브랜드 아래 구분선, 브랜드 간격 8, 하위 메뉴 들여쓰기 32, 프로필 여백·간격 8
-export default function Sidebar({ items, activeKey, onNavigate, user, showPhoto = false, onProfileClick, onToggle, dashboard = false }) {
+// onLogoClick: 넘기면 Minty 로고가 버튼이 된다(대시보드로 이동 등, #125)
+export default function Sidebar({ items, activeKey, onNavigate, user, showPhoto = false, onProfileClick, onToggle, onLogoClick, dashboard = false }) {
   return (
     <aside className={[styles.sidebar, dashboard && styles.dashboard].filter(Boolean).join(' ')}>
       <div className={styles.brand}>
         <IconButton icon="menu" label="사이드바 접기" size="md" iconSize={24} variant="rail" onClick={onToggle} />
-        <Logo />
+        {onLogoClick ? (
+          // CSS 파일을 고치지 않고 브라우저 기본 버튼 모양(바탕·테두리·여백)만 지운다
+          <button
+            type="button"
+            aria-label="대시보드로 이동"
+            onClick={onLogoClick}
+            style={{ display: 'flex', padding: 0, border: 'none', background: 'none', cursor: 'pointer' }}
+          >
+            <Logo />
+          </button>
+        ) : (
+          <Logo />
+        )}
       </div>
       {dashboard && <div className={styles.brandDivider} aria-hidden="true" />}
       <nav className={styles.nav} aria-label="주 메뉴">
