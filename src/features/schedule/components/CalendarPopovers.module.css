@@ -147,3 +147,9 @@
   font: var(--font-typography-button-m-medium);
   color: var(--key-mint);
 }
+.statusGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}

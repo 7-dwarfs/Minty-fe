@@ -1,4 +1,5 @@
 import styles from './EventChip.module.css';
+import InvitationStatusBadge from '@/shared/components/InvitationStatusBadge';
 
 // BE eventColor 값 → 일정 색 토큰
 const EVENT_COLOR_VARS = {
@@ -23,6 +24,7 @@ export default function EventChip({ meeting, onClick }) {
     >
       <span className={styles.dot} style={{ backgroundColor: dotColor }} aria-hidden="true" />
       <span className={styles.title}>{meeting.title}</span>
+      <InvitationStatusBadge inviteStatus={meeting.inviteStatus} />
     </button>
   );
 }

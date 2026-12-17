@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
+import InvitationStatusBadge from '@/shared/components/InvitationStatusBadge';
 import { formatDayTitle, formatMeetingPeriod, formatTime } from '../utils/calendar.js';
 import EventChip from './EventChip.jsx';
 import styles from './CalendarPopovers.module.css';
@@ -120,9 +121,12 @@ export const MeetingInfoPopover = forwardRef(function MeetingInfoPopover(
       ref={ref}
       label={`${meeting.title} 일정 정보`}
       heading={
-        <span className={`${styles.statusBadge} ${styles[`status${meeting.status}`] ?? ''}`}>
-          {STATUS_LABELS[meeting.status] ?? meeting.status}
-        </span>
+        <div className={styles.statusGroup}>
+          <span className={`${styles.statusBadge} ${styles[`status${meeting.status}`] ?? ''}`}>
+            {STATUS_LABELS[meeting.status] ?? meeting.status}
+          </span>
+          <InvitationStatusBadge inviteStatus={meeting.inviteStatus} />
+        </div>
       }
       top={top}
       bottomEdge={bottomEdge}

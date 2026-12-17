@@ -1,0 +1,21 @@
+/* #9 사용자 확정: 재조회 실패는 이전 목록 위에 글자와 재시도 버튼으로 안내한다. */
+.feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-20);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.error {
+  margin: 0;
+  font: var(--font-typography-label-m-medium);
+  color: var(--status-danger);
+}
+
+.description {
+  margin: var(--space-4) 0 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}

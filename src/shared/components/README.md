@@ -7,6 +7,8 @@
 
 ## 1. 쓰는 규칙
 
+- `InvitationStatusBadge`: 내 초대 상태 `inviteStatus`가 `PENDING`이면 「수락 대기」를 표시한다. 수락·거절·누락 상태에서는 표시하지 않는다. 회의 상태 배지와 별도로 사용한다. #9 사용자 승인으로 기존 중립 배지의 토큰을 재사용했다.
+
 1. UI를 만들기 전에 2절 표에서 상황에 맞는 컴포넌트를 찾는다. 있으면 그대로 쓰고, 같은 역할의 컴포넌트를 기능 폴더에 새로 만들지 않는다.
 2. 2절에 없는 UI가 필요하면 5절(기능 전용 컴포넌트)과 DESIGN.md Components 절을 본다. 거기에도 없으면 만들지 말고 사용자에게 알린다. 공통 컴포넌트 추가는 범위 밖 변경이다([CONTRIBUTING 3절](../../../docs/CONTRIBUTING.md)).
 3. 공통 컴포넌트의 색·간격·모서리를 `className`이나 `style`로 덮어쓰지 않는다. 필요한 모양이 props에 없으면 사용자에게 알린다.
@@ -60,7 +62,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 
 - 뒤로가기·모달 닫기는 `<IconButton size="md" iconSize={24} />`(클릭 영역 40, 아이콘 24)다. 모달 닫기는 `variant="muted"`.
 - 버튼 안 아이콘 크기는 `Button`이 크기에 맞춰 고른다(SM·MD 16, LG 20).
-- DESIGN.md "아직 컴포넌트가 아닌 요소" 중에서는 `Avatar`만 공통으로 만들었다. 날짜 입력(Date Input)·토스트 등은 만들지 않았다.
+- DESIGN.md "아직 컴포넌트가 아닌 요소" 중 `Avatar`와 회의 초대용 `Toast`를 공통으로 만들었다. 날짜 입력(Date Input)은 기능 폴더에서 다룬다.
 
 ### Patterns
 
@@ -72,9 +74,11 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | `Dropdown` | 검색 결과 목록 | **`type`** participant·affiliation·place, `caption`, `items`, `selectedIds`, `onSelect`, `context` page(288)·modal(224), `note` | 항목 Hover, Focus | `dropdown-search`, `dropdown-affiliation-search`, `dropdown-place-search` |
 | `NotificationDropdown` | 헤더 알림 목록 | `title`, `items` [{id, title, meta, unread, group}](최신순, `group`이 바뀌는 곳에 날짜 소제목), `unreadCount`(제목 옆 빨간 숫자), `collapsedCount`(접힌 상태 개수, 기본 3. 넘으면 「모든 알림 보기」·「접기」), `onItemClick`, `emptyTitle`, `emptyDescription` | 읽음·읽지 않음, 접힘·펼침, 빈 상태 | `dropdown-notification` |
 | `EmptyState` | 빈 화면 | `title`, `description`, `action`(버튼 노드) | Desktop·Mobile(CSS) | Patterns 빈 화면 |
+| `Toast` | 회의 초대 안내 | `title`, `description`, `onClose`, `closeLabel`(기본 「알림 닫기」). API·큐·표시 위치는 기능 쪽에서 처리 | 흰색 초대 안내 | `toast-invitation` |
 | `ChatMessage` | 화상회의 채팅 메시지 한 개 | `name`, `time`, `dateTime`, `children`(본문) | — | `chat-panel`의 Chat Message |
 
 - `NotificationDropdown`의 한 줄은 같은 폴더의 `NotificationItem`이다(`import { NotificationItem } from '@/shared/components/NotificationDropdown'`).
+- `NotificationDropdown`의 선택적 `feedback`에는 제목과 목록 사이에 표시할 기능 쪽 안내를 넘긴다. #9의 재조회 실패 문구·재시도 버튼이 사용하며, 토스트나 공통 오류 알림을 새로 만드는 기능은 아니다.
 - 드롭다운을 입력칸 아래(참여자 8px, 소속 4px)·알림 버튼 아래에 두는 위치와 열고 닫기는 쓰는 쪽이 한다.
 
 ### Domain
@@ -148,7 +152,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | 화상회의 화면, 채팅 패널 | `src/features/meeting/` | F-003-003·004 | `video-room`, `chat-panel` (툴바 버튼·메시지는 공통) |
 | 캘린더 틀·범례 | `src/features/schedule/` | F-002-002 | `calendar` (날짜 칸·일정은 공통) |
 | 지도 화면(SDK, 정보창), 선택한 장소 카드 | `src/features/schedule/` | F-002-001 | `card-selected-place` (핀·확대는 공통) |
-| 날짜 입력, 초대 토스트 | `src/features/schedule/` | F-002-001·003 | 아직 일반 프레임 |
+| 날짜 입력 | `src/features/schedule/` | F-002-001 | 아직 일반 프레임 |
 | 회의 정보 줄·정보 카드 | 쓰는 기능 폴더 | F-002·F-004 | 정보 목록 (아직 컴포넌트가 아닌 요소) |
 | 회의록 카드·편집·의견·히스토리·상태 화면 | `src/features/minutes/` | F-004 | `minutes-*`, `panel-*`, `selection-toolbar` |
 
