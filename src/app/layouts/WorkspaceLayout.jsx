@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
-import { sampleProfile } from '@/features/profile/sampleProfile';
+import { getProfile, toProfile } from '@/features/profile/api/profileApi.js';
 import useMyLiveMeeting from '@/features/meeting/hooks/useMyLiveMeeting.js';
 import { meetingRoomPath } from '@/routes.js';
 import Footer from '@/shared/components/Footer';
@@ -30,6 +30,8 @@ const SIDEBAR_PATHS = {
   calendar: '/calendar',
 };
 
+const emptyProfile = toProfile({});
+
 // 회의 상세·회의록도 전체 회의 목록에 속한 화면으로 본다. 내 프로필은 선택할 메뉴가 없다.
 function getActiveKey(pathname) {
   if (pathname === '/') return 'dashboard';
@@ -55,12 +57,22 @@ export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const contentInset = useContentInset();
-  const [profile, setProfile] = useState(sampleProfile);
+  const [profile, setProfile] = useState(emptyProfile);
   const [photoPreview, setPhotoPreview] = useState();
   const showPhoto = photoPreview ?? profile.showPhoto;
   const isDashboard = useDashboard();
   // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
   const liveMeeting = useMyLiveMeeting(pathname);
+
+  useEffect(() => {
+    let active = true;
+    getProfile().then((data) => {
+      if (active) setProfile((current) => current === emptyProfile ? toProfile(data) : current);
+    }).catch(() => {
+      // 프로필 화면의 조회 오류와 재시도 처리는 ProfilePage에서 맡는다.
+    });
+    return () => { active = false; };
+  }, []);
 
   return (
     <div className={styles.shell}>
