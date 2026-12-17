@@ -3,8 +3,8 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAuth, RequireProfile } from './guards/RouteGuard.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
-import MeetingMinutesPage from '../pages/MeetingMinutesPage/MeetingMinutesPage.jsx';
-import MinutesExamples from '../pages/MeetingMinutesPage/MinutesExamples.jsx';
+import MeetingMinutesPage from '../features/minutes/pages/MeetingMinutesPage.jsx';
+import MinutesExamples from '../features/minutes/pages/MinutesExamples.jsx';
 import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import MeetingReservationPage from '@/features/schedule/pages/MeetingReservationPage.jsx';
@@ -15,7 +15,7 @@ import ProfilePage from '@/features/profile/pages/ProfilePage.jsx';
 import ProfileCreatePage from '@/features/auth/pages/ProfileCreatePage.jsx';
 import LiveMeetingPage from '@/features/meeting/pages/LiveMeetingPage.jsx';
 import DashboardPage from '@/features/meeting/pages/DashboardPage.jsx';
-import MeetingListPage from '@/features/meeting/MeetingListPage.jsx';
+import MeetingListPage from '@/features/meeting/pages/MeetingListPage.jsx';
 
 function routeElement(Component) {
   return createElement(Component, null);
