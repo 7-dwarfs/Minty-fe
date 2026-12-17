@@ -141,10 +141,16 @@
 /* 버튼 줄: 위 8, 오른쪽 정렬(Figma Actions Right) */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-12);
   margin-top: var(--space-12);
   padding-top: var(--space-8);
+}
+
+/* Figma 회의 상세: 예약 취소는 왼쪽, 수정·캘린더 동작은 오른쪽. */
+.actions > :first-child:not(:last-child) {
+  margin-right: auto;
 }
 
 .loading {

@@ -8,6 +8,9 @@ import EmptyState from '@/shared/components/EmptyState';
 import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge';
 import PageHeader from '@/shared/components/PageHeader';
 import { getMeetingDetail } from '../api/meetingApi.js';
+import { getReservationHost } from '../api/reservationApi.js';
+import MeetingCancelModal from '../components/MeetingCancelModal.jsx';
+import { canCancelMeeting } from '../utils/meetingCancel.js';
 import { formatPreviewDateTime } from '../utils/reservation.js';
 import {
   formatReservedDate,
@@ -49,10 +52,20 @@ export default function MeetingDetailPage() {
   const { meetingId } = useParams();
   const navigate = useNavigate();
   const [reloadKey, setReloadKey] = useState(0);
+  const [cancelingMeeting, setCancelingMeeting] = useState(null);
+  const [currentUserId, setCurrentUserId] = useState(null);
   // 숫자가 아닌 주소는 요청하지 않고 없는 회의로 본다.
   const isValidId = /^\d+$/.test(meetingId ?? '');
   const requestKey = `${meetingId}|${reloadKey}`;
   const [result, setResult] = useState({ key: null, status: 'loading', meeting: null });
+
+  useEffect(() => {
+    let active = true;
+    getReservationHost()
+      .then((user) => { if (active) setCurrentUserId(user.id); })
+      .catch(() => { /* 로그인 사용자를 확인하지 못하면 취소 버튼을 표시하지 않는다. */ });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!isValidId) return undefined;
@@ -99,6 +112,7 @@ export default function MeetingDetailPage() {
   const date = meeting.startAt.slice(0, 10);
   const statusText = getStatusText(meeting);
   const place = getMeetingPlace(meeting);
+  const canCancel = canCancelMeeting(meeting, currentUserId);
 
   return (
     <div className={styles.page}>
@@ -151,13 +165,28 @@ export default function MeetingDetailPage() {
           </p>
         </section>
 
-        {/* 「회의 예약 취소」·「회의 수정」은 각 기능 이슈에서 모달과 함께 붙인다(#70 참고 사항) */}
+        {/* 「회의 수정」은 #74에서 연결한다. */}
         <div className={styles.actions}>
+          {canCancel && (
+            <Button variant="dangerOutline" size="lg" onClick={() => setCancelingMeeting(meeting)}>
+              회의 예약 취소
+            </Button>
+          )}
           <Button size="lg" onClick={() => navigate(`/calendar?month=${date.slice(0, 7)}`)}>
             캘린더에서 보기
           </Button>
         </div>
       </Card>
+      {canCancel && cancelingMeeting === meeting && (
+        <MeetingCancelModal
+          meeting={meeting}
+          onClose={() => setCancelingMeeting(null)}
+          onCanceled={() => {
+            setCancelingMeeting(null);
+            setReloadKey((previous) => previous + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

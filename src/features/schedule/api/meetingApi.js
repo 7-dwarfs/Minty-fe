@@ -10,3 +10,8 @@ export async function getMeetingDetail(meetingId) {
   }
   return meeting;
 }
+
+// 취소는 행을 지우지 않고 CANCELED 상태로 바꾼다. 성공 응답은 본문 없는 204다.
+export async function cancelMeeting(meetingId) {
+  await apiClient.delete(`/meetings/${meetingId}`);
+}
