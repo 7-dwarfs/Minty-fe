@@ -46,7 +46,7 @@ export default function MeetingCancelModal({ meeting, onClose, onCanceled }) {
       setError(getMeetingCancelError(requestError));
       return;
     }
-    // 취소 성공 뒤 상세 재조회 실패는 취소 실패로 처리하지 않는다.
+    // 취소 성공 뒤 화면 이동은 부모가 처리하며, 취소 요청 실패와 구분한다.
     if (mountedRef.current) onCanceled();
   }
 
