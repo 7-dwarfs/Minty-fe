@@ -196,7 +196,7 @@ export default function MeetingDetailPage() {
           onClose={() => setCancelingMeeting(null)}
           onCanceled={() => {
             setCancelingMeeting(null);
-            setReloadKey((previous) => previous + 1);
+            navigate('/meetings', { replace: true });
           }}
         />
       )}
