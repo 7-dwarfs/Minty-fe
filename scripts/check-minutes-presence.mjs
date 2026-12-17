@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { getSchema } from '@tiptap/core'
 import { Node as PmNode } from '@tiptap/pm/model'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
-import { createCanvasExtensions } from '../src/pages/MeetingMinutesPage/canvas/canvasExtensions.js'
-import bindPresence from '../src/pages/MeetingMinutesPage/canvas/presence/bindPresence.js'
-import PresenceController from '../src/pages/MeetingMinutesPage/canvas/presence/PresenceController.js'
+import { createCanvasExtensions } from '../src/features/minutes/components/canvas/canvasExtensions.js'
+import bindPresence from '../src/features/minutes/components/canvas/presence/bindPresence.js'
+import PresenceController from '../src/features/minutes/components/canvas/presence/PresenceController.js'
 import {
   MAX_BLOCK_INDEX, buildPresencePayload, countTextblocks, createSessionId, fallbackText, isValidSessionId,
   partitionPeers, sanitizePeers, samePeers, selectionBlockIndex, summarizePeers, textblockOrdinal,
-} from '../src/pages/MeetingMinutesPage/canvas/presence/presenceModel.js'
-import { buildPresenceTag, createPresencePlugin, isExact, presenceDecorations, presencePluginKey } from '../src/pages/MeetingMinutesPage/canvas/presence/presencePlugin.js'
+} from '../src/features/minutes/components/canvas/presence/presenceModel.js'
+import { buildPresenceTag, createPresencePlugin, isExact, presenceDecorations, presencePluginKey } from '../src/features/minutes/components/canvas/presence/presencePlugin.js'
 
 const schema = getSchema(createCanvasExtensions())
 const node = (name, content, attrs = null) => schema.node(name, attrs, content)

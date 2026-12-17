@@ -8,10 +8,10 @@ import { createServer } from 'vite'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { matchRoutes, MemoryRouter } from 'react-router'
-import { exportMeetingMinutesPdfMock, getMeetingMinutesMock, minutesPanelMock, saveMinutesContentMock } from '../src/mocks/meetingMinutesMock.js'
-import { getMinutesView } from '../src/pages/MeetingMinutesPage/minutesStatus.js'
-import { canExportMeetingRowPdf, canExportPdf, exportErrorMessage, fallbackPdfFilename, isCancelledExport } from '../src/pages/MeetingMinutesPage/exportPdf.js'
-import MinutesAutosaveController from '../src/pages/MeetingMinutesPage/canvas/MinutesAutosaveController.js'
+import { exportMeetingMinutesPdfMock, getMeetingMinutesMock, minutesPanelMock, saveMinutesContentMock } from '../src/features/minutes/api/meetingMinutesMock.js'
+import { getMinutesView } from '../src/features/minutes/services/minutesStatus.js'
+import { canExportMeetingRowPdf, canExportPdf, exportErrorMessage, fallbackPdfFilename, isCancelledExport } from '../src/features/minutes/services/exportPdf.js'
+import MinutesAutosaveController from '../src/features/minutes/components/canvas/MinutesAutosaveController.js'
 import { meetingMinutesPath } from '../src/routes.js'
 
 // 실제 자격증명 대신 의미 없는 가짜 문자열로 공통 getter의 Bearer 전달만 확인한다.
@@ -511,7 +511,7 @@ for (const useMock of ['true', 'false']) {
     if (useMock === 'true') {
       // 제목 아래 첫 줄은 일시 · 호스트 · 참석자, 다음 줄은 장소(회의실 이름, 없으면 직접 입력한 장소)다.
       // 값이 없거나 공백이면 그 항목과 구분자를 빼고, null·undefined를 글자로 그리지 않는다.
-      const { formatHostName, formatPlace } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/formatMinutesView.js')
+      const { formatHostName, formatPlace } = await server.ssrLoadModule('/src/features/minutes/services/formatMinutesView.js')
       assert.equal(formatHostName({ participantId: 10, name: ' 홍길동 ' }), '홍길동')
       for (const host of [null, undefined, {}, { name: null }, { name: '  ' }]) assert.equal(formatHostName(host), '')
       assert.equal(formatPlace({ roomName: '본사 4층 중회의실', location: '외부 카페' }), '본사 4층 중회의실')
@@ -519,7 +519,7 @@ for (const useMock of ['true', 'false']) {
       assert.equal(formatPlace({ roomName: '  ', location: '외부 카페' }), '외부 카페')
       for (const meeting of [{}, { roomName: null, location: null }, { roomName: '', location: '   ' }, null]) assert.equal(formatPlace(meeting), '')
 
-      const { default: MeetingInfo } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/MeetingInfo.jsx')
+      const { default: MeetingInfo } = await server.ssrLoadModule('/src/features/minutes/components/MeetingInfo.jsx')
       const infoText = (meeting) => {
         const markup = renderToStaticMarkup(createElement(MeetingInfo, { meeting, minutes: { status: 'COMPLETED' } }))
         assert.doesNotMatch(markup, /null|undefined/)
@@ -540,10 +540,10 @@ for (const useMock of ['true', 'false']) {
       ])
     }
 
-    const { getMeetingMinutes, exportMeetingMinutesPdf } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
-    const { default: client, toApiError, unwrapApiResponse } = await server.ssrLoadModule('/src/api/client.js')
+    const { getMeetingMinutes, exportMeetingMinutesPdf } = await server.ssrLoadModule('/src/features/minutes/api/meetingMinutesApi.js')
+    const { default: client, toApiError, unwrapApiResponse } = await server.ssrLoadModule('/src/features/minutes/api/client.js')
     const sharedApi = await server.ssrLoadModule('/src/shared/api/index.js')
-    const { getMinutesErrorText } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/minutesErrorText.js')
+    const { getMinutesErrorText } = await server.ssrLoadModule('/src/features/minutes/services/minutesErrorText.js')
     // 회의록 전용 인스턴스를 만들지 않고 공통 apiClient와 그 인증 훅을 그대로 쓴다.
     assert.equal(client, sharedApi.apiClient)
     // 연동 후 계약에서는 공통 apiClient가 쓰는 것과 같은 토큰 저장 모듈로 저장과 삭제를 확인한다.
@@ -576,7 +576,7 @@ for (const useMock of ['true', 'false']) {
     assert.equal(result.minutes.content.type, 'doc')
     assert.equal(result.transcript.status, 'DONE')
     // 다른 참여자의 저장을 확인하는 5초 조회는 실제 API 모드에서만 켜진다.
-    const { minutesSyncEnabled } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/canvas/useMinutesSync.js')
+    const { minutesSyncEnabled } = await server.ssrLoadModule('/src/features/minutes/components/canvas/useMinutesSync.js')
     assert.equal(minutesSyncEnabled, useMock !== 'true')
     if (useMock === 'true') {
       // 목업은 HTTP를 보내지 않으므로 토큰 getter와 공통 401 처리기를 거치지 않는다.
@@ -783,9 +783,9 @@ for (const useMock of ['true', 'false']) {
         for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9, 404, 403]) assert.ok(html.includes(`href="/meetings/${id}/minutes"`), `example: ${id}`)
       }
 
-      const { getMeetingMinutes, exportMeetingMinutesPdf } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
-      const minutesApi = await server.ssrLoadModule('/src/api/minutesApi.js')
-      const { default: client } = await server.ssrLoadModule('/src/api/client.js')
+      const { getMeetingMinutes, exportMeetingMinutesPdf } = await server.ssrLoadModule('/src/features/minutes/api/meetingMinutesApi.js')
+      const minutesApi = await server.ssrLoadModule('/src/features/minutes/api/minutesApi.js')
+      const { default: client } = await server.ssrLoadModule('/src/features/minutes/api/client.js')
       const requests = []
       const presenceReply = [{ participantId: 7, name: '김철수', version: 3, blockIndex: 0 }]
       let exportReply = null
@@ -857,7 +857,7 @@ for (const useMock of ['true', 'false']) {
         await assert.rejects(exportMeetingMinutesPdf(9), { status: 403, code: 'MEETING_ACCESS_DENIED', detail: null })
         assert.equal(requests.length, 0)
         // 버튼은 공통 Button으로 그리고, 배포된 회의록(권한 판단은 서버 몫인 9번 포함)에서만 켠다. 배포 전과 생성 중·실패·대기는 끈다.
-        const { default: ExportPdfButton } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/ExportPdfButton.jsx')
+        const { default: ExportPdfButton } = await server.ssrLoadModule('/src/features/minutes/components/ExportPdfButton.jsx')
         const exportButton = (minutesView) => renderToStaticMarkup(createElement(ExportPdfButton, { minutesView }))
         for (const minutesView of [views[6], deniedView]) {
           const markup = exportButton(minutesView)
@@ -870,7 +870,7 @@ for (const useMock of ['true', 'false']) {
           assert.ok(exportButton(minutesView).includes('disabled=""'), `배포 전·미완료 회의록은 버튼을 끈다: ${minutesView.minutes.status}`)
         }
         // #13 회의 목록 행도 목업 모드에서는 HTTP 없이 같은 내려받기 처리를 쓴다.
-        const { downloadMinutesPdf } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/useExportPdf.js')
+        const { downloadMinutesPdf } = await server.ssrLoadModule('/src/features/minutes/hooks/useExportPdf.js')
         await withDownloads(async () => {
           assert.equal(await downloadMinutesPdf(publishedRow), null)
           assert.deepEqual(savedFiles.splice(0), ['주간 회의_2026-12-15.pdf'], '목업은 파일 이름을 주지 않아 행의 제목·날짜를 쓴다')
@@ -983,7 +983,7 @@ for (const useMock of ['true', 'false']) {
       assert.equal(requests.length, 0)
 
       // #13 회의 목록 행: 열람 버튼과 같은 처리로 행의 회의 번호를 한 번만 요청한다.
-      const { downloadMinutesPdf, useMeetingRowExportPdf } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/useExportPdf.js')
+      const { downloadMinutesPdf, useMeetingRowExportPdf } = await server.ssrLoadModule('/src/features/minutes/hooks/useExportPdf.js')
       const rowExport = (row) => {
         let result
         renderToStaticMarkup(createElement(function RowProbe() {
@@ -1066,7 +1066,7 @@ for (const useMock of ['true', 'false']) {
 
 // 참여자 권한: 참석자는 편집만 하고 배포는 못 한다. 참여자가 아니면 열람·저장 모두 막는다.
 await withServer({ VITE_USE_MOCK: 'true', VITE_DEV_MEMBER_ID: '2' }, async (server) => {
-  const mock = await server.ssrLoadModule('/src/mocks/meetingMinutesMock.js')
+  const mock = await server.ssrLoadModule('/src/features/minutes/api/meetingMinutesMock.js')
   const view = await mock.getMeetingMinutesMock(1)
   assert.deepEqual([view.viewer.name, view.viewer.canEdit, view.viewer.canPublish], ['김철수', true, false])
   await assert.rejects(mock.minutesPanelMock(1, 'POST', 'publish', { baseVersion: view.minutes.version }), { status: 403, code: 'MINUTES_PUBLISH_FORBIDDEN' })
@@ -1078,7 +1078,7 @@ await withServer({ VITE_USE_MOCK: 'true', VITE_DEV_MEMBER_ID: '2' }, async (serv
   assert.equal((await mock.exportMeetingMinutesPdfMock(7)).blob.type, 'application/pdf', '참석자도 배포된 회의록을 내보낸다')
 })
 await withServer({ VITE_USE_MOCK: 'true', VITE_DEV_MEMBER_ID: '5' }, async (server) => {
-  const mock = await server.ssrLoadModule('/src/mocks/meetingMinutesMock.js')
+  const mock = await server.ssrLoadModule('/src/features/minutes/api/meetingMinutesMock.js')
   await assert.rejects(mock.getMeetingMinutesMock(1), { status: 403, code: 'MEETING_ACCESS_DENIED' })
   await assert.rejects(mock.saveMinutesContentMock(1, savePayload(3)), { status: 403, code: 'MEETING_ACCESS_DENIED' })
   await assert.rejects(mock.exportMeetingMinutesPdfMock(7), { status: 403, code: 'MEETING_ACCESS_DENIED', detail: null })
@@ -1086,10 +1086,10 @@ await withServer({ VITE_USE_MOCK: 'true', VITE_DEV_MEMBER_ID: '5' }, async (serv
 
 // 편집기 스키마와 문서 보호: 편집 화면과 읽기 전용 화면이 같은 확장으로 문서를 그린다.
 await withServer({ VITE_USE_MOCK: 'true' }, async (server) => {
-  const { createCanvasExtensions } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/canvas/canvasExtensions.js')
-  const { createDocumentGuardPlugin, replaceDocumentMeta } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/canvas/documentGuard.js')
-  const { currentTableRow } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/canvas/tableRows.js')
-  const { minutesDocument, validMinutesDocument } = await server.ssrLoadModule('/src/mocks/minutesDocumentMock.js')
+  const { createCanvasExtensions } = await server.ssrLoadModule('/src/features/minutes/components/canvas/canvasExtensions.js')
+  const { createDocumentGuardPlugin, replaceDocumentMeta } = await server.ssrLoadModule('/src/features/minutes/components/canvas/documentGuard.js')
+  const { currentTableRow } = await server.ssrLoadModule('/src/features/minutes/components/canvas/tableRows.js')
+  const { minutesDocument, validMinutesDocument } = await server.ssrLoadModule('/src/features/minutes/api/minutesDocumentMock.js')
   const schema = getSchema(createCanvasExtensions())
 
   // 문서 제목 1~3단계는 페이지 h1·카드 h2 아래인 h3~h5로 그리고 JSON의 level은 data-level로 남긴다.
@@ -1100,7 +1100,7 @@ await withServer({ VITE_USE_MOCK: 'true' }, async (server) => {
     ['h3[data-level="1"]', 1], ['h4[data-level="2"]', 2], ['h5[data-level="3"]', 3], ['h1', 1], ['h2', 2], ['h3', 3],
   ])
   // 버전 미리보기도 편집기와 같은 h3~h5로 그린다.
-  const { default: RevisionPreview } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/canvas/history/RevisionPreview.jsx')
+  const { default: RevisionPreview } = await server.ssrLoadModule('/src/features/minutes/components/canvas/history/RevisionPreview.jsx')
   const headings = { type: 'doc', content: [1, 2, 3].map((level) => ({ type: 'heading', attrs: { level }, content: [{ type: 'text', text: `제목 ${level}` }] })) }
   const previewHtml = renderToStaticMarkup(createElement(RevisionPreview, { revision: { revisionNo: 1, content: headings } }))
   assert.deepEqual([...previewHtml.matchAll(/<(h\d)[^>]*>(.*?)<\/\1>/g)].map(([, tag, inner]) => [tag, inner.replace(/<[^>]+>/g, '')]),
