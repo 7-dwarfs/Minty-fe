@@ -8,6 +8,8 @@ import EmptyState from '@/shared/components/EmptyState';
 import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge';
 import PageHeader from '@/shared/components/PageHeader';
 import { getMeetingDetail } from '../api/meetingApi.js';
+import { getReservationHost } from '../api/reservationApi.js';
+import MeetingEditModal from '../components/MeetingEditModal.jsx';
 import { formatPreviewDateTime } from '../utils/reservation.js';
 import {
   formatReservedDate,
@@ -49,10 +51,25 @@ export default function MeetingDetailPage() {
   const { meetingId } = useParams();
   const navigate = useNavigate();
   const [reloadKey, setReloadKey] = useState(0);
+  const [editingMeeting, setEditingMeeting] = useState(null);
   // 숫자가 아닌 주소는 요청하지 않고 없는 회의로 본다.
   const isValidId = /^\d+$/.test(meetingId ?? '');
   const requestKey = `${meetingId}|${reloadKey}`;
   const [result, setResult] = useState({ key: null, status: 'loading', meeting: null });
+  // 회의 수정은 주최자만 할 수 있다(BE 주최자 검사). 로그인 사용자를 못 불러오면 수정 버튼을 숨긴다.
+  const [currentUserId, setCurrentUserId] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getReservationHost()
+      .then((user) => {
+        if (active) setCurrentUserId(user.id);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isValidId) return undefined;
@@ -99,6 +116,8 @@ export default function MeetingDetailPage() {
   const date = meeting.startAt.slice(0, 10);
   const statusText = getStatusText(meeting);
   const place = getMeetingPlace(meeting);
+  // 백엔드와 같이 주최자에게만, 끝나거나 취소되지 않은 회의에만 수정 버튼을 표시한다.
+  const canEdit = currentUserId === meeting.hostId && ['SCHEDULED', 'IN_PROGRESS'].includes(meeting.status);
 
   return (
     <div className={styles.page}>
@@ -151,13 +170,28 @@ export default function MeetingDetailPage() {
           </p>
         </section>
 
-        {/* 「회의 예약 취소」·「회의 수정」은 각 기능 이슈에서 모달과 함께 붙인다(#70 참고 사항) */}
+        {/* 「회의 예약 취소」는 별도 이슈에서 모달과 함께 붙인다. */}
         <div className={styles.actions}>
+          {canEdit && (
+            <Button variant="secondary" size="lg" onClick={() => setEditingMeeting(meeting)}>
+              회의 수정
+            </Button>
+          )}
           <Button size="lg" onClick={() => navigate(`/calendar?month=${date.slice(0, 7)}`)}>
             캘린더에서 보기
           </Button>
         </div>
       </Card>
+      {canEdit && editingMeeting === meeting && (
+        <MeetingEditModal
+          meeting={meeting}
+          onClose={() => setEditingMeeting(null)}
+          onSaved={() => {
+            setEditingMeeting(null);
+            setReloadKey((previous) => previous + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

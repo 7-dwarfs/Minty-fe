@@ -56,6 +56,30 @@
   overflow-wrap: anywhere;
 }
 
+/* DESIGN.md card-selected-place 작게(451×72). 지도는 왼쪽, 장소 정보는 오른쪽이다. */
+.compact {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  box-shadow: none;
+}
+
+.compact .map {
+  height: 100%;
+  min-height: 72px;
+}
+
+.compact .info {
+  min-width: 0;
+}
+
+.compact .name {
+  font: var(--font-typography-label-m-bold);
+}
+
+.compact .address {
+  font: var(--font-typography-caption-m-regular);
+}
+
 .name {
   font: var(--font-typography-heading-h5);
   color: var(--text-primary);

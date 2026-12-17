@@ -5,6 +5,12 @@
   min-width: 240px;
 }
 
+/* 수정 모달은 날짜가 한 줄을 채운다. 예약 페이지의 기본 너비는 유지한다. */
+.fullWidth {
+  width: 100%;
+  min-width: 0;
+}
+
 /* Figma Date Input: LG 48 · 너비 300(최소 240) · 좌우 16 · 아이콘과 글자 사이 8 */
 .field {
   display: flex;

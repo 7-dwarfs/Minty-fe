@@ -45,6 +45,7 @@ export default function RoomSelect({ selectedRoom, rooms, status, onChange, labe
 
     function handleKeyDown(event) {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       setIsOpen(false);
       triggerRef.current?.focus();
     }
