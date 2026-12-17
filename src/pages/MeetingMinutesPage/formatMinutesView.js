@@ -51,6 +51,18 @@ export function formatParticipants(participants) {
   return names.length > 4 ? `${shown} 외 ${names.length - 4}명` : shown
 }
 
+export function formatKoreanDateTime(value) {
+  if (!value) return '-'
+  const { year, month, day, weekday, time } = parseDateTime(value)
+  return `${year}년 ${month}월 ${day}일 (${weekday})${time ? ` ${time}` : ''}`
+}
+
+export function formatShortDateTime(value) {
+  if (!value) return ''
+  const { month, day, time } = parseDateTime(value)
+  return `${pad(month)}.${pad(day)} ${time}`.trim()
+}
+
 const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')
 
 // 호스트는 응답의 host(주최자 참여자)의 이름이다. 없거나 비어 있으면 빈 문자열을 돌려 표시하지 않는다.

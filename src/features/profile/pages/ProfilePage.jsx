@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router';
+import { useLocation, useNavigate, useOutletContext } from 'react-router';
 import { useContext } from 'react';
 import Avatar from '@/shared/components/Avatar';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
+import ConfirmDialog from '@/shared/components/ConfirmDialog';
 import Dropdown from '@/shared/components/Dropdown';
 import IconButton from '@/shared/components/IconButton';
 import SearchField from '@/shared/components/SearchField';
 import TextField from '@/shared/components/TextField';
 import Toggle from '@/shared/components/Toggle';
 import { AuthContext } from '@/features/auth/authContext.js';
-import { findProfileDepartments, getProfile, toProfile, updateProfile } from '../api/profileApi.js';
+import { findProfileDepartments, getProfile, requestAccountWithdrawal, toProfile, updateProfile } from '../api/profileApi.js';
 import styles from './ProfilePage.module.css';
 
 const basicFields = [
@@ -19,17 +20,30 @@ const basicFields = [
   { key: 'phone', label: '전화번호', placeholder: '하이픈(-) 없이 숫자만 입력해 주세요', type: 'tel' },
   { key: 'email', label: '이메일', placeholder: '이메일을 입력해 주세요', type: 'email' },
 ];
+const WITHDRAWAL_FAILURE_TYPES = new Set([
+  'MINTY_WITHDRAWAL_INVALID_STATE',
+  'OAUTH_CANCELLED',
+  'GITHUB_ACCOUNT_MISMATCH',
+  'REVOCATION_FAILED',
+  'WITHDRAWAL_FAILED',
+  'OAUTH_FAILED',
+]);
+const WITHDRAWAL_MESSAGE_ORIGIN = new URL(
+  import.meta.env.VITE_OAUTH_BASE_URL || 'http://localhost:8080',
+).origin;
 
 function optionalLabel(label) {
   return <>{label} <span className={styles.optional}>(선택)</span></>;
 }
 
 export default function ProfilePage() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useContext(AuthContext);
+  const { clearSession, completeProfile, logout } = useContext(AuthContext);
   const { profile, setProfile, showPhoto, setPhotoPreview } = useOutletContext();
   const previousProfile = useRef(profile);
-  const [editing, setEditing] = useState(false);
+  const initialProfileData = useRef(location.state?.profileData ?? null);
+  const [editing, setEditing] = useState(location.state?.openEditing === true);
   const [draft, setDraft] = useState(profile);
   const [showErrors, setShowErrors] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -38,6 +52,14 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
+  const [withdrawalOpen, setWithdrawalOpen] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawalError, setWithdrawalError] = useState('');
+  const withdrawalInFlight = useRef(false);
+  const withdrawalPopup = useRef(null);
+  const withdrawalCloseTimer = useRef(null);
+  const withdrawalPendingUntil = useRef(0);
+  const withdrawalStatusChecking = useRef(false);
   const [departmentOptions, setDepartmentOptions] = useState(null);
   const [departmentSearching, setDepartmentSearching] = useState(false);
   const [departmentOpen, setDepartmentOpen] = useState(false);
@@ -48,16 +70,27 @@ export default function ProfilePage() {
 
   const loadProfile = useCallback(async () => {
     try {
-      const nextProfile = toProfile(await getProfile(), previousProfile.current);
+      const profileData = initialProfileData.current ?? await getProfile();
+      initialProfileData.current = null;
+      const nextProfile = toProfile(profileData, previousProfile.current);
       previousProfile.current = nextProfile;
       setProfile(nextProfile);
       setDraft(nextProfile);
+      if (profileData.profileCompleted) completeProfile();
     } catch {
       setLoadError('프로필을 불러오지 못했습니다. 다시 시도해 주세요.');
     } finally {
       setLoading(false);
     }
-  }, [setProfile]);
+  }, [completeProfile, setProfile]);
+
+  useEffect(() => {
+    if (!location.state?.profileData) return;
+    navigate(location.pathname, {
+      replace: true,
+      state: { openEditing: location.state.openEditing === true },
+    });
+  }, [location.pathname, location.state, navigate]);
 
   useEffect(() => { loadProfile(); }, [loadProfile]);
 
@@ -69,6 +102,71 @@ export default function ProfilePage() {
 
   // 편집 중 다른 메뉴로 이동하면 저장하지 않은 사진 표시 설정을 되돌린다.
   useEffect(() => () => setPhotoPreview(undefined), [setPhotoPreview]);
+
+  useEffect(() => {
+    function finishWithdrawal(message, success = false, keepChecking = false) {
+      withdrawalInFlight.current = false;
+      setWithdrawing(false);
+      setWithdrawalOpen(false);
+      withdrawalPopup.current = null;
+      if (!keepChecking) withdrawalPendingUntil.current = 0;
+      if (withdrawalCloseTimer.current !== null) {
+        window.clearTimeout(withdrawalCloseTimer.current);
+        withdrawalCloseTimer.current = null;
+      }
+      if (success) {
+        clearSession();
+        navigate('/login', { replace: true });
+      } else {
+        setWithdrawalError(message);
+      }
+    }
+
+    function receiveWithdrawalMessage(event) {
+      if (event.origin !== WITHDRAWAL_MESSAGE_ORIGIN || event.source !== withdrawalPopup.current) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+      if (data.type === 'MINTY_WITHDRAWAL_SUCCESS') {
+        finishWithdrawal('', true);
+      } else if (WITHDRAWAL_FAILURE_TYPES.has(data.type)) {
+        finishWithdrawal('회원 탈퇴를 완료하지 못했습니다. 다시 시도해 주세요.');
+      }
+    }
+
+    const closeInterval = window.setInterval(() => {
+      const popup = withdrawalPopup.current;
+      if (!popup?.closed || withdrawalCloseTimer.current !== null) return;
+      withdrawalCloseTimer.current = window.setTimeout(() => {
+        withdrawalCloseTimer.current = null;
+        if (withdrawalPopup.current === popup && popup.closed) {
+          finishWithdrawal('재인증 창이 닫혀 회원 탈퇴가 완료되지 않았습니다.', false, true);
+        }
+      }, 500);
+    }, 250);
+
+    // 팝업 메시지나 닫힘 감지가 실제 탈퇴 처리보다 먼저 끝나는 경우를 확인한다.
+    const statusInterval = window.setInterval(async () => {
+      if (withdrawalPendingUntil.current <= Date.now() || withdrawalStatusChecking.current) return;
+      withdrawalStatusChecking.current = true;
+      try {
+        await getProfile();
+      } catch (error) {
+        if (error.status === 401 && error.response?.data?.data?.code === 'UNAUTHORIZED') {
+          finishWithdrawal('', true);
+        }
+      } finally {
+        withdrawalStatusChecking.current = false;
+      }
+    }, 2000);
+
+    window.addEventListener('message', receiveWithdrawalMessage);
+    return () => {
+      window.removeEventListener('message', receiveWithdrawalMessage);
+      window.clearInterval(closeInterval);
+      window.clearInterval(statusInterval);
+      if (withdrawalCloseTimer.current !== null) window.clearTimeout(withdrawalCloseTimer.current);
+    };
+  }, [clearSession, navigate]);
 
   function update(key, value) {
     setDraft(current => ({ ...current, [key]: value }));
@@ -142,6 +240,7 @@ export default function ProfilePage() {
       previousProfile.current = nextProfile;
       setProfile({ ...nextProfile, showPhoto });
       setDraft(nextProfile);
+      if (nextProfile.profileCompleted) completeProfile();
       setPhotoPreview(undefined);
       setShowErrors(false);
       setEditing(false);
@@ -220,6 +319,47 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleWithdrawal() {
+    if (withdrawalInFlight.current) return;
+    const width = Math.min(600, window.screen.availWidth);
+    const height = Math.min(700, window.screen.availHeight);
+    const left = Math.max(0, window.screenX + (window.outerWidth - width) / 2);
+    const top = Math.max(0, window.screenY + (window.outerHeight - height) / 2);
+    const features = `popup=yes,width=${width},height=${height},left=${Math.round(left)},top=${Math.round(top)}`;
+    const popup = window.open('', 'minty-github-withdrawal', features);
+    if (!popup) {
+      setWithdrawalError('팝업이 차단되었습니다. 팝업을 허용한 뒤 다시 시도해 주세요.');
+      setWithdrawalOpen(false);
+      return;
+    }
+    withdrawalPopup.current = popup;
+    withdrawalInFlight.current = true;
+    setWithdrawing(true);
+    setWithdrawalError('');
+    try {
+      const authorizationUrl = await requestAccountWithdrawal();
+      withdrawalPendingUntil.current = Date.now() + 300000;
+      if (popup.closed) {
+        withdrawalPopup.current = null;
+        setWithdrawalError('재인증 창이 닫혀 회원 탈퇴가 완료되지 않았습니다.');
+        setWithdrawalOpen(false);
+        return;
+      }
+      popup.location.replace(authorizationUrl);
+      popup.focus();
+    } catch {
+      popup.close();
+      withdrawalPopup.current = null;
+      setWithdrawalError('회원 탈퇴를 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      setWithdrawalOpen(false);
+    } finally {
+      if (withdrawalPopup.current !== popup) {
+        withdrawalInFlight.current = false;
+        setWithdrawing(false);
+      }
+    }
+  }
+
   return (
     <div className={styles.page} data-editing={editing}>
       <div className={styles.title}>
@@ -248,6 +388,7 @@ export default function ProfilePage() {
           </div>
         </div>
         {logoutError && <p className={styles.formError} role="alert">{logoutError}</p>}
+        {withdrawalError && <p className={styles.formError} role="alert">{withdrawalError}</p>}
       </Card>
       <Card>
         <div className={styles.fields}>
@@ -314,13 +455,26 @@ export default function ProfilePage() {
             }} />
           {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
           <div className={styles.submit}>
-            {!editing && <Button variant="danger" size="lg" disabled={saving}>회원 탈퇴</Button>}
+            {!editing && <Button variant="danger" size="lg" disabled={saving || withdrawing} onClick={() => {
+              setWithdrawalError('');
+              setWithdrawalOpen(true);
+            }}>회원 탈퇴</Button>}
             <Button size="lg" disabled={saving} onClick={editing ? previewSave : startEditing}>
               {editing && saving ? '저장 중...' : `프로필 ${editing ? '저장' : '수정'}`}
             </Button>
           </div>
         </div>
       </Card>
+      <ConfirmDialog
+        open={withdrawalOpen}
+        onClose={() => { if (!withdrawing) setWithdrawalOpen(false); }}
+        onConfirm={handleWithdrawal}
+        title="회원 탈퇴"
+        description="탈퇴하면 계정에 다시 로그인할 수 없습니다. 정말 탈퇴하시겠습니까?"
+        confirmLabel={withdrawing ? '탈퇴 처리 중...' : '탈퇴하기'}
+        cancelLabel="취소"
+        tone="danger"
+      />
     </div>
   );
 }
