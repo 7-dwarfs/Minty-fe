@@ -107,8 +107,8 @@ export default function WorkspaceLayout() {
         )}
       </div>
       <div className={styles.column}>
-        {/* 홈 대시보드(F-003-005)는 데모 표시(활성 회의실)만 켠다.
-            진행 중인 회의가 실제로 있으면 홈에서도 회의실 입장 클릭이 그 회의실로 바로 간다. */}
+        {/* 회의실 입장은 홈 대시보드(F-003-005)에서도 진행 중(IN_PROGRESS)인 내 회의가 있을 때만 켜고 그 회의실로 바로 간다.
+            없으면 회색이고 누를 수 없다. */}
         <Header
           dashboard={isDashboard}
           notificationCount={notifications.unreadCount}
@@ -122,7 +122,7 @@ export default function WorkspaceLayout() {
               onClose={closeNotifications}
             />
           }
-          hasLiveMeeting={isDashboard || Boolean(liveMeeting)}
+          hasLiveMeeting={Boolean(liveMeeting)}
           onEnterRoom={liveMeeting ? () => navigate(meetingRoomPath(liveMeeting.meetingId)) : undefined}
           onNewMeeting={() => navigate('/meetings/new')}
           sidebarCollapsed={sidebarCollapsed}
