@@ -29,8 +29,8 @@ import styles from './LiveMeetingPage.module.css';
 // - 채팅(F-003-004): 같은 WebSocket CHAT 도메인 SEND/MESSAGE + 이력 조회.
 //   서버가 발신자 포함 전원에게 되돌려주므로 로컬 에코는 하지 않는다.
 // - 녹음(F-003-002, #62): 주최자만 시작할 수 있고, 녹음 전용 WebSocket으로
-//   마이크 음성(WebM/Opus 1초 조각)을 보낸다. 송출 소켓과는 별도 연결이라
-//   녹음을 멈춰도 회의는 이어진다. 회의 종료 시에는 녹음을 먼저 마무리한다.
+//   마이크 음성(WebM/Opus 1초 조각)을 보낸다. 녹음 종료 버튼은 두지 않고,
+//   회의 종료 시 녹음을 먼저 마무리한 뒤 회의를 종료한다.
 export default function LiveMeetingPage() {
   const { meetingId: meetingIdParam } = useParams();
   const meetingId = Number(meetingIdParam);
@@ -240,14 +240,13 @@ export default function LiveMeetingPage() {
       prev === RECORDER_STATUS.STARTING &&
       recorderStatus === RECORDER_STATUS.RECORDING
     ) {
-      notify('녹음을 시작했어요.');
+      notify('녹음을 시작했어요. 회의 종료 시 같이 종료돼요.');
     }
   }, [recorderStatus, notify]);
 
-  const handleToggleRecording = () => {
-    if (recorderStatus === RECORDER_STATUS.RECORDING) {
-      stopRecording().then(() => notify('녹음을 종료했어요.'));
-    } else if (
+  // 녹음은 시작만 버튼으로 받고, 종료는 회의 종료 때 함께 처리한다.
+  const handleStartRecording = () => {
+    if (
       recorderStatus === RECORDER_STATUS.IDLE ||
       recorderStatus === RECORDER_STATUS.ERROR
     ) {
@@ -537,8 +536,9 @@ export default function LiveMeetingPage() {
               }
               size="lg"
               icon="radio_button_checked"
-              onClick={handleToggleRecording}
+              onClick={handleStartRecording}
               disabled={
+                recorderStatus === RECORDER_STATUS.RECORDING ||
                 recorderStatus === RECORDER_STATUS.STARTING ||
                 recorderStatus === RECORDER_STATUS.STOPPING
               }
