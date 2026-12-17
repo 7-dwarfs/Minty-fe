@@ -184,14 +184,9 @@ export default function MeetingDetailPage() {
 
         <div className={styles.actions}>
           {canRespondToInvitation && (
-            <>
-              <Button variant="dangerOutline" size="lg" onClick={() => setInvitationResponse('DECLINED')}>
-                초대 거절
-              </Button>
-              <Button size="lg" onClick={() => setInvitationResponse('ACCEPTED')}>
-                초대 수락
-              </Button>
-            </>
+            <Button size="lg" onClick={() => setInvitationResponse('ACCEPTED')}>
+              초대 수락
+            </Button>
           )}
           {canCancel && (
             <Button variant="dangerOutline" size="lg" onClick={() => setCancelingMeeting(meeting)}>
@@ -231,13 +226,11 @@ export default function MeetingDetailPage() {
       {canRespondToInvitation && invitationResponse && (
         <InvitationResponseDialog
           meeting={meeting}
-          response={invitationResponse}
           onClose={() => setInvitationResponse(null)}
           onAccepted={() => {
             setInvitationResponse(null);
             setReloadKey((previous) => previous + 1);
           }}
-          onDeclined={() => navigate(`/calendar?month=${date.slice(0, 7)}`, { replace: true })}
         />
       )}
     </div>
