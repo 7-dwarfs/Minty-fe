@@ -83,9 +83,7 @@ export default function MeetingListPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <PageHeader title="전체 회의 목록" description="전체 회의, 부서 회의, 내 회의를 나눠서 확인해요." />
-      </div>
+      <PageHeader inline title="전체 회의 목록" description="전체 회의, 부서 회의, 내 회의를 나눠서 확인해요." />
       <div className={styles.body}>
         <Card>
           <div className={styles.cardHeader}>
