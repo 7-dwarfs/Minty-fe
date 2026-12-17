@@ -1,8 +1,10 @@
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import Button from '@/shared/components/Button'
 import Card from '@/shared/components/Card'
 import Icon from '@/shared/components/Icon'
-import MinutesDocument from './MinutesDocument.jsx'
+import MinutesCanvas from './canvas/MinutesCanvas.jsx'
+import CommentDraftsProvider from './canvas/comments/CommentDraftsProvider.jsx'
 import MinutesStatusView from './MinutesStatusView.jsx'
 import { daysUntil, formatFailedAt, formatStartNotice } from './formatMinutesView.js'
 import { meetingRoomPath } from '../../routes.js'
@@ -69,8 +71,21 @@ function StateContent({ view, minutesView }) {
   }
 }
 
-export default function MinutesSection({ minutesView, view }) {
-  const { minutes } = minutesView
+export default function MinutesSection({ meetingId, minutesView, view, onSaved, onLatest }) {
+  const { minutes, viewer } = minutesView
+  const [canvasState, setCanvasState] = useState({ generation: 0, selection: null, notice: null })
+  const acceptLatest = useCallback((latest, selection = null, notice = null) => {
+    onLatest(latest)
+    setCanvasState((current) => ({ generation: current.generation + 1, selection, notice }))
+  }, [onLatest])
+  if (view === 'completed') {
+    return (
+      <CommentDraftsProvider>
+        <MinutesCanvas key={canvasState.generation} meetingId={meetingId} minutes={minutes} viewer={viewer} onSaved={onSaved}
+          initialSelection={canvasState.selection} notice={canvasState.notice} onLatest={acceptLatest} />
+      </CommentDraftsProvider>
+    )
+  }
   return (
     <>
       <section aria-labelledby="minutes-title">
@@ -79,14 +94,7 @@ export default function MinutesSection({ minutesView, view }) {
             <h2 id="minutes-title">AI 구조화 회의록</h2>
             <span className={styles.templateName}>표준 회의록 템플릿</span>
           </div>
-          {view === 'completed' ? (
-            <>
-              <MinutesDocument content={minutes.content} />
-              {minutes.lastEditor && <p className={styles.editInfo}>
-                <span>수정됨 ({minutes.lastEditor.name})</span>
-              </p>}
-            </>
-          ) : <StateContent view={view} minutesView={minutesView} />}
+          <StateContent view={view} minutesView={minutesView} />
         </Card>
       </section>
       {/* 안내 문구는 요약 내용과 헷갈리지 않게 요약 상자 밖에 일반 글자로 둔다. */}
