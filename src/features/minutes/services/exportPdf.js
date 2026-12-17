@@ -29,7 +29,7 @@ export function canExportPdf(minutesView) {
 const ROW_ROLES = ['HOST', 'ATTENDEE']
 
 // 회의 목록 행(GET /api/overview, /me, /department의 data.content[] 항목)은 열람 응답과 모양이 달라 따로 판단한다.
-// 목록 응답에는 아직 배포 여부가 없으므로 minutesPublished가 true로 온 행만 허용한다. 내 역할(주최자·수락한 참여자)이 없는 회의는
+// 배포 여부는 목록 응답의 minutesPublished로 알고, true로 온 행만 허용한다(필드가 없으면 배포 전으로 본다). 내 역할(주최자·수락한 참여자)이 없는 회의는
 // 서버가 내보내기를 거절하므로 막는다(목록의 다른 작업 버튼과 같은 규칙).
 export function canExportMeetingRowPdf(row) {
   // 회의 번호는 서버의 Long이라 JSON 숫자로 온다.
