@@ -529,29 +529,6 @@ export default function LiveMeetingPage() {
               </Button>
             )}
             <Button
-              variant={
-                recorderStatus === RECORDER_STATUS.RECORDING
-                  ? 'danger'
-                  : 'secondary'
-              }
-              size="lg"
-              icon="radio_button_checked"
-              onClick={handleStartRecording}
-              disabled={
-                recorderStatus === RECORDER_STATUS.RECORDING ||
-                recorderStatus === RECORDER_STATUS.STARTING ||
-                recorderStatus === RECORDER_STATUS.STOPPING
-              }
-            >
-              {recorderStatus === RECORDER_STATUS.RECORDING
-                ? `음성 녹음 중 ${formatDuration(recorderElapsed)}`
-                : recorderStatus === RECORDER_STATUS.STARTING
-                  ? '녹음 시작 중…'
-                  : recorderStatus === RECORDER_STATUS.STOPPING
-                    ? '녹음 종료 중…'
-                    : '녹음 시작'}
-            </Button>
-            <Button
               variant="danger"
               size="lg"
               icon="call_end"
@@ -559,6 +536,20 @@ export default function LiveMeetingPage() {
             >
               회의 종료
             </Button>
+            {/* 녹음 시작 후에는 버튼을 숨긴다. 녹음 상태는 헤더 REC 배지와
+                경과 시간으로 표시하고, 종료는 회의 종료 때 함께 처리한다.
+                시작에 실패하면(ERROR) 버튼이 다시 나타나 재시도할 수 있다. */}
+            {(recorderStatus === RECORDER_STATUS.IDLE ||
+              recorderStatus === RECORDER_STATUS.ERROR) && (
+              <Button
+                variant="secondary"
+                size="lg"
+                icon="radio_button_checked"
+                onClick={handleStartRecording}
+              >
+                녹음 시작
+              </Button>
+            )}
           </div>
         )}
       </section>
