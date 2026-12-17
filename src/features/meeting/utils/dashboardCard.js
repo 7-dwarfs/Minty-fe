@@ -41,35 +41,14 @@ export function newestFirst(cards) {
   });
 }
 
-// 홈에서 처음 보이는 카드 수. 나머지는 '회의 전체 보기'를 눌러야 보인다.
+// 홈에 보이는 카드 수. 나머지 카드는 홈에 그리지 않고 '회의 전체 보기'로 회의 목록(/meetings)에서 본다(#122).
 export const DASHBOARD_PREVIEW_COUNT = 4;
 
-// 전체 탭 미리보기의 칸: 진행 중 → 예정됨 → 배포됨 → 수정됨 순으로, 칸마다 그 상태의 가장 최근 회의 한 건.
-// 배포와 수정이 모두 있는 회의는 카드 배지처럼 배포됨으로 본다.
-const PREVIEW_SLOTS = ['IN_PROGRESS', 'SCHEDULED', 'PUBLISHED', 'EDITED'];
-
-function previewSlotOf(card) {
-  if (card.meetingStatus === 'IN_PROGRESS' || card.meetingStatus === 'SCHEDULED') return card.meetingStatus;
-  if (card.meetingStatus !== 'ENDED') return null;
-  if (hasText(card.publishedAt)) return 'PUBLISHED';
-  if (hasText(card.lastEditorName)) return 'EDITED';
-  return null;
-}
-
-// 탭과 펼침 여부에 따라 보일 카드(서버 카드 모양)와 숨긴 카드가 있는지 돌려준다.
-// - 펼침: 그 탭의 카드 전부. 진행 중 → 예정 → 종료 순이고 각 묶음 안은 최근 순.
-// - 접힘, 전체 탭: 진행 중·예정됨·배포됨·수정됨에서 가장 최근 회의 한 건씩(없는 상태는 건너뜀).
-// - 접힘, 다른 탭: 그 탭에서 최근 순으로 DASHBOARD_PREVIEW_COUNT건.
-export function selectDashboardCards(cards, tabKey, expanded) {
+// 탭에 맞는 카드(서버 카드 모양) 중 앞의 DASHBOARD_PREVIEW_COUNT건을 돌려준다.
+// 순서는 진행 중 → 예정 → 종료이고 각 묶음 안은 최근 순이다.
+export function selectDashboardCards(cards, tabKey) {
   const all = orderForDashboard(newestFirst(filterByTab(cards, tabKey)));
-  let preview;
-  if (tabKey === 'ALL') {
-    const newest = newestFirst(cards);
-    preview = PREVIEW_SLOTS.map((slot) => newest.find((card) => previewSlotOf(card) === slot)).filter(Boolean);
-  } else {
-    preview = all.slice(0, DASHBOARD_PREVIEW_COUNT);
-  }
-  return { visible: expanded ? all : preview, hasMore: all.length > preview.length };
+  return { visible: all.slice(0, DASHBOARD_PREVIEW_COUNT) };
 }
 
 // '2026-12-04T10:00:00'을 시간대 변환 없이 서버가 준 값 그대로 읽는다.

@@ -47,8 +47,8 @@ const FOOTER_ICONS = {
 
 // 회의 카드는 GET /api/overview/dashboard/card 응답으로 그린다(F-003-005, #53).
 // 필터는 받은 카드의 meetingStatus로 프론트에서 나눈다.
-// 처음에는 진행 중·예정됨·배포됨·수정됨의 가장 최근 회의 한 건씩(최대 4건)만 보이고, '회의 전체 보기'로 모두 펼친다.
-// 펼친 순서는 진행 중 → 예정 → 종료이고, 각 묶음 안에서는 최근 순(시작 시각이 늦은 순)이다.
+// 탭에 맞는 카드 중 4건만 보이고 나머지는 그리지 않는다. '회의 전체 보기'는 회의 목록(/meetings)으로 이동한다(#122).
+// 순서는 진행 중 → 예정 → 종료이고, 각 묶음 안에서는 최근 순(시작 시각이 늦은 순)이다.
 const EMPTY_TEXT = {
   ALL: { title: '참여하는 회의가 없습니다', description: '수락한 회의가 생기면 여기에 표시됩니다.' },
   IN_PROGRESS: { title: '진행 중인 회의가 없습니다' },
@@ -321,7 +321,7 @@ function searchCards(cards, keyword) {
 // 검색 결과가 없을 때
 const SEARCH_EMPTY_TEXT = { title: '검색 결과가 없습니다', description: '회의명, 참여자, 장소로 다시 검색해 보세요.' };
 
-function DashboardCards({ cards, status, error, reload, tab, expanded, searching }) {
+function DashboardCards({ cards, status, error, reload, tab, searching }) {
   if (status === 'loading') {
     return (
       <div className={styles.cardsState} role="status">
@@ -341,7 +341,7 @@ function DashboardCards({ cards, status, error, reload, tab, expanded, searching
       </div>
     );
   }
-  const views = selectDashboardCards(cards, tab, expanded).visible.map(toDashboardCardView).filter(Boolean);
+  const views = selectDashboardCards(cards, tab).visible.map(toDashboardCardView).filter(Boolean);
   if (views.length === 0) {
     const text = searching ? SEARCH_EMPTY_TEXT : (EMPTY_TEXT[tab] ?? EMPTY_TEXT.ALL);
     return (
@@ -362,15 +362,13 @@ function DashboardCards({ cards, status, error, reload, tab, expanded, searching
 export default function DashboardPage() {
   const { cards: allCards, status, error, reload } = useDashboardCards();
   // 검색어를 입력하는 대로 받아 온 카드에서 회의명·참여자·장소로 거른다. 탭·건수·카드는 검색 결과로 보여 준다.
-  // 검색 중에는 맞는 카드를 모두 보여 주고 '회의 전체 보기'는 숨긴다.
+  // 검색 결과도 4건까지만 보인다.
+  const navigate = useNavigate();
   const [keyword, setKeyword] = useState('');
   const searching = normalizeKeyword(keyword) !== '';
   const cards = searchCards(allCards, keyword);
   const [tab, setTab] = useState('ALL');
-  // 처음에는 카드 일부만 보이고, '회의 전체 보기'를 누르면 그 탭의 카드를 모두 펼친다. 탭을 바꾸면 다시 접는다.
-  const [expanded, setExpanded] = useState(false);
   const counts = countByTab(cards);
-  const { hasMore } = selectDashboardCards(cards, tab, expanded);
   const todayKey = toDateKey(new Date());
   // 제목 줄의 오늘 회의 건수도 달력과 같은 캘린더 일정으로 센다
   const today = useCalendarMeetings(todayKey, todayKey);
@@ -378,7 +376,6 @@ export default function DashboardPage() {
 
   function selectTab(key) {
     setTab(key);
-    setExpanded(false);
   }
 
   return (
@@ -425,22 +422,15 @@ export default function DashboardPage() {
             error={error}
             reload={reload}
             tab={tab}
-            expanded={expanded || searching}
             searching={searching}
           />
 
-          {status === 'success' && hasMore && !searching && (
-            <div className={styles.allMeetingsRow}>
-              <Button
-                variant="secondary"
-                size="md"
-                trailingIcon={expanded ? 'expand_less' : 'chevron_right'}
-                onClick={() => setExpanded((value) => !value)}
-              >
-                {expanded ? '접기' : '회의 전체 보기'}
-              </Button>
-            </div>
-          )}
+          {/* 카드 수와 상관없이 항상 보이고, 누르면 회의 목록(router.js의 meetings 경로)으로 이동한다 */}
+          <div className={styles.allMeetingsRow}>
+            <Button variant="secondary" size="md" trailingIcon="chevron_right" onClick={() => navigate('/meetings')}>
+              회의 전체 보기
+            </Button>
+          </div>
         </div>
       </div>
     </div>
