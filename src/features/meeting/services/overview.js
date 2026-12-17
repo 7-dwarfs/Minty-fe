@@ -151,3 +151,9 @@ export function formatStartAt(value) {
   const [, year, month, day, hour, minute] = match
   return `${year}.${pad(month)}.${pad(day)} ${hour}:${minute}`
 }
+
+// 목록 훅이 지금 요청의 결과만 고른다. 같은 조건(key)으로 돌아와도 요청 세대(generation)가 다르면 이전 성공 결과를 쓰지 않는다.
+// (A 성공 → B 불러오는 중 → A로 복귀: 새 A가 끝나기 전까지는 불러오는 중이다.)
+export function pickCurrentResult(result, key, generation) {
+  return result?.key === key && result.generation === generation ? result : { status: 'loading', pageData: null, error: null }
+}
