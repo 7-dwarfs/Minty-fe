@@ -49,6 +49,14 @@
   --modal-width: 640px;
 }
 
+/* Figma 회의 취소 확인(748:6142): 640 너비, 모든 방향 Padding 24. */
+.meetingConfirm {
+  --modal-width: 640px;
+
+  padding: var(--space-24);
+  box-shadow: var(--elevation-dialog);
+}
+
 .alert {
   --modal-width: 440px;
 }

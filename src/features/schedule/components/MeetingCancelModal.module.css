@@ -1,0 +1,58 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font: var(--font-typography-heading-h4);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+}
+
+/* DESIGN.md 회의 정보 줄: 취소 모달 레이블 너비 48. */
+.row dt {
+  width: 48px;
+  flex-shrink: 0;
+  font: var(--font-typography-label-m-bold);
+}
+
+.row dd {
+  min-width: 0;
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.status,
+.error {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+}
+
+.status {
+  color: var(--text-secondary);
+}
+
+.error {
+  color: var(--status-danger);
+}

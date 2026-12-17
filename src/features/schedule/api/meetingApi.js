@@ -11,6 +11,11 @@ export async function getMeetingDetail(meetingId) {
   return meeting;
 }
 
+// 취소는 행을 지우지 않고 CANCELED 상태로 바꾼다. 성공 응답은 본문 없는 204다.
+export async function cancelMeeting(meetingId) {
+  await apiClient.delete(`/meetings/${meetingId}`);
+}
+
 // null은 기존 값을 유지하므로, 선택 항목을 비울 때도 빈 문자열을 전송한다.
 export async function updateMeeting(meetingId, changes) {
   const response = await apiClient.patch(`/meetings/${meetingId}`, changes);

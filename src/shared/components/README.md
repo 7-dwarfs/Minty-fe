@@ -68,7 +68,7 @@ DESIGN.md의 5개 분류(Minty/Assets·Components·Patterns·Domain·Layout)를 
 | --- | --- | --- | --- | --- |
 | `Card` | 흰 상자 | `padding` md(24)·sm(16), `interactive`(Hover 그림자), `strongBorder`(홈 대시보드 진행 중 카드용 진한 테두리), `noShadow`(그림자 없음, 홈 대시보드 #50 전용), `as` | — | `card` |
 | `Modal` | 폼·수정 모달 | `open`, `onClose`, `title`, **`size`** form(576)·edit(1040), `footer`, `fullScreenOnMobile` | — | `modal 공통`, `modal-form`, `modal-edit` |
-| `ConfirmDialog` | 되돌릴 수 없는 동작 확인 | `open`, `onClose`, `onConfirm`, `title`, `description`, **`tone`** danger·primary, `confirmLabel`, `children`(정보 상자, 있으면 640·없으면 440) | — | `modal-confirm`, `dialog-confirm` |
+| `ConfirmDialog` | 되돌릴 수 없는 동작 확인 | `open`, `onClose`, `onConfirm`, `title`, `description`, **`tone`** danger·primary, `confirmLabel`, `children`(정보 상자, 있으면 640·없으면 440), `variant` default·meeting(취소 모달 Figma 여백·글자), `busy`(버튼 비활성·닫기 차단) | 기본·처리 중 | `modal-confirm`, `dialog-confirm` |
 | `Dropdown` | 검색 결과 목록 | **`type`** participant·affiliation·place, `caption`, `items`, `selectedIds`, `onSelect`, `context` page(288)·modal(224), `note` | 항목 Hover, Focus | `dropdown-search`, `dropdown-affiliation-search`, `dropdown-place-search` |
 | `NotificationDropdown` | 헤더 알림 목록 | `items` [{id, title, meta, unread}], `onItemClick`, `emptyText` | 읽음·읽지 않음, 빈 상태 | `dropdown-notification` |
 | `EmptyState` | 빈 화면 | `title`, `description`, `action`(버튼 노드) | Desktop·Mobile(CSS) | Patterns 빈 화면 |

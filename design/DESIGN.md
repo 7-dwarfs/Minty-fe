@@ -756,6 +756,7 @@ Figma의 공통 컴포넌트 영역에는 "모든 화면은 이 영역의 컴포
 - **modal 공통**: 화면 전체 `overlay-dim`, 오른쪽 위 회색 24px ✕(상자·테두리 없음). 가입 ✕는 가입을 취소하고 로그인으로 간다. 데스크톱 가운데, 태블릿 좌우 24px, 모바일 좌우 16px이다. 긴 회의 수정 모달은 모바일 전체 화면 + 본문 스크롤이다.
 - **modal-confirm**: Confirm 440×228px. 제목 `typography-heading-h3`, 설명 `typography-body-m-regular` 14px, 제목·설명 사이 16px, 위 56px·좌우와 아래 32px이다. 확인 모달의 정보·상태는 장식 아이콘 없이 글자만 쓴다.
 - **dialog-confirm**: Default 너비 640px, 모서리 XL·Dialog 그림자. 회의 취소는 정보 상자와 Secondary·Danger, 종료는 Secondary·Primary다. 정보 상자는 흰 면 + 1px 회색 테두리다. 모달 버튼 최소 너비는 96px이다.
+- **회의 취소 확인**(Figma `748:6142`): `ConfirmDialog variant="meeting"`을 쓴다. 바깥·정보 상자 안쪽 여백은 Space/24, 제목 H2·설명 Body/L/Regular 사이 Space/8이다. 정보 상자는 모서리 LG, 상태·회의명(H4)·정보 목록 사이 Space/12, 정보 행 사이 Space/8, 레이블 48·값 사이 Space/12다. `busy`일 때 버튼을 비활성화하고 닫기를 막는다. 기존 기본 확인 모달의 규격은 유지한다.
 - **modal-edit**: 회의 일정 수정, 너비 1040px·모서리 XL·Modal 그림자. 입력·미리보기는 공간에 따라 나란히 또는 세로로 둔다.
 - **modal-form**: 프로필 입력은 최대 너비 576px, 입력칸 LG 48px, 폼 항목 사이 24px, 라벨과 입력칸 8px이다. 위 가운데 로고 + Minty와 모달 사이 40px(모바일 16px)이다.
 - **login-card**: 최대 너비 384px, 위아래 56px·좌우 32px. 제목과 버튼 사이 40px, 버튼 사이 16px이다. 로고와 카드를 묶어 화면 정중앙에 둔다.

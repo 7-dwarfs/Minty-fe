@@ -25,3 +25,20 @@
   border-radius: var(--radius-lg);
   background-color: var(--bg-surface);
 }
+
+/* Figma 회의 취소 확인(748:6142). 기본 확인 모달은 기존 규격을 유지한다. */
+.meetingText {
+  gap: var(--space-8);
+}
+
+.meetingText .title {
+  font: var(--font-typography-heading-h2);
+}
+
+.meetingText .description {
+  font: var(--font-typography-body-l-regular);
+}
+
+.meetingInfo {
+  padding: var(--space-24);
+}

@@ -9,6 +9,8 @@ import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge';
 import PageHeader from '@/shared/components/PageHeader';
 import { getMeetingDetail } from '../api/meetingApi.js';
 import { getReservationHost } from '../api/reservationApi.js';
+import MeetingCancelModal from '../components/MeetingCancelModal.jsx';
+import { canCancelMeeting } from '../utils/meetingCancel.js';
 import MeetingEditModal from '../components/MeetingEditModal.jsx';
 import { formatPreviewDateTime } from '../utils/reservation.js';
 import {
@@ -51,12 +53,13 @@ export default function MeetingDetailPage() {
   const { meetingId } = useParams();
   const navigate = useNavigate();
   const [reloadKey, setReloadKey] = useState(0);
+  const [cancelingMeeting, setCancelingMeeting] = useState(null);
   const [editingMeeting, setEditingMeeting] = useState(null);
   // 숫자가 아닌 주소는 요청하지 않고 없는 회의로 본다.
   const isValidId = /^\d+$/.test(meetingId ?? '');
   const requestKey = `${meetingId}|${reloadKey}`;
   const [result, setResult] = useState({ key: null, status: 'loading', meeting: null });
-  // 회의 수정은 주최자만 할 수 있다(BE 주최자 검사). 로그인 사용자를 못 불러오면 수정 버튼을 숨긴다.
+  // 수정·취소는 주최자만 할 수 있다. 로그인 사용자를 못 불러오면 두 버튼을 숨긴다.
   const [currentUserId, setCurrentUserId] = useState(null);
 
   useEffect(() => {
@@ -116,6 +119,7 @@ export default function MeetingDetailPage() {
   const date = meeting.startAt.slice(0, 10);
   const statusText = getStatusText(meeting);
   const place = getMeetingPlace(meeting);
+  const canCancel = canCancelMeeting(meeting, currentUserId);
   // 백엔드와 같이 주최자에게만, 끝나거나 취소되지 않은 회의에만 수정 버튼을 표시한다.
   const canEdit = currentUserId === meeting.hostId && ['SCHEDULED', 'IN_PROGRESS'].includes(meeting.status);
 
@@ -170,8 +174,12 @@ export default function MeetingDetailPage() {
           </p>
         </section>
 
-        {/* 「회의 예약 취소」는 별도 이슈에서 모달과 함께 붙인다. */}
         <div className={styles.actions}>
+          {canCancel && (
+            <Button variant="dangerOutline" size="lg" onClick={() => setCancelingMeeting(meeting)}>
+              회의 예약 취소
+            </Button>
+          )}
           {canEdit && (
             <Button variant="secondary" size="lg" onClick={() => setEditingMeeting(meeting)}>
               회의 수정
@@ -182,6 +190,16 @@ export default function MeetingDetailPage() {
           </Button>
         </div>
       </Card>
+      {canCancel && cancelingMeeting === meeting && (
+        <MeetingCancelModal
+          meeting={meeting}
+          onClose={() => setCancelingMeeting(null)}
+          onCanceled={() => {
+            setCancelingMeeting(null);
+            setReloadKey((previous) => previous + 1);
+          }}
+        />
+      )}
       {canEdit && editingMeeting === meeting && (
         <MeetingEditModal
           meeting={meeting}

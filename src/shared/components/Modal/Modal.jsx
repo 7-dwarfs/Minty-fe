@@ -6,6 +6,7 @@ import styles from './Modal.module.css'
 // size: 'form'(최대 576, 프로필 입력) · 'edit'(1040, 회의 일정 수정) · 'confirm'(640, 정보 상자가 있는 확인)
 //       · 'alert'(440, 글자만 있는 확인). confirm·alert는 ConfirmDialog가 쓴다.
 // fullScreenOnMobile: 긴 모달(회의 수정)은 모바일에서 전체 화면 + 본문 스크롤
+// size 'meetingConfirm': Figma 취소 확인(640, 여백 24). busy: 대화상자 처리 중 접근성 상태.
 export default function Modal({
   open,
   onClose,
@@ -15,6 +16,7 @@ export default function Modal({
   hideClose = false,
   labelledBy,
   fullScreenOnMobile = false,
+  busy = false,
   children,
 }) {
   const ref = useRef(null)
@@ -27,6 +29,23 @@ export default function Modal({
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  useEffect(() => {
+    if (!busy || !open) return undefined
+    const dialog = ref.current
+    // 요청 중에는 native dialog의 기본 Esc 닫기도 차단한다.
+    const preventCancel = (event) => event.preventDefault()
+    const preventEscape = (event) => {
+      if (event.key === 'Escape') event.preventDefault()
+    }
+    dialog.addEventListener('cancel', preventCancel)
+    // 비활성 버튼에서 포커스가 body로 이동해도 Esc를 차단한다.
+    document.addEventListener('keydown', preventEscape, true)
+    return () => {
+      dialog.removeEventListener('cancel', preventCancel)
+      document.removeEventListener('keydown', preventEscape, true)
+    }
+  }, [busy, open])
+
   function handleCancel(event) {
     // Esc를 눌렀을 때 브라우저가 바로 닫지 않게 막고, 열림 상태를 가진 쪽(onClose)이 닫게 한다
     event.preventDefault()
@@ -38,7 +57,7 @@ export default function Modal({
     .join(' ')
 
   return (
-    <dialog ref={ref} className={className} aria-labelledby={title ? titleId : labelledBy} onCancel={handleCancel}>
+    <dialog ref={ref} className={className} aria-labelledby={title ? titleId : labelledBy} aria-busy={busy || undefined} onCancel={handleCancel}>
       {open && (
         <>
           {title && (
