@@ -1,4 +1,4 @@
-import { MAX_BYTES, MAX_DEPTH, MAX_LIST_START, MAX_NODES, MAX_TEXT_LENGTH, utf8Length } from '../components/canvas/documentLimits.js'
+import { MAX_BYTES, MAX_DEPTH, MAX_LIST_START, MAX_NODES, MAX_TEXT_LENGTH, utf8Length } from '../../src/features/minutes/components/canvas/documentLimits.js'
 
 const text = (value, marks) => ({ type: 'text', text: value, ...(marks ? { marks } : {}) })
 const paragraph = (value) => ({ type: 'paragraph', content: [text(value)] })

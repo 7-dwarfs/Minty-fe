@@ -10,7 +10,7 @@ import MinutesAutosaveController from '../src/features/minutes/components/canvas
 import MinutesSyncController, { SYNC_INTERVAL, bindMinutesSync, isSyncPaused } from '../src/features/minutes/components/canvas/MinutesSyncController.js'
 import { exclusiveWrite, publishInOrder, runPanelOperation } from '../src/features/minutes/components/canvas/minutesOperations.js'
 import { replaceDocumentTransaction, replaceEditorDocument } from '../src/features/minutes/components/canvas/replaceDocument.js'
-import { minutesDocument } from '../src/features/minutes/api/minutesDocumentMock.js'
+import { minutesDocument } from './fixtures/minutesDocumentMock.js'
 
 const schema = getSchema(createCanvasExtensions())
 const clone = (value) => structuredClone(value)

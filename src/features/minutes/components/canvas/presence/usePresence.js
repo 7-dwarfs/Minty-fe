@@ -6,12 +6,11 @@ import { createSessionId } from './presenceModel.js'
 import { isExact, setPresenceDisplay } from './presencePlugin.js'
 
 const NO_PEERS = []
-const usesMock = import.meta.env.VITE_USE_MOCK === 'true'
 
 export default function usePresence({ meetingId, editor, enabled, version, dirty }) {
   const [received, setReceived] = useState([])
   const versionRef = useRef(version)
-  const active = Boolean(editor && enabled && !usesMock)
+  const active = Boolean(editor && enabled)
   const peers = active ? received : NO_PEERS
 
   useEffect(() => {
@@ -19,7 +18,7 @@ export default function usePresence({ meetingId, editor, enabled, version, dirty
   }, [version])
 
   useEffect(() => {
-    if (!editor || !enabled || usesMock) return undefined
+    if (!editor || !enabled) return undefined
     const controller = new PresenceController({
       sessionId: createSessionId(),
       send: (payload, options) => reportMinutesPresence(meetingId, payload, options),
