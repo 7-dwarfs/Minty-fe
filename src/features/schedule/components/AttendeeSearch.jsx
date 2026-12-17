@@ -1,98 +1,73 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Button from '@/shared/components/Button';
 import Dropdown from '@/shared/components/Dropdown';
 import SearchField from '@/shared/components/SearchField';
-import { searchInvitees } from '../api/inviteeApi.js';
+import { getInvitees } from '../api/inviteeApi.js';
+import { filterInvitees } from '../utils/inviteeSearch.js';
 import styles from './AttendeeSearch.module.css';
 
-// 참여자 검색(DESIGN.md search LG + dropdown-search). 장소 검색(PlaceSearch)과 같은 방식이다.
-// 검색은 돋보기·Enter를 눌렀을 때만 하고, 결과 목록은 입력칸 아래 8에 띄운다. 바깥을 누르거나 Esc를 누르면 닫는다.
-// 여러 명을 이어서 고를 수 있게 항목을 눌러도 목록을 닫지 않는다. 고른 사람을 다시 누르면 뺀다.
-// selectedIds: 이미 고른 참여자 id · isFull: 최대 인원이 찼는지(찼으면 새로 추가하지 않는다)
-// onAdd(attendee)·onRemove(id): 참여자({ id, name })를 더하거나 뺀다
+// 목록은 화면이 열려 있는 동안 메모리에만 보관하고 입력할 때마다 검색한다.
 export default function AttendeeSearch({ selectedIds, isFull, onAdd, onRemove, error }) {
   const [query, setQuery] = useState('');
-  const [result, setResult] = useState(null);
-  const [searchError, setSearchError] = useState('');
+  const [invitees, setInvitees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
-  const latestRequestRef = useRef(0);
-
-  const closeSearch = useCallback(() => {
-    latestRequestRef.current += 1;
-    setResult(null);
-    setSearchError('');
-  }, []);
-
-  useEffect(() => () => { latestRequestRef.current += 1; }, []);
 
   useEffect(() => {
-    if (!result) return undefined;
+    let active = true;
+    getInvitees()
+      .then((members) => { if (active) setInvitees(members); })
+      .catch(() => { if (active) setLoadError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [retry]);
 
+  const closeSearch = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    if (!open) return undefined;
     function handlePointerDown(event) {
       if (!containerRef.current?.contains(event.target)) closeSearch();
     }
-
     function handleKeyDown(event) {
       if (event.key === 'Escape') closeSearch();
     }
-
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [result, closeSearch]);
+  }, [open, closeSearch]);
 
-  async function handleSearch(value) {
-    const keyword = value.trim();
-    const requestId = latestRequestRef.current + 1;
-    latestRequestRef.current = requestId;
-    setSearchError('');
-
-    if (keyword === '') {
-      setResult(null);
-      return;
-    }
-
-    setResult({ keyword, items: [], loading: true });
-    let invitees;
-    try {
-      invitees = await searchInvitees(keyword);
-    } catch {
-      if (latestRequestRef.current === requestId) {
-        setResult(null);
-        setSearchError('참여자를 검색하지 못했습니다. 잠시 후 다시 검색해 주세요.');
-      }
-      return;
-    }
-    // 앞선 검색의 응답이 늦게 와서 최근 결과를 덮지 않게 한다.
-    if (latestRequestRef.current !== requestId) return;
-    // 공통 Dropdown 참여자 항목 모양({ id, name, email, avatarSrc })으로 바꾼다.
-    const items = invitees.map((invitee) => ({
-      id: invitee.memberId,
-      name: invitee.name,
-      email: invitee.email,
-      avatarSrc: invitee.profileImageUrl ?? undefined,
-    }));
-    setResult({ keyword, items });
-  }
+  const items = filterInvitees(invitees, query).map((invitee) => ({
+    id: invitee.memberId,
+    name: invitee.name,
+    email: invitee.email,
+    avatarSrc: invitee.profileImageUrl ?? undefined,
+  }));
 
   function handleSelect(item) {
     if (selectedIds.includes(item.id)) {
       onRemove(item.id);
       return;
     }
-    if (isFull) return;
-    onAdd({ id: item.id, name: item.name });
+    if (!isFull) onAdd({ id: item.id, name: item.name });
   }
 
-  function handleClear() {
-    setQuery('');
-    closeSearch();
+  function handleRetry() {
+    setLoadError(false);
+    setLoading(true);
+    setRetry((value) => value + 1);
   }
 
   return (
-    <div ref={containerRef} className={styles.container}>
+    <div ref={containerRef} className={styles.container} onFocus={(event) => {
+      if (event.target.tagName === 'INPUT' && query.trim()) setOpen(true);
+    }}>
       <SearchField
         label="참여자 검색"
         size="lg"
@@ -100,20 +75,19 @@ export default function AttendeeSearch({ selectedIds, isFull, onAdd, onRemove, e
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
-          closeSearch();
+          setOpen(true);
         }}
-        onSearch={handleSearch}
-        onClear={handleClear}
-        error={searchError || error}
+        onClear={() => { setQuery(''); closeSearch(); }}
+        error={loadError ? '참여자 목록을 불러오지 못했습니다. 다시 시도해 주세요.' : error}
       />
-      {result && (
+      {loading && <p role="status">참여자 목록을 불러오는 중입니다.</p>}
+      {loadError && <Button type="button" variant="secondary" size="sm" onClick={handleRetry}>다시 시도</Button>}
+      {open && query.trim() && !loading && !loadError && (
         <div className={styles.dropdown}>
           <Dropdown
             type="participant"
-            caption={result.loading
-              ? `'${result.keyword}' 검색 중…`
-              : `'${result.keyword}' 검색 결과 ${result.items.length}명`}
-            items={result.items}
+            caption={`'${query.trim()}' 검색 결과 ${items.length}명`}
+            items={items}
             selectedIds={selectedIds}
             onSelect={handleSelect}
             label="참여자 검색 결과"
