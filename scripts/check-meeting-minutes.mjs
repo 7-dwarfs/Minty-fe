@@ -8,9 +8,11 @@ import { createServer } from 'vite'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { matchRoutes, MemoryRouter } from 'react-router'
-import { getMeetingMinutesMock, minutesPanelMock, saveMinutesContentMock } from '../src/mocks/meetingMinutesMock.js'
+import { exportMeetingMinutesPdfMock, getMeetingMinutesMock, minutesPanelMock, saveMinutesContentMock } from '../src/mocks/meetingMinutesMock.js'
 import { getMinutesView } from '../src/pages/MeetingMinutesPage/minutesStatus.js'
+import { canExportMeetingRowPdf, canExportPdf, exportErrorMessage, fallbackPdfFilename, isCancelledExport } from '../src/pages/MeetingMinutesPage/exportPdf.js'
 import MinutesAutosaveController from '../src/pages/MeetingMinutesPage/canvas/MinutesAutosaveController.js'
+import { meetingMinutesPath } from '../src/routes.js'
 
 // 실제 자격증명 대신 의미 없는 가짜 문자열로 공통 getter의 Bearer 전달만 확인한다.
 const FAKE_TOKEN_A = 'fake-token-a'
@@ -56,6 +58,8 @@ function reply(config, status, data, contentType = 'application/json') {
 
 const failure = (status, code, detail = null) => ({ status, message: '요청에 실패했습니다', data: { code, detail } })
 const rejection = (promise) => promise.then(() => assert.fail('request should reject'), (error) => error)
+// responseType: 'arraybuffer' 요청(PDF)의 응답 본문처럼 바이트로 만든다.
+const encodeBytes = (text) => new TextEncoder().encode(text)
 
 // #19 열람: 전사 계약(BE #86), 화면 상태, 권한, 오류와 취소
 const views = await Promise.all([1, 2, 3, 4, 5, 6, 7].map((id) => getMeetingMinutesMock(id)))
@@ -326,6 +330,123 @@ assert.ok(afterPublish.minutes.publishedAt)
 assert.equal(afterPublish.viewer.canEdit, false)
 assert.equal(afterPublish.viewer.canPublish, false)
 
+// #13 PDF 내보내기: 배포된 회의록만 버튼을 켜고, 목업은 BE #51 오류 코드와 detail: null을 준다.
+const publishedPdf = await exportMeetingMinutesPdfMock(7)
+assert.equal(publishedPdf.blob.type, 'application/pdf')
+assert.ok((await publishedPdf.blob.text()).startsWith('%PDF-'))
+assert.equal(publishedPdf.filename, null)
+assert.equal((await exportMeetingMinutesPdfMock(8)).blob.type, 'application/pdf', '8번은 위에서 배포한 뒤에 내보낼 수 있다')
+const deniedView = await getMeetingMinutesMock(9)
+assert.deepEqual(deniedView.transcript, views[6].transcript)
+assert.equal(getMinutesView(deniedView), 'completed')
+assert.equal(deniedView.minutes.content.type, 'doc')
+assert.ok(deniedView.minutes.publishedAt)
+assert.equal(deniedView.viewer.canEdit, false)
+await assert.rejects(exportMeetingMinutesPdfMock(9), { status: 403, code: 'MEETING_ACCESS_DENIED', detail: null })
+await assert.rejects(exportMeetingMinutesPdfMock(1), { status: 409, code: 'MINUTES_NOT_PUBLISHED', detail: null })
+for (const id of [2, 3, 4, 5, 6]) {
+  await assert.rejects(exportMeetingMinutesPdfMock(id), { status: 409, code: 'MINUTES_NOT_READY', detail: null }, `export: ${id}`)
+}
+await assert.rejects(exportMeetingMinutesPdfMock(404), { status: 404, code: 'MEETING_NOT_FOUND', detail: null })
+await assert.rejects(exportMeetingMinutesPdfMock(403), { status: 403, code: 'MEETING_ACCESS_DENIED', detail: null })
+const exportController = new AbortController()
+const cancelledExport = exportMeetingMinutesPdfMock(7, { signal: exportController.signal })
+exportController.abort()
+await assert.rejects(cancelledExport, { name: 'AbortError' })
+// 버튼 활성 조건은 완료·본문·배포이며 브라우저 인쇄(Ctrl+P)와 달리 배포 전에는 막는다.
+assert.deepEqual([views[6], deniedView, afterPublish, views[0], ...views.slice(1, 6)].map(canExportPdf), [true, true, true, false, false, false, false, false, false])
+assert.equal(canExportPdf({ ...views[6], minutes: { ...views[6].minutes, content: null } }), false, '본문이 없으면 끈다')
+assert.equal(canExportPdf(null), false)
+// 문구는 data.code로 고르고, 401은 code와 관계없이 로그인 안내다.
+const PDF_FAILED = 'PDF를 내보내지 못했어요. 잠시 후 다시 시도해 주세요.'
+const PDF_LOGIN = '로그인이 필요해요. 다시 로그인한 뒤 이용해 주세요.'
+assert.deepEqual([
+  { status: 400, code: 'INVALID_INPUT' },
+  { status: 403, code: 'MEETING_ACCESS_DENIED' },
+  { status: 404, code: 'MEETING_NOT_FOUND' },
+  { status: 409, code: 'MINUTES_NOT_READY' },
+  { status: 409, code: 'MINUTES_NOT_PUBLISHED' },
+].map(exportErrorMessage), [
+  '요청이 올바르지 않아 내보낼 수 없어요.',
+  '이 회의록을 내보낼 권한이 없어요.',
+  '회의를 찾을 수 없어요.',
+  '회의록이 아직 완성되지 않아 내보낼 수 없어요.',
+  '배포된 회의록만 PDF로 내보낼 수 있어요.',
+])
+for (const code of ['UNAUTHORIZED', 'TOKEN_EXPIRED', 'INVALID_TOKEN', 'ERR_BAD_REQUEST']) {
+  assert.equal(exportErrorMessage({ status: 401, code }), PDF_LOGIN, `401 ${code}`)
+}
+for (const code of ['INVALID_EXPORT_RESPONSE', 'INTERNAL_ERROR', 'ERR_NETWORK', 'ECONNABORTED', 'ERR_BAD_RESPONSE', undefined]) {
+  assert.equal(exportErrorMessage({ code }), PDF_FAILED, `code: ${code}`)
+}
+assert.equal(exportErrorMessage(undefined), PDF_FAILED)
+assert.equal(fallbackPdfFilename({ title: '기획/검토: "1차"', startAt: '2026-12-15T14:00:00' }), '기획_검토_ _1차__2026-12-15.pdf')
+assert.equal(fallbackPdfFilename({ title: '주간 회의' }), '주간 회의.pdf')
+assert.equal(fallbackPdfFilename({}), '회의록.pdf')
+
+// #13 회의 목록 행: BE #66 목록 응답(GET /api/overview, /me, /department)의 행에는 배포 여부가 아직 없다.
+const overviewResponse = {
+  status: 200,
+  data: {
+    content: [
+      { meetingId: 7, title: '주간 회의', meetingRoomName: '본사 4층 중회의실', location: null, startAt: '2026-12-15T14:00:00', meetingStatus: 'ENDED', minuteStatus: 'COMPLETED', myRole: 'HOST' },
+      { meetingId: 2, title: '기획 회의', meetingRoomName: null, location: '2층 회의실', startAt: '2026-12-14T10:00:00', meetingStatus: 'ENDED', minuteStatus: 'PROCESSING', myRole: 'ATTENDEE' },
+      { meetingId: 4, title: '회고', meetingRoomName: null, location: null, startAt: '2026-12-13T16:00:00', meetingStatus: 'ENDED', minuteStatus: null, myRole: 'HOST' },
+      { meetingId: 5, title: '예정 회의', meetingRoomName: null, location: '온라인', startAt: '2026-12-20T09:00:00', meetingStatus: 'SCHEDULED', minuteStatus: null, myRole: null },
+    ],
+    page: 0, size: 10, totalElements: 4, totalPages: 1, hasNext: false,
+  },
+  message: '요청이 성공적으로 처리되었습니다.',
+}
+const [overviewRow] = overviewResponse.data.content
+const publishedRow = { ...overviewRow, minutesPublished: true }
+assert.deepEqual(overviewResponse.data.content.map(canExportMeetingRowPdf), [false, false, false, false], '배포 여부가 없는 행은 막는다')
+assert.equal(canExportMeetingRowPdf(publishedRow), true)
+assert.equal(canExportMeetingRowPdf({ ...publishedRow, myRole: 'ATTENDEE' }), true)
+for (const minutesPublished of [false, 'true', 1, null, undefined]) {
+  assert.equal(canExportMeetingRowPdf({ ...overviewRow, minutesPublished }), false, `minutesPublished: ${minutesPublished}`)
+}
+for (const meetingStatus of ['SCHEDULED', 'IN_PROGRESS', 'CANCELED', 'ended', null, undefined]) {
+  assert.equal(canExportMeetingRowPdf({ ...publishedRow, meetingStatus }), false, `meetingStatus: ${meetingStatus}`)
+}
+for (const minuteStatus of ['PENDING', 'PROCESSING', 'FAILED', 'completed', null, undefined]) {
+  assert.equal(canExportMeetingRowPdf({ ...publishedRow, minuteStatus }), false, `minuteStatus: ${minuteStatus}`)
+}
+for (const meetingId of [undefined, null, 0, -7, 7.5, '7', NaN, Infinity, 2 ** 53]) {
+  assert.equal(canExportMeetingRowPdf({ ...publishedRow, meetingId }), false, `meetingId: ${meetingId}`)
+}
+// 내 역할이 없는 회의(초대 대기·거절·미초대, 모르는 값)는 서버가 거절하므로 막는다.
+for (const myRole of [null, undefined, 'PENDING', 'DECLINED', 'host', '']) {
+  assert.equal(canExportMeetingRowPdf({ ...publishedRow, myRole }), false, `myRole: ${myRole}`)
+}
+assert.equal(canExportMeetingRowPdf(null), false)
+// 열람 응답과 목록 행은 모양이 달라 서로의 판단 함수로 켜지지 않는다.
+assert.equal(canExportMeetingRowPdf(views[6]), false)
+assert.equal(canExportPdf(publishedRow), false)
+// 행 이동은 PDF 요청 경로가 아니라 열람 화면 경로다.
+assert.equal(meetingMinutesPath(publishedRow.meetingId), '/meetings/7/minutes')
+
+// 브라우저 다운로드(saveBlob)를 흉내 내 저장한 파일 이름과 Blob을 기록한다.
+const savedFiles = []
+const savedBlobs = []
+async function withDownloads(check) {
+  const createObjectURL = URL.createObjectURL
+  URL.createObjectURL = (blob) => {
+    savedBlobs.push(blob)
+    return createObjectURL(blob)
+  }
+  globalThis.document = {
+    createElement: () => ({ click() { savedFiles.push(this.download) }, remove() {} }),
+    body: { append() {} },
+  }
+  try {
+    await check()
+  } finally {
+    delete globalThis.document
+    URL.createObjectURL = createObjectURL
+  }
+}
+
 async function withServer(define, check) {
   const server = await createServer({
     envDir: false,
@@ -419,7 +540,7 @@ for (const useMock of ['true', 'false']) {
       ])
     }
 
-    const { getMeetingMinutes } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
+    const { getMeetingMinutes, exportMeetingMinutesPdf } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
     const { default: client, toApiError, unwrapApiResponse } = await server.ssrLoadModule('/src/api/client.js')
     const sharedApi = await server.ssrLoadModule('/src/shared/api/index.js')
     const { getMinutesErrorText } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/minutesErrorText.js')
@@ -602,6 +723,33 @@ for (const useMock of ['true', 'false']) {
       respond = () => assert.fail('pre-aborted request should not reach the adapter')
       const sharedCancel = await rejection(client.get('/meetings/1/minutes', { signal: early.signal }))
       assert.ok(axios.isCancel(toApiError(sharedCancel)))
+
+      // #13 PDF 내려받기도 같은 공통 apiClient로 보내 Bearer 토큰이 붙고 구 회원 헤더는 없다.
+      const pdfText = '%PDF-1.4\n%%EOF\n'
+      respond = (config) => {
+        assert.equal(config.responseType, 'arraybuffer')
+        return { status: 200, statusText: 'OK', config, headers: { 'content-type': 'application/pdf' }, data: encodeBytes(pdfText) }
+      }
+      token = FAKE_TOKEN_A
+      const exported = await exportMeetingMinutesPdf(1)
+      assert.deepEqual(lastRequest(), { uri: '/api/meetings/1/minutes/export?format=pdf', authorization: `Bearer ${FAKE_TOKEN_A}`, memberId: null })
+      assert.equal(exported.blob.type, 'application/pdf')
+      assert.equal(await exported.blob.text(), pdfText)
+      // 실패 JSON은 바이트로 오지만 공통 응답 인터셉터 전에 JSON으로 풀린다. 그래서 401의 공통 처리기 호출과 저장된 토큰 삭제가
+      // JSON 요청과 같은 계약(위의 공통 401 처리 계약)을 따르고, 화면 문구는 code와 관계없이 로그인 안내다.
+      for (const code of ['TOKEN_EXPIRED', 'INVALID_TOKEN', 'UNAUTHORIZED']) {
+        respond = (config) => reply(config, 401, encodeBytes(JSON.stringify(failure(401, code, ''))))
+        tokenStorage?.saveAccessToken(FAKE_STORED_TOKEN)
+        const before = unauthorizedCalls
+        const error = await rejection(exportMeetingMinutesPdf(1))
+        assert.deepEqual(error, { status: 401, code, message: '요청에 실패했습니다', detail: '' })
+        assert.equal(unauthorizedCalls - before, expectedUnauthorizedCalls(code), `PDF 401 handler (${SHARED_401_CONTRACT}): ${code}`)
+        if (tokenStorage) {
+          assert.equal(tokenStorage.getAccessToken(), TOKEN_LOGOUT_CODES.includes(code) ? null : FAKE_STORED_TOKEN, `PDF stored token (${SHARED_401_CONTRACT}): ${code}`)
+        }
+        assert.equal(exportErrorMessage(error), PDF_LOGIN)
+      }
+      tokenStorage?.clearAccessToken()
     }
     sharedApi.setAuthTokenGetter(null)
     sharedApi.setUnauthorizedHandler(null)
@@ -618,7 +766,7 @@ for (const useMock of ['true', 'false']) {
     try {
       const loaded = await server.ssrLoadModule('/src/app/router.js')
       router = loaded.router
-      for (const id of ['1', '8']) {
+      for (const id of ['1', '8', '9']) {
         const minutesMatches = matchRoutes(router.routes, `/meetings/${id}/minutes`)
         assert.deepEqual(minutesMatches.map(({ route }) => route.element.type.name), [
           'RequireAuth', 'WorkspaceLayout', 'MeetingMinutesPage',
@@ -632,20 +780,25 @@ for (const useMock of ['true', 'false']) {
       assert.equal(list.props.children[1]?.type.name ?? null, useMock === 'true' ? 'MinutesExamples' : null)
       if (useMock === 'true') {
         const html = renderToStaticMarkup(createElement(MemoryRouter, null, list.props.children[1]))
-        for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 404, 403]) assert.ok(html.includes(`href="/meetings/${id}/minutes"`), `example: ${id}`)
+        for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9, 404, 403]) assert.ok(html.includes(`href="/meetings/${id}/minutes"`), `example: ${id}`)
       }
 
-      const { getMeetingMinutes } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
+      const { getMeetingMinutes, exportMeetingMinutesPdf } = await server.ssrLoadModule('/src/api/meetingMinutesApi.js')
       const minutesApi = await server.ssrLoadModule('/src/api/minutesApi.js')
       const { default: client } = await server.ssrLoadModule('/src/api/client.js')
       const requests = []
       const presenceReply = [{ participantId: 7, name: '김철수', version: 3, blockIndex: 0 }]
+      let exportReply = null
       const adapter = async (config) => {
         const uri = client.getUri(config)
         const data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data ?? null
         requests.push({ method: config.method.toUpperCase(), uri, data, keepalive: config.fetchAdapterRequested === true && config.fetchOptions?.keepalive === true })
         assert.equal(config.headers.get('X-Member-Id') ?? null, null)
         assert.ok(!uri.includes('/api/api/'), `duplicated /api: ${uri}`)
+        if (uri.includes('/minutes/export')) {
+          assert.equal(config.responseType, 'arraybuffer')
+          return exportReply(config)
+        }
         if (data?.baseVersion === 409) {
           throw { response: { status: 409, headers: { 'content-type': 'application/json' }, data: { status: 409, message: '충돌', data: { code: 'MINUTES_EDIT_CONFLICT', detail: null } } } }
         }
@@ -697,6 +850,35 @@ for (const useMock of ['true', 'false']) {
         const mockSaved = await minutesApi.saveMinutesContent(1, { baseVersion: views[0].minutes.version, content: edit(views[0].minutes.content, ' 목업 저장') })
         assert.equal(mockSaved.version, views[0].minutes.version + 1)
         assert.equal(requests.length, 0)
+        // #13 PDF 내보내기도 목업 모드에서는 HTTP 없이 목업 저장소를 쓴다.
+        const mockPdf = await exportMeetingMinutesPdf(7)
+        assert.equal(mockPdf.blob.type, 'application/pdf')
+        assert.equal(mockPdf.filename, null)
+        await assert.rejects(exportMeetingMinutesPdf(9), { status: 403, code: 'MEETING_ACCESS_DENIED', detail: null })
+        assert.equal(requests.length, 0)
+        // 버튼은 공통 Button으로 그리고, 배포된 회의록(권한 판단은 서버 몫인 9번 포함)에서만 켠다. 배포 전과 생성 중·실패·대기는 끈다.
+        const { default: ExportPdfButton } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/ExportPdfButton.jsx')
+        const exportButton = (minutesView) => renderToStaticMarkup(createElement(ExportPdfButton, { minutesView }))
+        for (const minutesView of [views[6], deniedView]) {
+          const markup = exportButton(minutesView)
+          assert.ok(markup.includes('PDF로 내보내기'))
+          assert.ok(markup.includes('<button type="button"'))
+          assert.ok(!markup.includes('disabled=""'), '배포된 회의록은 버튼을 켠다')
+          assert.ok(!markup.includes('role="alert"'), '처음에는 오류 문구가 없다')
+        }
+        for (const minutesView of [views[0], ...views.slice(1, 4)]) {
+          assert.ok(exportButton(minutesView).includes('disabled=""'), `배포 전·미완료 회의록은 버튼을 끈다: ${minutesView.minutes.status}`)
+        }
+        // #13 회의 목록 행도 목업 모드에서는 HTTP 없이 같은 내려받기 처리를 쓴다.
+        const { downloadMinutesPdf } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/useExportPdf.js')
+        await withDownloads(async () => {
+          assert.equal(await downloadMinutesPdf(publishedRow), null)
+          assert.deepEqual(savedFiles.splice(0), ['주간 회의_2026-12-15.pdf'], '목업은 파일 이름을 주지 않아 행의 제목·날짜를 쓴다')
+          assert.equal((await savedBlobs.splice(0)[0].text()).startsWith('%PDF-'), true)
+          assert.equal(await downloadMinutesPdf({ ...publishedRow, meetingId: 9 }), '이 회의록을 내보낼 권한이 없어요.')
+          assert.equal(savedFiles.length, 0)
+        })
+        assert.equal(requests.length, 0)
         return
       }
       assert.deepEqual(requests.map(({ method, uri }) => [method, uri]), [['GET', apiPath]])
@@ -734,6 +916,148 @@ for (const useMock of ['true', 'false']) {
       // 서버 오류 봉투의 data.code를 화면이 쓰는 오류 코드로 바꾼다.
       await assert.rejects(minutesApi.saveMinutesContent(1, { baseVersion: 409, content: doc }), { status: 409, code: 'MINUTES_EDIT_CONFLICT', message: '충돌', detail: null })
       await assert.rejects(minutesApi.publishMinutes(1, 409), { status: 409, code: 'MINUTES_EDIT_CONFLICT' })
+
+      // #13 PDF 내보내기: /api는 한 번만 붙고, 바이트 본문·파일 이름 헤더·잘못된 성공 응답·오류 본문을 처리한다.
+      requests.length = 0
+      const exportUri = `${apiPath}/export?format=pdf`
+      const pdfText = '%PDF-1.4\n%%EOF\n'
+      const pdfReply = (headers, text = pdfText) => (config) => ({ status: 200, statusText: 'OK', config, headers, data: encodeBytes(text) })
+      // 실패는 Axios 기본 어댑터처럼 응답을 담은 AxiosError로 오고, 본문은 arraybuffer 요청이라 바이트다.
+      const failReply = (status, text, contentType = 'application/json') => (config) => reply(config, status, encodeBytes(text), contentType)
+      const errorBody = (status, code) => JSON.stringify({ status, message: '오류', data: { code, detail: null } })
+      const exportOnce = async (nextReply) => {
+        exportReply = nextReply
+        try {
+          return await exportMeetingMinutesPdf(1)
+        } finally {
+          assert.deepEqual(requests.splice(0), [{ method: 'GET', uri: exportUri, data: null, keepalive: false }])
+        }
+      }
+      const korean = '주간 회의_2026-12-15.pdf'
+      // Spring ContentDisposition.filename(name, UTF_8)의 실제 모양: filename에는 RFC 2047 표기, filename*에는 퍼센트 인코딩이 온다.
+      const springDisposition = `attachment; filename="=?UTF-8?Q?=EC=A3=BC=EA=B0=84_=ED=9A=8C=EC=9D=98_2026-12-15.pdf?="; filename*=UTF-8''${encodeURIComponent(korean)}`
+      const named = await exportOnce(pdfReply({ 'content-type': 'application/pdf', 'content-disposition': springDisposition }))
+      assert.equal(named.blob.type, 'application/pdf')
+      assert.equal(await named.blob.text(), pdfText)
+      assert.equal(named.filename, korean)
+      assert.equal((await exportOnce(pdfReply({ 'content-type': 'application/pdf;charset=UTF-8', 'content-disposition': 'attachment; filename="minutes.pdf"' }))).filename, 'minutes.pdf')
+      // 풀 수 없는 filename*와 RFC 2047 표기만 있는 filename은 파일 이름으로 쓰지 않는다. 헤더가 없을 때(다른 출처에서 노출 안 됨)도 null이다.
+      assert.equal((await exportOnce(pdfReply({ 'content-type': 'application/pdf', 'content-disposition': "attachment; filename*=UTF-8''%E0%A4%A" }))).filename, null)
+      assert.equal((await exportOnce(pdfReply({ 'content-type': 'application/pdf', 'content-disposition': 'attachment; filename="=?UTF-8?Q?=EC=A3=BC.pdf?="' }))).filename, null)
+      assert.equal((await exportOnce(pdfReply({ 'content-type': 'application/pdf' }))).filename, null)
+      // 따옴표 안의 ;와 \"는 이름의 일부이고, 따옴표 없는 값은 ;에서 끝나며, filename*가 있으면 그쪽이 먼저다.
+      const dispositionName = async (value) => (await exportOnce(pdfReply({ 'content-type': 'application/pdf', 'content-disposition': value }))).filename
+      assert.equal(await dispositionName('attachment; filename="minutes; final.pdf"'), 'minutes; final.pdf')
+      assert.equal(await dispositionName('attachment; filename="say \\"hi\\".pdf"; size=1'), 'say "hi".pdf')
+      assert.equal(await dispositionName('attachment; filename=minutes.pdf; size=1'), 'minutes.pdf')
+      assert.equal(await dispositionName(`attachment; filename="minutes; final.pdf"; filename*=UTF-8''${encodeURIComponent(korean)}`), korean)
+      // 프록시·개발 서버가 돌려준 HTML이나 빈 본문은 파일로 저장하지 않는다.
+      await assert.rejects(exportOnce(pdfReply({ 'content-type': 'text/html' }, '<!doctype html>')), { status: 200, code: 'INVALID_EXPORT_RESPONSE', detail: null })
+      await assert.rejects(exportOnce(pdfReply({ 'content-type': 'application/pdf' }, '')), { status: 200, code: 'INVALID_EXPORT_RESPONSE', detail: null })
+      // 실패 JSON은 바이트로 오지만 JSON으로 풀어 data.code와 detail을 쓴다.
+      const backendErrors = [
+        [400, 'INVALID_INPUT', '요청이 올바르지 않아 내보낼 수 없어요.'],
+        [403, 'MEETING_ACCESS_DENIED', '이 회의록을 내보낼 권한이 없어요.'],
+        [404, 'MEETING_NOT_FOUND', '회의를 찾을 수 없어요.'],
+        [409, 'MINUTES_NOT_READY', '회의록이 아직 완성되지 않아 내보낼 수 없어요.'],
+        [409, 'MINUTES_NOT_PUBLISHED', '배포된 회의록만 PDF로 내보낼 수 있어요.'],
+        [500, 'INTERNAL_ERROR', PDF_FAILED],
+      ]
+      for (const [status, code, message] of backendErrors) {
+        const error = await rejection(exportOnce(failReply(status, errorBody(status, code))))
+        assert.deepEqual(error, { status, code, message: '오류', detail: null }, `PDF ${status} ${code}`)
+        assert.equal(exportErrorMessage(error), message, `PDF message ${status} ${code}`)
+      }
+      // JSON이 아닌 오류(프록시의 HTML 502)는 Axios 코드로 남고 일반 실패 문구다.
+      const badGateway = await rejection(exportOnce(failReply(502, '<html>Bad Gateway</html>', 'text/html')))
+      assert.deepEqual(badGateway, { status: 502, code: 'ERR_BAD_RESPONSE', message: 'Request failed with status code 502', detail: null })
+      assert.equal(exportErrorMessage(badGateway), PDF_FAILED)
+      const networkFailure = await rejection(exportOnce((config) => {
+        throw new axios.AxiosError('Network Error', axios.AxiosError.ERR_NETWORK, config, {})
+      }))
+      assert.deepEqual(networkFailure, { status: 0, code: 'ERR_NETWORK', message: 'Network Error', detail: null })
+      assert.equal(exportErrorMessage(networkFailure), PDF_FAILED)
+      const abortedExport = new AbortController()
+      abortedExport.abort()
+      await assert.rejects(exportMeetingMinutesPdf(1, { signal: abortedExport.signal }), { name: 'CanceledError' })
+      assert.equal(requests.length, 0)
+
+      // #13 회의 목록 행: 열람 버튼과 같은 처리로 행의 회의 번호를 한 번만 요청한다.
+      const { downloadMinutesPdf, useMeetingRowExportPdf } = await server.ssrLoadModule('/src/pages/MeetingMinutesPage/useExportPdf.js')
+      const rowExport = (row) => {
+        let result
+        renderToStaticMarkup(createElement(function RowProbe() {
+          result = useMeetingRowExportPdf(row)
+          return null
+        }))
+        return result
+      }
+      const rowExportUri = '/api/meetings/7/minutes/export?format=pdf'
+      await withDownloads(async () => {
+        exportReply = pdfReply({ 'content-type': 'application/pdf', 'content-disposition': springDisposition })
+        const published = rowExport(publishedRow)
+        assert.equal(published.enabled, true)
+        await Promise.all([published.exportPdf(), published.exportPdf()])
+        assert.deepEqual(requests.splice(0).map(({ uri }) => uri), [rowExportUri], '연속 클릭은 요청 한 번')
+        assert.deepEqual(savedFiles.splice(0), [korean], '서버 파일 이름을 쓴다')
+        assert.equal(await savedBlobs.splice(0)[0].text(), pdfText)
+        // 헤더에서 이름을 읽지 못하면 행의 제목·날짜로 이름을 만든다.
+        exportReply = pdfReply({ 'content-type': 'application/pdf' })
+        assert.equal(await downloadMinutesPdf(publishedRow), null)
+        assert.deepEqual(savedFiles.splice(0), ['주간 회의_2026-12-15.pdf'])
+        savedBlobs.length = 0
+        requests.length = 0
+        // #66 응답 그대로(배포 여부 없음), 잘못된 회의 번호, 내 역할 없는 회의는 요청하지 않는다.
+        for (const row of [overviewRow, { ...publishedRow, meetingId: '7' }, { ...publishedRow, myRole: null }]) {
+          const blocked = rowExport(row)
+          assert.equal(blocked.enabled, false)
+          await blocked.exportPdf()
+        }
+        assert.equal(requests.length, 0)
+        // 실제 403 응답은 권한 문구로 바꾸고 파일을 저장하지 않으며, 요청이 끝나면 다시 누를 수 있다.
+        exportReply = failReply(403, errorBody(403, 'MEETING_ACCESS_DENIED'))
+        assert.equal(await downloadMinutesPdf(publishedRow), '이 회의록을 내보낼 권한이 없어요.')
+        const denied = rowExport(publishedRow)
+        await denied.exportPdf()
+        await denied.exportPdf()
+        assert.deepEqual(requests.splice(0).map(({ uri }) => uri), [rowExportUri, rowExportUri, rowExportUri])
+        assert.equal(savedFiles.length, 0)
+        assert.equal(savedBlobs.length, 0)
+
+        // 취소: 이미 중단된 신호는 요청하지 않고, 저장도 하지 않으며, 오류 문구가 아니라 취소 오류로 전해진다.
+        const preAborted = new AbortController()
+        preAborted.abort()
+        await assert.rejects(downloadMinutesPdf(publishedRow, { signal: preAborted.signal }), (error) => axios.isCancel(error))
+        assert.equal(requests.length, 0)
+        assert.equal(savedFiles.length, 0)
+        // 요청 중에 중단하면 취소 오류가 나오고 파일은 저장하지 않는다.
+        exportReply = (config) => new Promise((_, reject) => {
+          config.signal.addEventListener('abort', () => reject(new axios.CanceledError(undefined, config)), { once: true })
+        })
+        const midFlight = new AbortController()
+        const pending = downloadMinutesPdf(publishedRow, { signal: midFlight.signal })
+        const settled = assert.rejects(pending, (error) => axios.isCancel(error) && isCancelledExport(error))
+        midFlight.abort()
+        await settled
+        assert.equal(savedFiles.length, 0)
+        assert.equal(savedBlobs.length, 0)
+        requests.length = 0
+        // 응답이 중단과 같은 때에 도착해도 저장하지 않는다.
+        const lateAbort = new AbortController()
+        exportReply = (config) => {
+          lateAbort.abort()
+          return pdfReply({ 'content-type': 'application/pdf' })(config)
+        }
+        await assert.rejects(downloadMinutesPdf(publishedRow, { signal: lateAbort.signal }))
+        assert.equal(savedFiles.length, 0)
+        assert.equal(savedBlobs.length, 0)
+        requests.length = 0
+        // 취소 판별: 취소만 true이고 일반 오류와 서버 오류는 false다.
+        assert.equal(isCancelledExport(new axios.CanceledError()), true)
+        assert.equal(isCancelledExport(new DOMException('aborted', 'AbortError')), true)
+        assert.equal(isCancelledExport({ status: 0, code: 'ERR_NETWORK' }), false)
+        assert.equal(isCancelledExport({ status: 403, code: 'MEETING_ACCESS_DENIED' }), false)
+      })
     } finally {
       router?.dispose()
     }
@@ -751,11 +1075,13 @@ await withServer({ VITE_USE_MOCK: 'true', VITE_DEV_MEMBER_ID: '2' }, async (serv
   await assert.rejects(mock.minutesPanelMock(1, 'DELETE', 'comments/101'), { status: 403, code: 'MINUTES_COMMENT_FORBIDDEN' })
   const result = await mock.saveMinutesContentMock(1, { baseVersion: view.minutes.version, content: edit(view.minutes.content, ' 참석자 수정') })
   assert.deepEqual(result.lastEditor, { participantId: 11, name: '김철수' })
+  assert.equal((await mock.exportMeetingMinutesPdfMock(7)).blob.type, 'application/pdf', '참석자도 배포된 회의록을 내보낸다')
 })
 await withServer({ VITE_USE_MOCK: 'true', VITE_DEV_MEMBER_ID: '5' }, async (server) => {
   const mock = await server.ssrLoadModule('/src/mocks/meetingMinutesMock.js')
   await assert.rejects(mock.getMeetingMinutesMock(1), { status: 403, code: 'MEETING_ACCESS_DENIED' })
   await assert.rejects(mock.saveMinutesContentMock(1, savePayload(3)), { status: 403, code: 'MEETING_ACCESS_DENIED' })
+  await assert.rejects(mock.exportMeetingMinutesPdfMock(7), { status: 403, code: 'MEETING_ACCESS_DENIED', detail: null })
 })
 
 // 편집기 스키마와 문서 보호: 편집 화면과 읽기 전용 화면이 같은 확장으로 문서를 그린다.
@@ -916,3 +1242,5 @@ await withServer({ VITE_USE_MOCK: 'true' }, async (server) => {
 console.log(`PASS: transcript contract, minutes/permissions, meeting info (host·place), errors/cancellation, common routes, mock/API modes, /api prefix, shared Bearer getter, 401 handling (${SHARED_401_CONTRACT}) and HTML guard`)
 console.log('PASS: transcript contract, minutes/permissions, errors/cancellation, common routes and examples, mock/API modes and /api prefix (#19)')
 console.log('PASS: autosave conflict keeps local edits, history waits for in-flight edit records, publish applies metadata and stops writes, save/history/restore/comments/publish mock cases, viewer permissions, headings render as h3-h5 in the editor and version preview, table body rows add/delete/move while columns/header/merge stay blocked, every minutesApi path uses /api once, minutes sync polling only in API mode (#20)')
+console.log(`PASS: PDF export enabled only after publish, mock 7/8/9 and backend error codes, participant permission, shared apiClient Bearer and 401 handling (${SHARED_401_CONTRACT}) with arraybuffer error bodies decoded to JSON, export path uses /api once, filename headers incl. Spring RFC 2047 + filename*, HTML/empty/502/network responses, cancellation (#13)`)
+console.log('PASS: meeting list row PDF needs ENDED + COMPLETED + minutesPublished === true + HOST/ATTENDEE role + a numeric meetingId, shares the detail download handling, one request per double click, server or fallback filename, real 403 message (#13)')
