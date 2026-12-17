@@ -15,3 +15,12 @@ export async function getMeetingDetail(meetingId) {
 export async function cancelMeeting(meetingId) {
   await apiClient.delete(`/meetings/${meetingId}`);
 }
+
+// null은 기존 값을 유지하므로, 선택 항목을 비울 때도 빈 문자열을 전송한다.
+export async function updateMeeting(meetingId, changes) {
+  const response = await apiClient.patch(`/meetings/${meetingId}`, changes);
+  if (response.data.data?.meetingId !== Number(meetingId)) {
+    throw new Error('수정 결과를 확인하지 못했습니다. 회의 상세를 다시 확인해 주세요.');
+  }
+  return response.data.data;
+}
