@@ -157,3 +157,181 @@ export function formatStartAt(value) {
 export function pickCurrentResult(result, key, generation) {
   return result?.key === key && result.generation === generation ? result : { status: 'loading', pageData: null, error: null }
 }
+
+// ---------------------------------------------------------------------------
+// 전체 회의 목록을 한 번 받아 화면에서 거르기·정렬·쪽 나누기·건수를 계산한다.
+// 서버(BE OverviewMeetingQueryRepositoryImpl)의 규칙을 그대로 옮긴 순수 함수이므로 요청 없이 같은 결과를 낸다.
+// ---------------------------------------------------------------------------
+
+// 목록을 받을 때 요청하는 쪽 크기. 남는 쪽이 있으면 이어서 받는다. 응답의 totalPages를 기준으로 하므로 서버가 크기를 줄여도 모두 받는다.
+export const FETCH_PAGE_SIZE = 200
+// 남는 쪽을 동시에 요청하는 수. 쪽이 많아도 한꺼번에 몰리지 않게 한다.
+export const FETCH_CONCURRENCY = 4
+
+function abortError() {
+  return new DOMException('요청이 취소되었습니다', 'AbortError')
+}
+
+// 첫 쪽(0)을 받아 totalPages만큼 남는 쪽을 이어서 받고, 회의 ID가 같은 중복(받는 동안 목록이 바뀐 경우)은 먼저 받은 것만 남긴다.
+// fetchPage(page)는 그 쪽의 {content, totalPages}를 돌려준다. signal이 취소되면 남는 쪽을 더 요청하지 않고 취소 오류를 던진다.
+export async function loadAllMeetings(fetchPage, { signal } = {}) {
+  const first = await fetchPage(0)
+  const pages = [first]
+  for (let start = 1; start < first.totalPages; start += FETCH_CONCURRENCY) {
+    if (signal?.aborted) throw abortError()
+    const batch = []
+    for (let page = start; page < Math.min(start + FETCH_CONCURRENCY, first.totalPages); page += 1) batch.push(fetchPage(page))
+    pages.push(...(await Promise.all(batch)))
+  }
+  const seen = new Set()
+  return pages.flatMap((pageData) => pageData.content).filter((meeting) => {
+    if (seen.has(meeting.meetingId)) return false
+    seen.add(meeting.meetingId)
+    return true
+  })
+}
+
+// 화면 훅이 쓰는 요청 시작·취소. 시작할 때마다 새 요청이고, 돌려받은 함수로 취소하면 그 요청의 결과는 전달하지 않는다.
+// (StrictMode의 시작 → 정리 → 시작: 앞 요청은 취소되고 뒤 요청의 결과만 전달된다.)
+export function runOverviewLoad(load, onResult) {
+  const controller = new AbortController()
+  load({ signal: controller.signal }).then(
+    (meetings) => {
+      if (!controller.signal.aborted) onResult({ status: 'success', meetings, error: null })
+    },
+    (error) => {
+      if (!controller.signal.aborted) onResult({ status: 'error', meetings: null, error })
+    },
+  )
+  return () => controller.abort()
+}
+
+const hasMyRole = (meeting) => toRoleBadge(meeting.myRole) !== null
+
+// 탭 범위. 전체 회의는 받은 전체, 부서 회의는 inMyDepartment, 내 회의는 내 역할(주최자·수락한 참여자)이 있는 회의다.
+export function matchesTab(meeting, tab) {
+  if (tab === 'department') return meeting.inMyDepartment === true
+  if (tab === 'me') return hasMyRole(meeting)
+  return true
+}
+
+const nameList = (value) => (Array.isArray(value) ? value : typeof value === 'string' ? [value] : [])
+
+// 검색: 회의명, 주최자 이름, 수락한 참여자 이름 중 하나에 검색어가 들어 있으면 맞다(대소문자 무시, 앞뒤 공백 제외). 검색어가 비면 모두 맞다.
+export function matchesKeyword(meeting, keyword) {
+  const needle = parseKeyword(keyword).toLowerCase()
+  if (!needle) return true
+  return [meeting.title, meeting.hostName, ...nameList(meeting.attendeeNames)]
+    .some((text) => typeof text === 'string' && text.toLowerCase().includes(needle))
+}
+
+// 탭 → 미참석(내 역할 없음, 내 회의 탭에서는 해제) → 검색 순으로 거른다. 받은 순서는 그대로 둔다.
+export function filterMeetings(meetings, { tab, absentOnly = false, keyword = '' }) {
+  const onlyAbsent = absentOnly && tab !== 'me'
+  return meetings.filter((meeting) => matchesTab(meeting, tab)
+    && (!onlyAbsent || !hasMyRole(meeting))
+    && matchesKeyword(meeting, keyword))
+}
+
+// 세 탭의 건수. 미참석(내 회의 제외)과 검색어는 세 탭에 같이 적용한다.
+export function countTabs(meetings, { absentOnly = false, keyword = '' }) {
+  return Object.fromEntries(OVERVIEW_TABS.map((option) => [
+    option.value,
+    filterMeetings(meetings, { tab: option.value, absentOnly, keyword }).length,
+  ]))
+}
+
+// 시작 일시를 비교용 문자열로 바꾼다('2026-12-09T14:00' = '2026-12-09T14:00:00' = '…:00.000'). 읽지 못하면 ''(가장 이른 값)이다.
+function startKey(value) {
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.(\d+))?/.exec(value ?? '')
+  if (!match) return ''
+  const [, date, hour, minute, second = '00', fraction = ''] = match
+  return `${date}T${hour}:${minute}:${second}.${fraction.padEnd(9, '0')}`
+}
+
+const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+const compareId = (a, b) => (typeof a.meetingId === 'number' && typeof b.meetingId === 'number'
+  ? a.meetingId - b.meetingId
+  : compareText(String(a.meetingId), String(b.meetingId)))
+
+// 기본 순서: 내 진행 중 → 내 예정 → 남의 진행 중 → 남의 예정 → 종료(역할 무관) → 회의 ID 오름차순.
+// 진행 중·종료는 시작 최신순, 예정은 시작이 가까운 순이다.
+function defaultRank(meeting) {
+  const mine = hasMyRole(meeting)
+  if (meeting.meetingStatus === 'IN_PROGRESS') return mine ? 0 : 2
+  if (meeting.meetingStatus === 'SCHEDULED') return mine ? 1 : 3
+  return 4
+}
+
+function compareDefault(a, b) {
+  const rank = defaultRank(a) - defaultRank(b)
+  if (rank !== 0) return rank
+  const start = compareText(startKey(a.startAt), startKey(b.startAt))
+  if (start !== 0) return a.meetingStatus === 'SCHEDULED' ? start : -start
+  return compareId(a, b)
+}
+
+// 제목·장소 비교는 대소문자·악센트를 구분하지 않고 영문이 한글보다 앞선다(서버 DB utf8mb4_0900_ai_ci와 같다).
+// 'en'을 고정해 사용자 환경(locale)에 따라 순서가 달라지지 않게 한다.
+const titleCollator = new Intl.Collator('en', { sensitivity: 'base' })
+
+function place(meeting) {
+  return filled(meeting.meetingRoomName) || filled(meeting.location)
+}
+
+// 상태: 진행 중 → 예정 → 종료(요약 대기 → 요약 중 → 완료 → 실패)
+const MINUTE_RANK = { PROCESSING: 3, COMPLETED: 4, FAILED: 5 }
+function statusRank(meeting) {
+  if (meeting.meetingStatus === 'IN_PROGRESS') return 0
+  if (meeting.meetingStatus === 'SCHEDULED') return 1
+  return MINUTE_RANK[meeting.minuteStatus] ?? 2
+}
+
+// 내 역할: 오름차순은 주최자 → 참여자 → 없음, 내림차순은 참여자 → 주최자이고 없음은 어느 쪽이든 마지막이다.
+function roleRank(meeting, direction) {
+  const role = toRoleBadge(meeting.myRole)
+  if (role === null) return 2
+  return (role === 'host') === (direction === 'asc') ? 0 : 1
+}
+
+// 작업: 오름차순은 일정 보기(예정) → 회의실 입장(진행 중) → 없음, 내림차순은 진행 중 → 예정 → 없음(없음은 마지막).
+function actionRank(meeting, direction) {
+  const scheduled = meeting.meetingStatus === 'SCHEDULED'
+  const live = meeting.meetingStatus === 'IN_PROGRESS'
+  if (!scheduled && !live) return 2
+  return scheduled === (direction === 'asc') ? 0 : 1
+}
+
+function comparePrimary(a, b, { sortBy, direction }) {
+  const sign = direction === 'asc' ? 1 : -1
+  switch (sortBy) {
+    case 'title': return sign * titleCollator.compare(a.title ?? '', b.title ?? '')
+    case 'location': return sign * titleCollator.compare(place(a), place(b))
+    case 'startAt': return sign * compareText(startKey(a.startAt), startKey(b.startAt))
+    case 'meetingStatus': return sign * (statusRank(a) - statusRank(b))
+    case 'myRole': return roleRank(a, direction) - roleRank(b, direction)
+    case 'action': return actionRank(a, direction) - actionRank(b, direction)
+    default: return 0
+  }
+}
+
+// 정렬(서버 규칙과 같다). sort가 null이면 기본 순서이고, 열을 고르면 진행 중 회의를 맨 위에 고정한 뒤
+// 진행 중 묶음과 나머지(예정+종료) 묶음 안에서 각각 고른 열로 정렬하며 동률은 기본 순서로 정한다. 받은 배열은 바꾸지 않는다.
+export function sortMeetings(meetings, sort = null) {
+  if (!sort) return [...meetings].sort(compareDefault)
+  const pinned = (meeting) => (meeting.meetingStatus === 'IN_PROGRESS' ? 0 : 1)
+  return [...meetings].sort((a, b) => pinned(a) - pinned(b) || comparePrimary(a, b, sort) || compareDefault(a, b))
+}
+
+// 쪽 나누기. page는 화면 번호(1부터)이고, 서버 응답처럼 content·totalElements·totalPages를 돌려준다(빈 목록은 totalPages 0).
+// 마지막 쪽을 넘는 page는 빈 content다(화면이 마지막 쪽으로 보정한다).
+export function paginateMeetings(meetings, page, size = PAGE_SIZE) {
+  const start = (Math.max(page, 1) - 1) * size
+  return {
+    content: meetings.slice(start, start + size),
+    page: Math.max(page, 1) - 1,
+    size,
+    totalElements: meetings.length,
+    totalPages: Math.ceil(meetings.length / size),
+  }
+}
