@@ -1,6 +1,5 @@
 import client, { toApiError, unwrapApiResponse } from '@/features/minutes/api/client.js'
-import { getAccessToken } from '@/shared/api/tokenStorage.js'
-import { createOverviewShare } from './overviewShare.js'
+import { FETCH_PAGE_SIZE, loadAllMeetings } from '../services/overview.js'
 
 // 탭별 회의 목록 경로. 서버가 JWT의 로그인 회원을 기준으로 회의를 고르므로 회원 번호는 보내지 않는다.
 const OVERVIEW_PATHS = {
@@ -32,8 +31,8 @@ export async function getOverviewMeetings({ tab, page, size, sort = null, absent
   }
 }
 
-// 헤더(내 진행 중 회의)와 목록 탭 건수가 같은 조건이면 한 번만 요청한다. 로그인 세션이 바뀌면 공유를 끊는다(토큰은 비교만 한다).
-export const getSharedOverviewMeetings = createOverviewShare({
-  fetcher: getOverviewMeetings,
-  readSession: () => (typeof localStorage === 'undefined' ? null : getAccessToken()),
-}).request
+// 전체 회의 목록 화면용: 회사의 모든 회의를 쪽 크기 FETCH_PAGE_SIZE로 받고, 남는 쪽이 있으면 이어서 받아 한 배열로 돌려준다.
+// 거르기·정렬·쪽 나누기·탭 건수는 화면이 이 배열로 계산한다(services/overview.js). 서버 기본 순서·조건 없이 요청한다.
+export function getAllOverviewMeetings({ signal } = {}) {
+  return loadAllMeetings((page) => getOverviewMeetings({ tab: 'all', page, size: FETCH_PAGE_SIZE }, { signal }), { signal })
+}

@@ -10,8 +10,7 @@ import Pagination from '@/shared/components/Pagination'
 import SearchField from '@/shared/components/SearchField'
 import { meetingDetailPath, meetingMinutesPath, meetingRoomPath } from '@/routes.js'
 import MeetingList from '../components/MeetingList.jsx'
-import useOverviewCounts from '../hooks/useOverviewCounts.js'
-import useOverviewMeetings from '../hooks/useOverviewMeetings.js'
+import useMeetingOverview from '../hooks/useMeetingOverview.js'
 import { OVERVIEW_TABS, parseAbsentOnly, parseKeyword, parsePage, parseSort, parseTab, toListSearch } from '../services/overview.js'
 import styles from './MeetingListPage.module.css'
 
@@ -57,16 +56,13 @@ export default function MeetingListPage() {
   const keyword = parseKeyword(searchParams.get('keyword'))
   const listQuery = { tab, page, sort, absentOnly, keyword }
   const showList = (changes) => setSearchParams(toListSearch({ ...listQuery, page: 1, ...changes }))
-  const { status, pageData, stalePageData, error, reload, attempt } = useOverviewMeetings(listQuery)
-  // 지금 탭은 받은 목록의 합계를, 다른 탭은 목록이 성공한 뒤 따로 센 수를 쓴다.
-  const counts = useOverviewCounts({ tab, absentOnly, keyword, key: attempt, ready: status === 'success' })
-  const countOf = (value) => (value === tab && status === 'success' ? pageData.totalElements : counts[value])
+  // 목록은 화면에 들어올 때 한 번 받고, 조건을 바꿀 때는 받은 목록에서 바로 계산한다(요청 없음). 세 탭의 건수도 같은 목록에서 센다.
+  const { status, pageData, counts, error, reload } = useMeetingOverview(listQuery)
+  const countOf = (value) => counts[value]
   const navigate = useNavigate()
   const tabInfo = OVERVIEW_TABS.find((option) => option.value === tab)
-  // 새 목록을 받기 전에는 직전 목록을 그대로 보인다(불러오는 중 안내와 함께).
-  const shownData = pageData ?? stalePageData
-  const totalPages = shownData?.totalPages ?? 0
-  const meetings = shownData?.content ?? []
+  const totalPages = pageData?.totalPages ?? 0
+  const meetings = pageData?.content ?? []
   const lastPage = Math.max(totalPages, 1)
   const outOfRange = status === 'success' && page > lastPage
 
