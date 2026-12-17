@@ -752,7 +752,7 @@ Figma의 공통 컴포넌트 영역에는 "모든 화면은 이 영역의 컴포
 
 - **card**: `bg-surface` + 1px `border-default`, 모서리 LG. 안쪽 24px·카드 사이 24px, 줄 사이 12px, 내용과 아래 버튼 줄 사이 20px이다. 그림자는 원본 Card 스타일을 따른다.
 - **card-home**: Meeting Card의 Desktop·Mobile × Live·Scheduled와 회의록 카드의 Desktop·Mobile이다. 진행·예정은 일시·장소·참여자, 종료는 AI 요약·수정됨·배포됨·회의록 열람을 보여 준다. 하단 아이콘은 상태 배지와 같은 색이다.
-- **toast-invitation**: 초대한 사실과 회의명·일시, 닫기다. 데스크톱 오른쪽 아래, 모바일 헤더 아래에 두고 주요 버튼을 가리지 않는다. 아직 일반 프레임이다.
+- **toast-invitation**(Figma `560:5255`): 공통 `Toast`로 초대한 사실·회의명과 일시·닫기를 표시한다. 원본은 378×84, Bg/Surface·Border/Default·Radius/XL·Elevation/Popover다. 위아래 Space/16·왼쪽 Space/20·오른쪽 Space/12, 본문과 닫기 사이 Space/24, 제목 Heading/H5와 설명 Body/M/Regular 사이 Space/4다. 닫기는 20px 아이콘이며 클릭 영역은 기존 IconButton(40px)을 쓴다. 데스크톱 오른쪽 아래, 모바일 헤더 아래의 위치·연속 초대 큐는 기능 쪽에서 처리한다. 긴 내용은 줄바꿈하며 어두운 오류 토스트는 포함하지 않는다.
 - **modal 공통**: 화면 전체 `overlay-dim`, 오른쪽 위 회색 24px ✕(상자·테두리 없음). 가입 ✕는 가입을 취소하고 로그인으로 간다. 데스크톱 가운데, 태블릿 좌우 24px, 모바일 좌우 16px이다. 긴 회의 수정 모달은 모바일 전체 화면 + 본문 스크롤이다.
 - **modal-confirm**: Confirm 440×228px. 제목 `typography-heading-h3`, 설명 `typography-body-m-regular` 14px, 제목·설명 사이 16px, 위 56px·좌우와 아래 32px이다. 확인 모달의 정보·상태는 장식 아이콘 없이 글자만 쓴다.
 - **dialog-confirm**: Default 너비 640px, 모서리 XL·Dialog 그림자. 회의 취소는 정보 상자와 Secondary·Danger, 종료는 Secondary·Primary다. 정보 상자는 흰 면 + 1px 회색 테두리다. 모달 버튼 최소 너비는 96px이다.

@@ -9,6 +9,7 @@ import styles from './NotificationDropdown.module.css'
 // unreadCount: 제목 옆 빨간 숫자(0이면 숫자 없음)
 // collapsedCount: 접힌 상태에서 보여 줄 알림 수. 더 많으면 아래에 「모든 알림 보기」·「접기」 버튼이 나온다
 // emptyTitle·emptyDescription: 알림이 없을 때 안내
+// feedback: 제목과 목록 사이에 넣는 기능 쪽 안내(예: 재조회 실패·재시도). 없으면 표시하지 않는다.
 // 모바일(헤더 아래 전체 화면 패널) 배치는 쓰는 쪽이 정한다.
 export default function NotificationDropdown({
   title = '알림',
@@ -18,6 +19,7 @@ export default function NotificationDropdown({
   onItemClick,
   emptyTitle = '새 알림이 없습니다',
   emptyDescription,
+  feedback,
 }) {
   const [expanded, setExpanded] = useState(false)
   const canExpand = items.length > collapsedCount
@@ -30,6 +32,7 @@ export default function NotificationDropdown({
         <h2 className={styles.title}>{title}</h2>
         {unreadCount > 0 && <CountBadge count={unreadCount} label={`읽지 않은 알림 ${unreadCount}개`} />}
       </div>
+      {feedback}
       {items.length === 0 ? (
         <div className={styles.empty}>
           <p className={styles.emptyTitle}>{emptyTitle}</p>

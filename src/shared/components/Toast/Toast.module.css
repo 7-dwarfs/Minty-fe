@@ -1,0 +1,48 @@
+/* Figma 560:5255: 흰 면, Border/Default, Radius/XL, Elevation/Popover. */
+.toast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--space-20);
+  column-gap: var(--space-24);
+  row-gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-16) var(--space-12) var(--space-16) var(--space-20);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface);
+  box-shadow: var(--elevation-popover);
+}
+
+.text {
+  display: contents;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--font-typography-heading-h5);
+}
+
+.description {
+  /* 설명 줄은 닫기 아래의 빈자리도 사용해 짧은 일시가 불필요하게 줄바꿈되지 않게 한다. */
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--font-typography-body-m-regular);
+}
+
+/* 보이는 20px 자리 안에 기존 IconButton의 40px 클릭 영역을 가운데 배치한다. */
+.close {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: var(--space-20);
+  grid-template-rows: var(--space-20);
+  place-items: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  flex-shrink: 0;
+}

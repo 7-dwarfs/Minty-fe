@@ -3,6 +3,7 @@ import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 import { getProfile, toProfile } from '@/features/profile/api/profileApi.js';
 import useMyLiveMeeting from '@/features/meeting/hooks/useMyLiveMeeting.js';
 import NotificationPanel from '@/features/notification/components/NotificationPanel.jsx';
+import InvitationToasts from '@/features/notification/components/InvitationToasts.jsx';
 import useNotifications from '@/features/notification/hooks/useNotifications.js';
 import { toNotificationItems } from '@/features/notification/utils/notificationView.js';
 import { meetingRoomPath } from '@/routes.js';
@@ -71,6 +72,12 @@ export default function WorkspaceLayout() {
   const [notificationOpen, setNotificationOpen] = useState(false);
   const closeNotifications = useCallback(() => setNotificationOpen(false), []);
 
+  // 드롭다운을 열 때 재동기화한다. 새 알림은 useNotifications의 SSE 구독으로도 반영된다.
+  function toggleNotifications() {
+    if (!notificationOpen) notifications.reload();
+    setNotificationOpen(!notificationOpen);
+  }
+
   // 알림을 누르면 읽음으로 바꾸고 그 회의 상세로 간다. 회의가 없는 알림은 읽음만 바꾼다.
   function openNotification(item) {
     notifications.markAsRead(item.id);
@@ -101,6 +108,7 @@ export default function WorkspaceLayout() {
           dashboard={isDashboard}
         />
       </div>
+      <InvitationToasts notifications={notifications.invitations} onDismiss={notifications.dismissInvitation} />
       <div className={styles.column}>
         {/* 홈 대시보드(F-003-005)는 데모 표시(활성 회의실)만 켠다.
             진행 중인 회의가 실제로 있으면 홈에서도 회의실 입장 클릭이 그 회의실로 바로 간다. */}
@@ -108,11 +116,14 @@ export default function WorkspaceLayout() {
           dashboard={isDashboard}
           notificationCount={notifications.unreadCount}
           notificationOpen={notificationOpen}
-          onNotificationClick={() => setNotificationOpen((previous) => !previous)}
+          onNotificationClick={toggleNotifications}
           notificationPanel={
             <NotificationPanel
               items={toNotificationItems(notifications.notifications)}
               unreadCount={notifications.unreadCount}
+              status={notifications.status}
+              reloading={notifications.isReloading}
+              onRetry={notifications.reload}
               onItemClick={openNotification}
               onClose={closeNotifications}
             />
