@@ -6,7 +6,7 @@ import Footer from '@/shared/components/Footer'
 import Modal from '@/shared/components/Modal'
 import SearchField from '@/shared/components/SearchField'
 import TextField from '@/shared/components/TextField'
-import { createProfile, findDepartments, findOrganizations } from '../api/profileApi.js'
+import { createProfile, findDepartments, findOrganizations, getCurrentName } from '../api/profileApi.js'
 import { AuthContext } from '../authContext.js'
 import styles from './ProfileCreatePage.module.css'
 
@@ -37,11 +37,15 @@ export default function ProfileCreatePage() {
   const organizationTimer = useRef(null)
   const departmentTimer = useRef(null)
   const savingRef = useRef(false)
+  const nameEdited = useRef(false)
   const navigate = useNavigate()
   const { completeProfile, logout } = useContext(AuthContext)
   const [open, setOpen] = useState(true)
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+  const [name, setName] = useState('')
+  const [nameTouched, setNameTouched] = useState(false)
+  const [nameServerError, setNameServerError] = useState('')
   const [phone, setPhone] = useState('')
   const [query, setQuery] = useState('')
   const [selectedOrganization, setSelectedOrganization] = useState(null)
@@ -61,6 +65,10 @@ export default function ProfileCreatePage() {
   const [phoneServerError, setPhoneServerError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
+  const nameError = nameServerError || ((submitted || nameTouched) && (
+    !name.trim() ? '이름을 입력해 주세요.'
+      : name.trim().length > 50 ? '이름은 50자 이내로 입력해 주세요.' : ''
+  ))
   const phoneError = phoneServerError || ((submitted || phoneTouched) && !/^[0-9]{9,11}$/.test(phone)
     ? '올바른 휴대전화 번호를 입력해 주세요.' : '')
   const affiliationError = submitted && !selectedOrganization
@@ -167,6 +175,7 @@ export default function ProfileCreatePage() {
     setSubmitted(true)
     setSaveError('')
     if (savingRef.current) return
+    if (!name.trim() || name.trim().length > 50) return
     if (!/^[0-9]{9,11}$/.test(phone)) {
       setSaveError('전화번호를 확인해 주세요.')
       return
@@ -222,6 +231,7 @@ export default function ProfileCreatePage() {
       }
 
       const result = await createProfile({
+        name: name.trim(),
         phone,
         organizationId: organization.id,
         department: department?.id,
@@ -236,7 +246,9 @@ export default function ProfileCreatePage() {
     } catch (error) {
       const code = error.response?.data?.data?.code
       const details = error.response?.data?.data?.detail
-      if (error.status === 400 && code === 'INVALID_INPUT' && details?.includes('phone')) {
+      if (error.status === 400 && code === 'INVALID_INPUT' && details?.includes('name')) {
+        setNameServerError('이름을 확인해 주세요.')
+      } else if (error.status === 400 && code === 'INVALID_INPUT' && details?.includes('phone')) {
         setPhoneServerError('올바른 휴대전화 번호를 입력해 주세요.')
       } else if (error.status === 404 && code === 'ORGANIZATION_NOT_FOUND') {
         setOrganizationError('선택한 소속을 찾을 수 없습니다. 다시 검색해 주세요.')
@@ -250,6 +262,18 @@ export default function ProfileCreatePage() {
       setSaving(false)
     }
   }
+
+  useEffect(() => {
+    let active = true
+    getCurrentName().then((savedName) => {
+      if (active && !nameEdited.current) setName(savedName)
+    }).catch(() => {
+      if (active && !nameEdited.current) {
+        setNameServerError('저장된 이름을 불러오지 못했습니다. 직접 입력해 주세요.')
+      }
+    })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => () => {
     window.clearTimeout(organizationTimer.current)
@@ -295,8 +319,21 @@ export default function ProfileCreatePage() {
             <h3>기본 정보</h3>
             <span><span className={styles.error}>*</span> 필수 입력</span>
           </div>
-          <p>회의 참여자 확인을 위해 연락처를 입력해 주세요.</p>
         </div>
+        <TextField
+          label="이름"
+          required
+          placeholder="이름을 입력해 주세요."
+          value={name}
+          onChange={(event) => {
+            nameEdited.current = true
+            setName(event.target.value.slice(0, 50))
+            setNameServerError('')
+            setSaveError('')
+          }}
+          onBlur={() => setNameTouched(true)}
+          error={nameError}
+        />
         <TextField
           label="전화번호"
           required
