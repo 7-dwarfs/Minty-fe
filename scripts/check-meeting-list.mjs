@@ -338,9 +338,9 @@ try {
       assert.deepEqual(enterStates(view), ['on'], '참여자인 진행 중 회의는 누를 수 있음')
       assert.deepEqual(detailStates(view), ['on'], '주최한 예정 회의는 누를 수 있음')
       assert.ok(view.includes('2026.12.20 09:05'))
-      // AI 요약이 완료된 끝난 회의(15)에만 PDF 내보내기 자리. 연결 대상이 없어 비활성이고 사유를 함께 둔다.
+      // AI 요약이 완료된 끝난 회의(15)에만 PDF 내보내기 자리. 역할이 없어 비활성이고 사유를 함께 둔다.
       assert.deepEqual(pdfStates(view), ['off'])
-      assert.equal(count(view, 'PDF 내보내기는 아직 준비 중이에요'), 2, 'title과 화면 읽기 글자')
+      assert.equal(count(view, '역할이 없는 회의는 내보낼 수 없어요'), 2, 'title과 화면 읽기 글자')
     }
     assert.ok(table.includes('role="table"'))
     // 장소 칸(셋째 칸)에 「—」가 없어야 한다.
@@ -419,25 +419,45 @@ try {
     }
   })
 
-  await check('PDF 내보내기: AI 요약 완료된 끝난 회의만, 역할과 무관하게 늘 비활성(연결 대상 없음), 링크 없음', () => {
+  await check('PDF 내보내기: AI 요약 완료된 끝난 회의만, 배포됨 + 내 역할이면 켜지고 아니면 사유와 함께 비활성, 링크 없음', () => {
+    const ended = { ...sample[4], myRole: 'HOST', minutesPublished: true }
     const cases = [
-      [{ ...sample[4], myRole: 'HOST' }, ['off', 'off']],
-      [{ ...sample[4], myRole: null }, ['off', 'off']],
-      [sample[2], []],
-      [sample[3], []],
-      [sample[5], []],
-      [sample[6], []],
-      [{ ...sample[0], minuteStatus: 'COMPLETED' }, []],
-      [{ ...sample[1], minuteStatus: 'COMPLETED' }, []],
+      [ended, ['on', 'on']],
+      [{ ...ended, myRole: 'ATTENDEE' }, ['on', 'on']],
+      [{ ...ended, minutesPublished: false }, ['off', 'off']],
+      [{ ...ended, minutesPublished: undefined }, ['off', 'off']],
+      [{ ...ended, minutesPublished: 'true' }, ['off', 'off']],
+      [{ ...ended, myRole: null }, ['off', 'off']],
+      [{ ...ended, myRole: 'PENDING' }, ['off', 'off']],
+      [{ ...ended, myRole: undefined }, ['off', 'off']],
+      [{ ...ended, meetingId: 'x' }, ['off', 'off']],
+      [{ ...sample[2], minutesPublished: true, myRole: 'HOST' }, []],
+      [{ ...sample[3], minutesPublished: true, myRole: 'HOST' }, []],
+      [{ ...sample[5], minutesPublished: true, myRole: 'HOST' }, []],
+      [{ ...sample[6], minutesPublished: true, myRole: 'HOST' }, []],
+      [{ ...sample[0], minuteStatus: 'COMPLETED', minutesPublished: true }, []],
+      [{ ...sample[1], minuteStatus: 'COMPLETED', minutesPublished: true }, []],
     ]
     for (const [meeting, expected] of cases) {
       const html = renderList([meeting])
-      assert.deepEqual(pdfStates(html), expected, `${meeting.meetingStatus}/${meeting.minuteStatus}/${meeting.myRole}`)
+      assert.deepEqual(pdfStates(html), expected, `${meeting.meetingStatus}/${meeting.minuteStatus}/${meeting.myRole}/${meeting.minutesPublished}`)
       assert.ok(!html.includes('href='), '가짜 링크 없음')
     }
-    const html = renderList([sample[4]])
-    assert.match(html, /title="PDF 내보내기는 아직 준비 중이에요"/)
-    assert.ok(html.includes('picture_as_pdf'))
+    const NOT_PUBLISHED = '회의록이 아직 배포되지 않았어요'
+    const NO_ROLE = '역할이 없는 회의는 내보낼 수 없어요'
+    const on = renderList([ended])
+    assert.ok(on.includes('picture_as_pdf'))
+    assert.ok(!on.includes(NOT_PUBLISHED) && !on.includes(NO_ROLE), '켜진 버튼에는 사유 없음')
+    assert.ok(!on.includes('role="alert"'), '처음에는 오류 문구 없음')
+    for (const unpublished of [false, undefined]) {
+      const html = renderList([{ ...ended, minutesPublished: unpublished }])
+      assert.equal(count(html, NOT_PUBLISHED), 4, '표·카드의 title과 화면 읽기 글자')
+      assert.match(html, new RegExp(`title="${NOT_PUBLISHED}"`))
+    }
+    const noRole = renderList([{ ...ended, myRole: null }])
+    assert.equal(count(noRole, NO_ROLE), 4, '표·카드의 title과 화면 읽기 글자')
+    assert.ok(!noRole.includes(NOT_PUBLISHED), '역할이 없으면 역할 사유가 먼저')
+    assert.ok(!renderList([ended]).includes('아직 준비 중이에요'))
   })
 
   await check('MeetingRow 회귀: 역할 있으면 배지, 없으면 칸을 남기고 「—」', () => {
