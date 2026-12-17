@@ -63,7 +63,6 @@ const server = await createServer({
   cacheDir: fileURLToPath(new URL('../node_modules/.vite-check-meeting-list', import.meta.url)),
   envDir: false,
   define: {
-    'import.meta.env.VITE_USE_MOCK': JSON.stringify('false'),
     'import.meta.env.VITE_API_BASE_URL': JSON.stringify('/api'),
   },
   server: { middlewareMode: true, watch: null },
@@ -566,8 +565,7 @@ try {
     const matches = matchRoutes(router.routes, '/meetings')
     assert.deepEqual(matches.slice(0, 2).map(({ route }) => route.element.type.name), ['RequireAuth', 'WorkspaceLayout'])
     const element = matches.at(-1).route.element
-    assert.equal(element.props.children[0].type.name, 'MeetingListPage')
-    assert.equal(element.props.children[1], null, 'VITE_USE_MOCK=false이면 예시 목록 없음')
+    assert.equal(element.type.name, 'MeetingListPage')
     assert.equal(matchRoutes(router.routes, '/meetings/15/minutes').at(-1).route.element.type.name, 'MeetingMinutesPage')
     const { meetingMinutesPath, meetingDetailPath, meetingRoomPath } = await server.ssrLoadModule('/src/routes.js')
     assert.equal(meetingMinutesPath(15), '/meetings/15/minutes')
