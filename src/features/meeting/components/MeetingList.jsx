@@ -14,6 +14,7 @@ import {
   getStatusBadge,
   toRoleBadge,
 } from '../services/overview.js'
+import { useMeetingRowExportPdf } from '@/features/minutes/hooks/useExportPdf.js'
 import SortMenu from './SortMenu.jsx'
 import styles from './MeetingList.module.css'
 
@@ -26,8 +27,9 @@ function StatusBadge({ meeting, size }) {
 }
 
 // 작업 칸: 예정 회의는 「일정 보기」(회의 상세), 진행 중 회의는 「회의실 입장」(기존 경로로 바로 이동, 열람 화면 #19와 같음).
-// 끝난 회의 중 AI 요약이 완료된 회의는 「PDF 내보내기」 자리를 둔다(Figma). 연결할 대상(열람 화면의 PDF 저장 #13,
-// 서버 PDF API Minty-be#51)이 아직 main에 없어 늘 비활성이고 이벤트를 걸지 않는다. 연결되면 내 역할이 있는 회의만 켠다.
+// 끝난 회의 중 AI 요약이 완료된 회의는 「PDF 내보내기」를 둔다(Figma). 열람 화면의 「PDF로 내보내기」와 같은 내려받기를 쓰고,
+// 행이 canExportMeetingRowPdf를 만족할 때만 켠다(내 역할이 있고 회의록이 배포된 회의, minutesPublished === true).
+// 켜지지 않으면 같은 자리에 비활성 버튼을 두고 사유를 title과 화면 읽기 글자로 알린다.
 // 두 버튼 모두 내 역할이 있는(주최자·수락한 참여자) 회의에서만 누를 수 있다. 역할이 없는 회의(전체·부서 탭의 남의 회의)는
 // 같은 자리에 회색 비활성 버튼만 두고 이동 이벤트를 걸지 않는다(오너 결정 2026-12-16). 비활성 버튼은 누를 수도, 키보드로 갈 수도 없다.
 // 표에서는 버튼이 작업 칸 너비를 채운다(오너 기준 화면).
@@ -36,20 +38,29 @@ const ACTIONS = {
   IN_PROGRESS: { label: '회의실 입장', variant: 'live', handler: 'onEnterRoom' },
 }
 
-const PDF_PENDING_NOTE = 'PDF 내보내기는 아직 준비 중이에요'
+const PDF_NOT_PUBLISHED_NOTE = '회의록이 아직 배포되지 않았어요'
+const PDF_NO_ROLE_NOTE = '역할이 없는 회의는 내보낼 수 없어요'
+const PDF_BUSY_NOTE = '내보내는 중'
 
-function PdfExportAction({ fullWidth }) {
+// 행마다 내려받기 상태가 따로 있어야 하므로 행 하나가 컴포넌트 하나다(훅은 행마다 부른다).
+// 요청 중에는 꺼 두고, 실패하면 버튼 아래에 문구를 보인다. 다음 클릭 때 문구를 지운다.
+function PdfExportAction({ meeting, fullWidth }) {
+  const { enabled, downloading, error, exportPdf } = useMeetingRowExportPdf(meeting)
+  const note = enabled ? null : (toRoleBadge(meeting.myRole) ? PDF_NOT_PUBLISHED_NOTE : PDF_NO_ROLE_NOTE)
+  const srNote = downloading ? PDF_BUSY_NOTE : note
+
   return (
-    <span className={styles.pendingAction} title={PDF_PENDING_NOTE}>
-      <Button size="sm" variant="secondary" icon="picture_as_pdf" fullWidth={fullWidth} disabled>
-        PDF 내보내기<span className={styles.srOnly}> ({PDF_PENDING_NOTE})</span>
+    <span className={styles.pdfAction} title={note ?? undefined} aria-busy={downloading || undefined}>
+      <Button size="sm" variant="secondary" icon="picture_as_pdf" fullWidth={fullWidth} disabled={!enabled || downloading} onClick={exportPdf}>
+        PDF 내보내기{srNote && <span className={styles.srOnly}> ({srNote})</span>}
       </Button>
+      {error && <span className={styles.pdfError} role="alert">{error}</span>}
     </span>
   )
 }
 
 function MeetingAction({ meeting, fullWidth = false, ...handlers }) {
-  if (meeting.meetingStatus === 'ENDED' && meeting.minuteStatus === 'COMPLETED') return <PdfExportAction fullWidth={fullWidth} />
+  if (meeting.meetingStatus === 'ENDED' && meeting.minuteStatus === 'COMPLETED') return <PdfExportAction meeting={meeting} fullWidth={fullWidth} />
   const action = ACTIONS[meeting.meetingStatus]
   if (!action) return null
   if (!toRoleBadge(meeting.myRole)) {

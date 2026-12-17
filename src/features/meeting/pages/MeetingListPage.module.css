@@ -1,18 +1,14 @@
+/* 제목은 캘린더·회의 예약하기·대시보드처럼 본문 왼쪽 위에 두고, 제목과 본문 사이는 24로 같다. */
 .page {
   display: flex;
   flex-direction: column;
+  gap: var(--space-24);
 }
 
-/* 공통 PageHeader의 흰 바를 본문 좌우 끝까지 펼친다. 값은 WorkspaceLayout 본문(.main)의 위·좌우 여백과 같다. */
-.header {
-  margin: calc(-1 * var(--space-24)) calc(-1 * var(--space-32)) 0;
-}
-
-/* 카드 너비는 PageHeader lg(1216)와 맞춘다. 제목 줄과 카드 사이 32는 Figma 회의 목록 화면 값이다. */
+/* 카드는 제목과 같은 왼쪽 선에서 시작한다. 최대 너비 1216은 기존 카드 너비를 그대로 둔다. */
 .body {
   width: 100%;
   max-width: 1216px;
-  margin: var(--space-32) auto 0;
 }
 
 /* 제목·설명 왼쪽, 검색칸 오른쪽(Figma 전체 회의 목록). 좁으면 검색칸이 아래 줄로 내려간다. */

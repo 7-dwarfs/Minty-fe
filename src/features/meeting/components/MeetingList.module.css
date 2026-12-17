@@ -92,11 +92,19 @@
   gap: var(--space-8);
 }
 
-/* 아직 연결 대상이 없는 비활성 버튼(PDF 내보내기). 마우스를 올리면 title로 사유를 보인다 */
-.pendingAction {
+/* 「PDF 내보내기」 버튼과 실패 문구. 비활성이면 마우스를 올릴 때 title로 사유를 보인다 */
+.pdfAction {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
   width: 100%;
+}
+
+.pdfError {
+  color: var(--status-danger);
+  font: var(--font-typography-body-m-regular);
+  text-align: center;
 }
 
 /* 화면 읽기 프로그램에만 읽히는 글자 */

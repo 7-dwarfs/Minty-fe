@@ -58,8 +58,11 @@
 .document :global(.selectedCell)::after { content: ''; position: absolute; inset: 0; background: var(--bg-subtle); pointer-events: none; }
 .document mark { color: inherit; border-radius: var(--radius-md); box-decoration-break: clone; }
 
-/* 하이라이트한 글은 색과 관계없이 회색 바탕(Figma 446:4278). 색 3개는 선택 도구 막대의 점과 data-color 값에만 쓴다. */
-.document mark, .markOrange, .markBlue, .markTeal { background: var(--bg-subtle); }
+/* 하이라이트한 글은 data-color 값에 따라 기존 연한 색 토큰을 바탕으로 쓴다(주황·파랑·청록). 값이 없거나 모르면 회색이다. */
+.document mark { background: var(--bg-subtle); }
+.document mark[data-color="orange"], .markOrange { background: var(--status-live-subtle); }
+.document mark[data-color="blue"], .markBlue { background: var(--key-blue-subtle); }
+.document mark[data-color="teal"], .markTeal { background: var(--key-mint-subtle); }
 
 .document :global(.minutes-summary) { padding: var(--space-12) var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
 .document :global(.minutes-summary-editing) { border-color: var(--key-deep-mint); box-shadow: 0 0 0 1px var(--key-deep-mint); }
@@ -76,6 +79,10 @@
 
 .document :global(.minutes-comment) { background: var(--bg-subtle); border-radius: var(--radius-md); cursor: pointer; }
 .document :global(.minutes-comment-selected), .document :global(.minutes-comment-draft) { background: var(--neutral-200); }
+/* 하이라이트 mark 안쪽의 의견 표시는 회색 배경이 mark 색을 가리므로 배경 없이 밑줄로 구분한다. 반대 방향(mark가 의견 안쪽)은 mark 배경이 덮어 그대로다. */
+.document mark :global(.minutes-comment) { background: transparent; text-decoration: underline; text-decoration-color: var(--neutral-400); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.document mark :global(.minutes-comment-selected) { background: transparent; text-decoration-color: var(--key-deep-mint); text-decoration-thickness: 2px; }
+.document mark :global(.minutes-comment-draft) { background: transparent; text-decoration-style: dashed; text-decoration-color: var(--key-deep-mint); text-decoration-thickness: 2px; }
 .document :global(.minutes-comment-count) {
   display: inline-flex;
   align-items: center;
@@ -219,10 +226,11 @@
   .currentDocument[hidden] { display: block; }
   .layout { display: block; }
   .notice { display: none; }
-  .document mark { background: none; border-radius: 0; }
+  .document mark, .document mark[data-color] { background: none; border-radius: 0; }
   /* 두 자리 번호가 잘리지 않게 목록 여백을 넓힌다. */
   .document ol { padding-left: var(--space-32); }
   .document :global(.minutes-comment), .document :global(.minutes-comment-selected), .document :global(.minutes-comment-draft) { background: none; cursor: auto; }
+  .document mark :global(.minutes-comment), .document mark :global(.minutes-comment-selected), .document mark :global(.minutes-comment-draft) { background: none; text-decoration: none; }
   .document :global(.minutes-comment-count), .document :global(.minutes-summary-hint) { display: none; }
   /* 배포 전 문서를 편집하던 중에 인쇄해도 표 칸 선택 바탕과 요약 상자 편집 테두리는 나오지 않게 한다. */
   .document :global(.selectedCell)::after { display: none; }
