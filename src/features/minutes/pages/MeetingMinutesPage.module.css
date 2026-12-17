@@ -16,29 +16,38 @@
 .iconOrange { color: var(--key-orange); }
 .iconRed { color: var(--key-red); }
 
-.titleRow { background: var(--bg-surface); border-bottom: 1px solid var(--border-default); }
-.titleInner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  max-width: 1280px;
-  margin-inline: auto;
-  padding: var(--space-16) var(--space-32);
+/* 제목은 캘린더·회의 예약하기·대시보드처럼 본문 안 왼쪽 위에 두고(최대 너비·가운데 정렬·좌우 여백 없음), 레이아웃의 본문 시작선에 맞춘다. 툴바는 좁으면 다음 줄로 내려가 제목 폭을 지킨다.
+   헤더의 흰 배경과 아래 구분선은 글자·버튼에 붙지 않도록 위아래로 16px 넓힌 가상 요소가 그린다(헤더 폭 기준, 배치는 그대로). */
+.titleRow { position: relative; isolation: isolate; }
+.titleRow::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-16)) 0;
+  z-index: -1;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  pointer-events: none;
 }
+.titleInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-24);
+}
+/* ← 버튼(공통 IconButton MD 40)은 제목 줄(H1 40) 앞에 둔다. 바깥에 띄우면 왼쪽 사이드바에 잘린다. */
 .backButton { display: flex; flex-shrink: 0; }
-.titleText { flex: 1; min-width: 0; }
-.titleText h1 { font: var(--font-typography-heading-h2); }
-.titleLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.titleText { flex: 1 1 320px; min-width: 0; }
+.titleText h1 { font: var(--font-typography-heading-h1); }
+.titleLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); min-height: 40px; }
 .meta { margin-top: var(--space-2) !important; color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); }
-.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-left: auto; }
 .toolbar:empty { display: none; }
 /* 히스토리·배포 버튼이 포털로 뒤에 붙어도 PDF 버튼을 맨 끝에 두고(Figma 순서), 오류 문구는 그 아래 줄 오른쪽에 둔다. */
 .exportAction { display: flex; order: 1; }
 .exportError { order: 2; flex-basis: 100%; color: var(--status-danger); font: var(--font-typography-body-m-regular); text-align: right; }
 
-.content { max-width: 1280px; margin-inline: auto; padding: var(--space-32); }
+.content { max-width: 1280px; margin-inline: auto; padding: var(--space-24) var(--space-32) var(--space-32); }
 .minutesHeader {
   display: flex;
   align-items: center;
@@ -93,12 +102,7 @@
   .spinner { animation-duration: 3s; }
 }
 
-/* 넓은 화면에서는 ← 버튼(공통 IconButton MD 40)을 제목 글자 왼쪽 바깥에 8 띄워 둔다(공통 PageHeader와 같은 간격). */
-@media (min-width: 1360px) {
-  .backButton { position: absolute; left: calc(var(--space-32) - var(--space-8) - 40px); }
-}
 @media (max-width: 768px) {
-  .titleInner { padding: var(--space-16); flex-wrap: wrap; }
   .content { padding: var(--space-16); }
 }
 
@@ -110,9 +114,9 @@
   :has(.page) > :not(:has(.page), .page) { display: none !important; }
   :has(.page) { overflow: visible !important; height: auto !important; min-height: 0 !important; padding: 0 !important; }
   .page { background: var(--bg-surface); }
-  .titleRow { border-bottom: 0; }
   .titleInner, .content { max-width: none; padding: 0; }
   .titleInner { padding-bottom: var(--space-16); }
+  .titleRow::before { display: none; }
   /* 화면 조작과 상태 표시는 출력하지 않는다: 뒤로 가기, 도구 줄(히스토리·배포·PDF 버튼과 오류 문구), 제목 옆 상태 배지, 템플릿 이름,
      상태 화면과 문서 안의 버튼·링크 버튼. 회의명·일시·호스트·참석자·장소 줄은 남긴다. */
   .backButton, .toolbar, .titleLine > :not(h1), .templateName, .page button, .linkButton { display: none !important; }
