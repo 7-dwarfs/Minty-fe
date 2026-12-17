@@ -16,8 +16,18 @@
 .iconOrange { color: var(--key-orange); }
 .iconRed { color: var(--key-red); }
 
-/* 제목은 캘린더·회의 예약하기·대시보드처럼 본문 안 왼쪽 위에 두고(흰 바·아래 선·최대 너비·가운데 정렬·좌우 여백 없음), 레이아웃의 본문 시작선에 맞춘다. 툴바는 좁으면 다음 줄로 내려가 제목 폭을 지킨다. */
-.titleRow { background: transparent; }
+/* 제목은 캘린더·회의 예약하기·대시보드처럼 본문 안 왼쪽 위에 두고(최대 너비·가운데 정렬·좌우 여백 없음), 레이아웃의 본문 시작선에 맞춘다. 툴바는 좁으면 다음 줄로 내려가 제목 폭을 지킨다.
+   헤더의 흰 배경과 아래 구분선은 글자·버튼에 붙지 않도록 위아래로 16px 넓힌 가상 요소가 그린다(헤더 폭 기준, 배치는 그대로). */
+.titleRow { position: relative; isolation: isolate; }
+.titleRow::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-16)) 0;
+  z-index: -1;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  pointer-events: none;
+}
 .titleInner {
   display: flex;
   flex-wrap: wrap;
@@ -106,6 +116,7 @@
   .page { background: var(--bg-surface); }
   .titleInner, .content { max-width: none; padding: 0; }
   .titleInner { padding-bottom: var(--space-16); }
+  .titleRow::before { display: none; }
   /* 화면 조작과 상태 표시는 출력하지 않는다: 뒤로 가기, 도구 줄(히스토리·배포·PDF 버튼과 오류 문구), 제목 옆 상태 배지, 템플릿 이름,
      상태 화면과 문서 안의 버튼·링크 버튼. 회의명·일시·호스트·참석자·장소 줄은 남긴다. */
   .backButton, .toolbar, .titleLine > :not(h1), .templateName, .page button, .linkButton { display: none !important; }
