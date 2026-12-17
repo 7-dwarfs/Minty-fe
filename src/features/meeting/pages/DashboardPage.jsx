@@ -189,7 +189,31 @@ function MinutesCard({ card }) {
   );
 }
 
-function DashboardCards({ cards, status, error, reload, tab, expanded }) {
+// 검색(F-003-005, #52): 받아 온 카드에서 검색어가 회의명·참여자 이름·장소 중 하나에 들어 있는 카드만 남긴다.
+// 대소문자와 앞뒤 공백은 따지지 않고, 검색어가 비어 있으면 카드 전부를 보여 준다.
+function normalizeKeyword(keyword) {
+  return keyword.trim().toLowerCase();
+}
+
+function includesKeyword(value, keyword) {
+  return typeof value === 'string' && value.toLowerCase().includes(keyword);
+}
+
+function searchCards(cards, keyword) {
+  const normalized = normalizeKeyword(keyword);
+  if (normalized === '') return cards;
+  return cards.filter(
+    (card) =>
+      includesKeyword(card.title, normalized) ||
+      includesKeyword(card.place, normalized) ||
+      (Array.isArray(card.participants) && card.participants.some((name) => includesKeyword(name, normalized))),
+  );
+}
+
+// 검색 결과가 없을 때
+const SEARCH_EMPTY_TEXT = { title: '검색 결과가 없습니다', description: '회의명, 참여자, 장소로 다시 검색해 보세요.' };
+
+function DashboardCards({ cards, status, error, reload, tab, expanded, searching }) {
   if (status === 'loading') {
     return (
       <div className={styles.cardsState} role="status">
@@ -211,7 +235,7 @@ function DashboardCards({ cards, status, error, reload, tab, expanded }) {
   }
   const views = selectDashboardCards(cards, tab, expanded).visible.map(toDashboardCardView).filter(Boolean);
   if (views.length === 0) {
-    const text = EMPTY_TEXT[tab] ?? EMPTY_TEXT.ALL;
+    const text = searching ? SEARCH_EMPTY_TEXT : (EMPTY_TEXT[tab] ?? EMPTY_TEXT.ALL);
     return (
       <div className={styles.cardsState}>
         <EmptyState title={text.title} description={text.description} />
@@ -228,7 +252,12 @@ function DashboardCards({ cards, status, error, reload, tab, expanded }) {
 }
 
 export default function DashboardPage() {
-  const { cards, status, error, reload } = useDashboardCards();
+  const { cards: allCards, status, error, reload } = useDashboardCards();
+  // 검색어를 입력하는 대로 받아 온 카드에서 회의명·참여자·장소로 거른다. 탭·건수·카드는 검색 결과로 보여 준다.
+  // 검색 중에는 맞는 카드를 모두 보여 주고 '회의 전체 보기'는 숨긴다.
+  const [keyword, setKeyword] = useState('');
+  const searching = normalizeKeyword(keyword) !== '';
+  const cards = searchCards(allCards, keyword);
   const [tab, setTab] = useState('ALL');
   // 처음에는 카드 일부만 보이고, '회의 전체 보기'를 누르면 그 탭의 카드를 모두 펼친다. 탭을 바꾸면 다시 접는다.
   const [expanded, setExpanded] = useState(false);
@@ -263,13 +292,28 @@ export default function DashboardPage() {
               ))}
             </div>
             <div className={styles.searchWrapper}>
-              <SearchField staticPreview showClear value="회의명, 참여자, 장소 검색" size="md" />
+              <SearchField
+                label="회의 검색"
+                placeholder="회의명, 참여자, 장소 검색"
+                size="md"
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+                onClear={() => setKeyword('')}
+              />
             </div>
           </div>
 
-          <DashboardCards cards={cards} status={status} error={error} reload={reload} tab={tab} expanded={expanded} />
+          <DashboardCards
+            cards={cards}
+            status={status}
+            error={error}
+            reload={reload}
+            tab={tab}
+            expanded={expanded || searching}
+            searching={searching}
+          />
 
-          {status === 'success' && hasMore && (
+          {status === 'success' && hasMore && !searching && (
             <div className={styles.allMeetingsRow}>
               <Button
                 variant="secondary"
