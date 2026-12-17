@@ -402,7 +402,7 @@ export default function ProfilePage() {
               type={type}
               label={optional ? optionalLabel(label) : label}
               required={editing && !optional}
-              maxLength={key === 'email' ? 255 : key === 'phone' ? 11 : 50}
+              maxLength={editing ? (key === 'email' ? 255 : key === 'phone' ? 11 : 50) : undefined}
               {...fieldProps}
               value={draft[key]}
               placeholder={editing ? placeholder : undefined}
@@ -448,7 +448,7 @@ export default function ProfilePage() {
               )}
             </div>
           ) : <TextField label={optionalLabel('부서')} value={draft.department} {...fieldProps} />}
-          <TextField label={optionalLabel('직책')} value={draft.position} maxLength={50} {...fieldProps}
+          <TextField label={optionalLabel('직책')} value={draft.position} maxLength={editing ? 50 : undefined} {...fieldProps}
             onChange={event => {
               update('position', event.target.value);
               setSaveError('');
