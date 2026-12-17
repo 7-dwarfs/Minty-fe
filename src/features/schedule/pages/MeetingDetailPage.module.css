@@ -141,6 +141,7 @@
 /* 버튼 줄: 위 8, 오른쪽 정렬(Figma Actions Right) */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-12);
   margin-top: var(--space-12);
