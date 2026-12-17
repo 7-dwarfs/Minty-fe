@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { invalidateCalendarMeetings } from '@/features/schedule/utils/calendarRefresh.js';
 import { getNotifications, markNotificationAsRead } from '../api/notificationApi.js';
 import { subscribeNotifications } from '../api/notificationStream.js';
 import { countUnread } from '../utils/notificationView.js';
@@ -56,6 +57,9 @@ export default function useNotifications() {
     // 같은 초대를 GET으로 먼저 보았더라도 첫 SSE 수신 때는 토스트를 띄운다.
     const isNew = !receivedIdsRef.current.has(notification.notificationId);
     receivedIdsRef.current.add(notification.notificationId);
+    if (isNew && ['MEETING_INVITED', 'MEETING_UPDATED', 'MEETING_CANCELED', 'MEETING_STARTED'].includes(notification.type)) {
+      invalidateCalendarMeetings();
+    }
     markChanged(notification.notificationId);
     setNotifications((previous) => upsertNotification(previous, notification));
     if (isNew && notification.type === 'MEETING_INVITED') {
@@ -63,7 +67,10 @@ export default function useNotifications() {
     }
   }, [markChanged]);
 
-  useEffect(() => subscribeNotifications({ onConnect: reload, onNotification: receiveNotification }), [reload, receiveNotification]);
+  useEffect(() => subscribeNotifications({
+    onConnect: () => { reload(); invalidateCalendarMeetings(); },
+    onNotification: receiveNotification,
+  }), [reload, receiveNotification]);
 
   const dismissInvitation = useCallback((notificationId) => {
     setInvitations((previous) => previous.filter((item) => item.notificationId !== notificationId));

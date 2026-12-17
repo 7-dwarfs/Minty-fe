@@ -66,6 +66,7 @@ function dotColorOf(eventColor) {
 export function toAgendaItem(meeting, index) {
   return {
     key: meeting.meetingId ?? `agenda-${index}`,
+    inviteStatus: meeting.inviteStatus,
     title: typeof meeting.title === 'string' && meeting.title.trim() !== '' ? meeting.title : '제목 없는 회의',
     time: formatTimeRange(meeting.startAt, meeting.endAt) ?? '시각 미정',
     dotColor: dotColorOf(meeting.eventColor),

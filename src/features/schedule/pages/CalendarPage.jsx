@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { getCalendarMeetings } from '../api/calendarApi.js';
+import useCalendarRevision from '../hooks/useCalendarRevision.js';
 import { MeetingInfoPopover, MeetingListPopover } from '../components/CalendarPopovers.jsx';
 import CalendarToolbar from '../components/CalendarToolbar.jsx';
 import EventChip from '../components/EventChip.jsx';
@@ -52,6 +53,7 @@ function groupByStartDate(meetings) {
 }
 
 export default function CalendarPage() {
+  const revision = useCalendarRevision();
   // 보고 있는 달을 ?month=YYYY-MM에 둔다. 다른 화면에 갔다가 뒤로가기를 하면 같은 달로 돌아온다.
   const [searchParams, setSearchParams] = useSearchParams();
   const monthParam = searchParams.get('month');
@@ -76,7 +78,7 @@ export default function CalendarPage() {
     return () => {
       ignore = true;
     };
-  }, [from, to]);
+  }, [from, to, revision]);
 
   const meetingsByDate = useMemo(
     () => groupByStartDate(result.rangeKey === rangeKey ? result.meetings : []),
@@ -148,11 +150,13 @@ export default function CalendarPage() {
         />
       );
     }
+    const currentMeeting = meetings.find((meeting) => meeting.meetingId === popover.meeting.meetingId);
+    if (!currentMeeting) return null;
     return (
       <MeetingInfoPopover
         key={popover.meeting.meetingId}
         ref={popoverRef}
-        meeting={popover.meeting}
+        meeting={currentMeeting}
         top={popover.top}
         bottomEdge={popover.bottomEdge}
         align={popover.align}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import InvitationStatusBadge from '@/shared/components/InvitationStatusBadge';
 import { useNavigate } from 'react-router';
 import AiSummaryStatusBadge from '@/shared/components/AiSummaryStatusBadge';
 import Button from '@/shared/components/Button';
@@ -81,6 +82,7 @@ function AgendaItem({ item }) {
         <span className={[styles.agendaItemTitle, item.titleBold && styles.agendaItemTitleBold].join(' ')}>{item.title}</span>
         <span className={styles.agendaItemTime}>{item.time}</span>
       </div>
+      <InvitationStatusBadge inviteStatus={item.inviteStatus} />
     </>
   );
   // 누르면 카드 버튼과 같은 화면(회의실·일정 상세·회의록)으로 이동한다
@@ -89,7 +91,7 @@ function AgendaItem({ item }) {
     <button
       type="button"
       className={[styles.agendaItem, styles.agendaItemButton].join(' ')}
-      aria-label={`${item.title}, ${item.time}, ${item.action.label}`}
+      aria-label={`${item.title}, ${item.time}, ${item.inviteStatus === 'PENDING' ? '수락 대기, ' : ''}${item.action.label}`}
       onClick={() => navigate(item.action.to)}
     >
       {content}
