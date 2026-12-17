@@ -6,12 +6,14 @@ import Card from '@/shared/components/Card';
 import { EventDot } from '@/shared/components/CalendarEvent';
 import EmptyState from '@/shared/components/EmptyState';
 import MeetingStatusBadge from '@/shared/components/MeetingStatusBadge';
+import InvitationStatusBadge from '@/shared/components/InvitationStatusBadge';
 import PageHeader from '@/shared/components/PageHeader';
 import { getMeetingDetail } from '../api/meetingApi.js';
 import { getReservationHost } from '../api/reservationApi.js';
 import MeetingCancelModal from '../components/MeetingCancelModal.jsx';
 import { canCancelMeeting } from '../utils/meetingCancel.js';
 import MeetingEditModal from '../components/MeetingEditModal.jsx';
+import InvitationResponseDialog from '../components/InvitationResponseDialog.jsx';
 import { formatPreviewDateTime } from '../utils/reservation.js';
 import {
   formatReservedDate,
@@ -55,6 +57,7 @@ export default function MeetingDetailPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [cancelingMeeting, setCancelingMeeting] = useState(null);
   const [editingMeeting, setEditingMeeting] = useState(null);
+  const [invitationResponse, setInvitationResponse] = useState(null);
   // 숫자가 아닌 주소는 요청하지 않고 없는 회의로 본다.
   const isValidId = /^\d+$/.test(meetingId ?? '');
   const requestKey = `${meetingId}|${reloadKey}`;
@@ -122,6 +125,10 @@ export default function MeetingDetailPage() {
   const canCancel = canCancelMeeting(meeting, currentUserId);
   // 백엔드와 같이 주최자에게만, 끝나거나 취소되지 않은 회의에만 수정 버튼을 표시한다.
   const canEdit = currentUserId === meeting.hostId && ['SCHEDULED', 'IN_PROGRESS'].includes(meeting.status);
+  const currentParticipant = meeting.participants.find((participant) => participant.memberId === currentUserId);
+  const canRespondToInvitation = currentParticipant?.role === 'ATTENDEE'
+    && currentParticipant.inviteStatus === 'PENDING'
+    && meeting.status === 'SCHEDULED';
 
   return (
     <div className={styles.page}>
@@ -131,6 +138,7 @@ export default function MeetingDetailPage() {
           <div className={styles.badges}>
             {BADGE_STATUS[meeting.status] && <MeetingStatusBadge status={BADGE_STATUS[meeting.status]} />}
             {statusText && <span className={styles.statusText}>{statusText}</span>}
+            <InvitationStatusBadge inviteStatus={currentParticipant?.inviteStatus} />
           </div>
           <div className={styles.titleRow}>
             <EventDot color={(meeting.eventColor ?? 'GRAY').toLowerCase()} />
@@ -175,6 +183,11 @@ export default function MeetingDetailPage() {
         </section>
 
         <div className={styles.actions}>
+          {canRespondToInvitation && (
+            <Button size="lg" onClick={() => setInvitationResponse('ACCEPTED')}>
+              초대 수락
+            </Button>
+          )}
           {canCancel && (
             <Button variant="dangerOutline" size="lg" onClick={() => setCancelingMeeting(meeting)}>
               회의 예약 취소
@@ -206,6 +219,16 @@ export default function MeetingDetailPage() {
           onClose={() => setEditingMeeting(null)}
           onSaved={() => {
             setEditingMeeting(null);
+            setReloadKey((previous) => previous + 1);
+          }}
+        />
+      )}
+      {canRespondToInvitation && invitationResponse && (
+        <InvitationResponseDialog
+          meeting={meeting}
+          onClose={() => setInvitationResponse(null)}
+          onAccepted={() => {
+            setInvitationResponse(null);
             setReloadKey((previous) => previous + 1);
           }}
         />
