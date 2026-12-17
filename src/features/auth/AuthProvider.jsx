@@ -111,17 +111,21 @@ export default function AuthProvider({ children }) {
       : current);
   }, []);
 
-  const logout = useCallback(async () => {
-    await requestLogout();
+  const clearSession = useCallback(() => {
     clearAccessToken();
     observedTokenRef.current = null;
     setAuth({ status: 'guest', profileCompleted: false });
   }, []);
+
+  const logout = useCallback(async () => {
+    await requestLogout();
+    clearSession();
+  }, [clearSession]);
 
   const retry = useCallback(() => {
     setAuth({ status: 'checking', profileCompleted: false });
     setRetryCount((count) => count + 1);
   }, []);
 
-  return <AuthContext.Provider value={{ ...auth, completeLogin, completeProfile, logout, retry }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ ...auth, completeLogin, completeProfile, clearSession, logout, retry }}>{children}</AuthContext.Provider>;
 }

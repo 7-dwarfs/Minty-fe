@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { apiClient } from '@/shared/api'
 import SocialButton from '@/shared/components/SocialButton'
 import mintySymbol from '@/shared/assets/logo/minty-symbol.svg'
 import mintyName from '@/shared/assets/logo/minty-name.svg'
@@ -29,7 +30,7 @@ export default function AuthEntryPage() {
       }
     }
 
-    function receiveOAuthMessage(event) {
+    async function receiveOAuthMessage(event) {
       if (event.origin !== OAUTH_ORIGIN || event.source !== popupRef.current) return
       const data = event.data
       if (!data || typeof data !== 'object' || Array.isArray(data)) return
@@ -42,13 +43,25 @@ export default function AuthEntryPage() {
       }
       if (data.type !== 'MINTY_OAUTH_SUCCESS'
         || typeof data.accessToken !== 'string'
-        || !data.accessToken.trim()
-        || typeof data.profileCompleted !== 'boolean') return
+        || !data.accessToken.trim()) return
 
       clearCloseTimer()
-      completeLogin(data.accessToken, data.profileCompleted)
       popupRef.current = null
-      navigate(data.profileCompleted ? '/' : '/onboarding/profile', { replace: true })
+      setNotice('로그인 상태를 확인하는 중입니다.')
+      try {
+        const response = await apiClient.get('/users/me', {
+          headers: { Authorization: `Bearer ${data.accessToken}` },
+        })
+        const profileCompleted = response.data?.data?.profileCompleted
+        if (typeof profileCompleted !== 'boolean') {
+          setNotice('로그인 상태를 확인하지 못했습니다. 다시 시도해 주세요.')
+          return
+        }
+        completeLogin(data.accessToken, profileCompleted)
+        navigate(profileCompleted ? '/' : '/onboarding/profile', { replace: true })
+      } catch {
+        setNotice('로그인 상태를 확인하지 못했습니다. 다시 시도해 주세요.')
+      }
     }
 
     const closeInterval = window.setInterval(() => {

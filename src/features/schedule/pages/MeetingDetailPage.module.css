@@ -1,0 +1,166 @@
+/* Figma 회의 상세 페이지(373:2943): 제목 줄과 카드는 최대 1024 · 가운데 · 사이 24 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  max-width: 1024px;
+  margin-inline: auto;
+}
+
+/* 카드 위쪽: 배지 줄 · 회의명 줄 · 예약한 날짜, 사이 12. 아래 구분선 */
+.titleArea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* Figma Chip / D-day: Body/L/Medium · Text/Secondary · 왼쪽 4 · 위아래 4(배지 줄 높이 32) */
+.statusText {
+  padding: var(--space-4) 0 var(--space-4) var(--space-4);
+  font: var(--font-typography-body-l-medium);
+  color: var(--text-secondary);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.meetingTitle {
+  margin: 0;
+  min-width: 0;
+  font: var(--font-typography-heading-h1);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.reservedDate {
+  margin: 0;
+  font: var(--font-typography-body-l-regular);
+  color: var(--text-tertiary);
+}
+
+/* 정보 목록(Figma Info List): 줄마다 아래 구분선(마지막 줄 제외), 한 줄에 두 칸이면 사이 40 */
+.infoList {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-12) 0 0;
+}
+
+.infoRow {
+  display: flex;
+  gap: var(--space-40);
+}
+
+.infoRow + .infoRow {
+  border-top: 1px solid var(--border-default);
+}
+
+/* Figma Patterns / Info Row: 레이블 폭 72(Size/Info Label/M) · 간격 12 · 위아래 12 */
+.infoItem {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  padding-block: var(--space-12);
+}
+
+.infoLabel {
+  flex-shrink: 0;
+  width: 72px;
+  font: var(--font-typography-label-m-bold);
+  color: var(--text-secondary);
+}
+
+.infoValue {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--font-typography-body-l-regular);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* 장소 줄의 회의 유형(Figma 「외부 회의」 굵게). 본문과 같은 16/24 굵은 글자 토큰이 Button/L/Bold뿐이라 이를 쓴다 · 확인 필요 */
+.placeType {
+  font: var(--font-typography-button-l-bold);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Figma Panel / 회의 안건 및 메모: 위 구분선 · 위아래 24 · 제목과 본문 사이 12 */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+  padding-block: var(--space-24);
+  border-top: 1px solid var(--border-default);
+}
+
+.agendaTitle {
+  margin: 0;
+  font: var(--font-typography-heading-h4);
+  color: var(--text-primary);
+}
+
+.agendaText,
+.agendaEmpty {
+  margin: 0;
+  font: var(--font-typography-body-l-regular);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.agendaText {
+  color: var(--text-primary);
+}
+
+.agendaEmpty {
+  color: var(--text-tertiary);
+}
+
+/* 버튼 줄: 위 8, 오른쪽 정렬(Figma Actions Right) */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+}
+
+.loading {
+  margin: 0;
+  font: var(--font-typography-body-m-regular);
+  color: var(--text-secondary);
+}
+
+/* 모바일(767 이하): 두 칸 줄을 한 칸씩 쌓는다. Figma 모바일 화면이 없어 정한 배치 · 확인 필요 */
+@media (max-width: 767px) {
+  .infoRow {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .infoRow .infoItem + .infoItem {
+    border-top: 1px solid var(--border-default);
+  }
+}
