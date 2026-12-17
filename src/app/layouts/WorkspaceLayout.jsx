@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 import { getProfile, toProfile } from '@/features/profile/api/profileApi.js';
 import useMyLiveMeeting from '@/features/meeting/hooks/useMyLiveMeeting.js';
+import NotificationPanel from '@/features/notification/components/NotificationPanel.jsx';
+import useNotifications from '@/features/notification/hooks/useNotifications.js';
+import { toNotificationItems } from '@/features/notification/utils/notificationView.js';
 import { meetingRoomPath } from '@/routes.js';
 import Footer from '@/shared/components/Footer';
 import Header from '@/shared/components/Header';
@@ -63,6 +66,17 @@ export default function WorkspaceLayout() {
   const isDashboard = useDashboard();
   // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
   const liveMeeting = useMyLiveMeeting(pathname);
+  // 헤더 알림(F-002-003). 읽지 않은 알림이 있을 때만 숫자를 띄운다(0이면 NotificationButton이 숫자를 숨긴다).
+  const notifications = useNotifications();
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const closeNotifications = useCallback(() => setNotificationOpen(false), []);
+
+  // 알림을 누르면 읽음으로 바꾸고 그 회의 상세로 간다. 회의가 없는 알림은 읽음만 바꾼다.
+  function openNotification(item) {
+    notifications.markAsRead(item.id);
+    setNotificationOpen(false);
+    if (item.meetingId) navigate(`/meetings/${item.meetingId}`);
+  }
 
   useEffect(() => {
     let active = true;
@@ -88,12 +102,21 @@ export default function WorkspaceLayout() {
         />
       </div>
       <div className={styles.column}>
-        {/* 알림 숫자·드롭다운(F-002-003)은 그 기능 이슈에서 연결한다.
-            홈 대시보드(F-003-005)는 데모 표시(notificationCount=3, 활성 회의실)만 켠다.
+        {/* 홈 대시보드(F-003-005)는 데모 표시(활성 회의실)만 켠다.
             진행 중인 회의가 실제로 있으면 홈에서도 회의실 입장 클릭이 그 회의실로 바로 간다. */}
         <Header
           dashboard={isDashboard}
-          notificationCount={isDashboard ? 3 : 0}
+          notificationCount={notifications.unreadCount}
+          notificationOpen={notificationOpen}
+          onNotificationClick={() => setNotificationOpen((previous) => !previous)}
+          notificationPanel={
+            <NotificationPanel
+              items={toNotificationItems(notifications.notifications)}
+              unreadCount={notifications.unreadCount}
+              onItemClick={openNotification}
+              onClose={closeNotifications}
+            />
+          }
           hasLiveMeeting={isDashboard || Boolean(liveMeeting)}
           onEnterRoom={liveMeeting ? () => navigate(meetingRoomPath(liveMeeting.meetingId)) : undefined}
           onNewMeeting={() => navigate('/meetings/new')}
