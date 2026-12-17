@@ -64,6 +64,8 @@ export default function WorkspaceLayout() {
   const [photoPreview, setPhotoPreview] = useState();
   const showPhoto = photoPreview ?? profile.showPhoto;
   const isDashboard = useDashboard();
+  // 사이드바 접기·펴기(#113). 사이드바의 메뉴 버튼으로 접고, 접히면 헤더 왼쪽에 나오는 메뉴 버튼으로 다시 편다.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
   const liveMeeting = useMyLiveMeeting(pathname);
   // 헤더 알림(F-002-003). 읽지 않은 알림이 있을 때만 숫자를 띄운다(0이면 NotificationButton이 숫자를 숨긴다).
@@ -91,6 +93,7 @@ export default function WorkspaceLayout() {
   return (
     <div className={styles.shell}>
       <div className={styles.sidebar}>
+        {!sidebarCollapsed && (
         <Sidebar
           items={SIDEBAR_ITEMS}
           activeKey={getActiveKey(pathname)}
@@ -98,8 +101,10 @@ export default function WorkspaceLayout() {
           user={profile}
           showPhoto={showPhoto}
           onProfileClick={() => navigate('/profile')}
+          onToggle={() => setSidebarCollapsed(true)}
           dashboard={isDashboard}
         />
+        )}
       </div>
       <div className={styles.column}>
         {/* 홈 대시보드(F-003-005)는 데모 표시(활성 회의실)만 켠다.
@@ -120,6 +125,8 @@ export default function WorkspaceLayout() {
           hasLiveMeeting={isDashboard || Boolean(liveMeeting)}
           onEnterRoom={liveMeeting ? () => navigate(meetingRoomPath(liveMeeting.meetingId)) : undefined}
           onNewMeeting={() => navigate('/meetings/new')}
+          sidebarCollapsed={sidebarCollapsed}
+          onMenuClick={() => setSidebarCollapsed(false)}
         />
         {/* 홈 대시보드(F-003-005)는 본문 위쪽 여백 32px만 홈 전용으로 맞춘다(Figma 홈 기준). 홈 푸터는 저작권만 표시한다. */}
         <main

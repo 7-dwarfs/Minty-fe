@@ -59,7 +59,7 @@ export default function Header({
         {compact && <IconButton icon="menu" label="메뉴 열기" size="lg" onClick={onMenuClick} />}
         {!compact && sidebarCollapsed && (
           <>
-            <IconButton icon="menu" label="사이드바 펼치기" size="md" iconSize={24} onClick={onMenuClick} />
+            <IconButton icon="menu" label="사이드바 펼치기" size="md" iconSize={24} variant="primary" onClick={onMenuClick} />
             <Logo size="sm" tone="onLight" withName={false} />
           </>
         )}
