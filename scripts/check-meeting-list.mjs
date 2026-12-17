@@ -88,8 +88,8 @@ const check = async (name, fn) => {
 }
 
 try {
-  const utils = await server.ssrLoadModule('/src/features/meeting/overview.js')
-  const { default: MeetingList } = await server.ssrLoadModule('/src/features/meeting/MeetingList.jsx')
+  const utils = await server.ssrLoadModule('/src/features/meeting/services/overview.js')
+  const { default: MeetingList } = await server.ssrLoadModule('/src/features/meeting/components/MeetingList.jsx')
   const { default: MeetingRow, MeetingRowHeader } = await server.ssrLoadModule('/src/shared/components/MeetingRow/index.js')
   const renderList = (meetings, sort = null) => renderToStaticMarkup(createElement(MeetingList, {
     meetings, sort, onSortChange: () => {}, onOpenMinutes: () => {}, onOpenDetail: () => {}, onEnterRoom: () => {},
@@ -221,7 +221,7 @@ try {
   })
 
   const { getOverviewMeetings } = await server.ssrLoadModule('/src/features/meeting/api/overviewApi.js')
-  const { default: client } = await server.ssrLoadModule('/src/api/client.js')
+  const { default: client } = await server.ssrLoadModule('/src/features/minutes/api/client.js')
   const tokenStorage = await server.ssrLoadModule('/src/shared/api/tokenStorage.js')
   const sharedApi = await server.ssrLoadModule('/src/shared/api/index.js')
   const calls = []

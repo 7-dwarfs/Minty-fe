@@ -1,0 +1,119 @@
+.page {
+  color: var(--text-primary);
+  background: var(--bg-page);
+  font: var(--font-typography-body-m-regular);
+  overflow-wrap: anywhere;
+}
+
+.page h1, .page h2, .page p { margin: 0; }
+.linkButton:focus-visible {
+  outline: none;
+  box-shadow: var(--elevation-focus-ring);
+}
+
+/* 상태 원 안 아이콘 색. 공통 Icon은 글자 색을 물려받는다. */
+.iconMuted { color: var(--neutral-500); }
+.iconOrange { color: var(--key-orange); }
+.iconRed { color: var(--key-red); }
+
+.titleRow { background: var(--bg-surface); border-bottom: 1px solid var(--border-default); }
+.titleInner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: var(--space-16) var(--space-32);
+}
+.backButton { display: flex; flex-shrink: 0; }
+.titleText { flex: 1; min-width: 0; }
+.titleText h1 { font: var(--font-typography-heading-h2); }
+.titleLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.meta { margin-top: var(--space-2) !important; color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.toolbar:empty { display: none; }
+/* 히스토리·배포 버튼이 포털로 뒤에 붙어도 PDF 버튼을 맨 끝에 두고(Figma 순서), 오류 문구는 그 아래 줄 오른쪽에 둔다. */
+.exportAction { display: flex; order: 1; }
+.exportError { order: 2; flex-basis: 100%; color: var(--status-danger); font: var(--font-typography-body-m-regular); text-align: right; }
+
+.content { max-width: 1280px; margin-inline: auto; padding: var(--space-32); }
+.minutesHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-bottom: var(--space-18);
+  border-bottom: 1px solid var(--border-default);
+}
+.minutesHeader h2 { font: var(--font-typography-heading-h5); }
+.templateName { color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); }
+.editInfo { margin-top: var(--space-18) !important; color: var(--text-tertiary); font: var(--font-typography-caption-m-regular); text-align: right; }
+
+.state { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-56) 0; text-align: center; }
+.stateCircle { display: grid; place-items: center; width: 88px; height: 88px; border-radius: var(--radius-full); background: var(--bg-subtle); }
+.stateTitle { font: var(--font-typography-heading-h5); }
+.stateDescription { max-width: 520px; color: var(--text-tertiary); font: var(--font-typography-body-m-regular); }
+.stateBadge { padding: 3px var(--space-10); border-radius: var(--radius-full); background: var(--neutral-100); color: var(--text-secondary); font: var(--font-typography-caption-m-bold); }
+/* 링크 버튼: 공통 Button(MD, secondary·live)과 같은 모양. Button은 <button>만 그려 링크 이동에 쓸 수 없다. */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--control-gap-md);
+  height: var(--control-height-md);
+  padding-inline: var(--control-padding-x-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: var(--font-typography-button-m-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.linkButtonSecondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
+.linkButtonSecondary:hover { background: var(--bg-subtle); }
+.linkButtonLive { background: var(--status-live); color: var(--text-on-primary); }
+.linkButtonLive:hover .linkButtonLabel { text-decoration: underline; }
+.linkButton:active { box-shadow: var(--elevation-pressed); }
+
+.processingNotice { margin-top: var(--space-16) !important; color: var(--text-secondary); font: var(--font-typography-body-m-regular); text-align: center; }
+
+.spinner {
+  width: 96px;
+  height: 96px;
+  box-sizing: border-box;
+  border: 10px solid var(--neutral-200);
+  border-top-color: var(--key-blue);
+  border-radius: var(--radius-full);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 3s; }
+}
+
+/* 넓은 화면에서는 ← 버튼(공통 IconButton MD 40)을 제목 글자 왼쪽 바깥에 8 띄워 둔다(공통 PageHeader와 같은 간격). */
+@media (min-width: 1360px) {
+  .backButton { position: absolute; left: calc(var(--space-32) - var(--space-8) - 40px); }
+}
+@media (max-width: 768px) {
+  .titleInner { padding: var(--space-16); flex-wrap: wrap; }
+  .content { padding: var(--space-16); }
+}
+
+/* 인쇄 용지와 여백. 종이 기준 값이라 화면용 간격 토큰(px) 대신 mm로 쓴다. 선택자로 범위를 좁힐 수 없어 앱의 다른 화면 인쇄에도 걸린다. */
+@page { size: A4; margin: 16mm; }
+@media print {
+  /* 공통 레이아웃 안의 회의록 화면을 인쇄할 때만: 이 페이지와 그 조상만 남겨 사이드바·머리글·바닥글·body 아래 포털을 숨기고,
+     조상의 높이·스크롤·여백을 풀어 긴 문서가 여러 쪽에 이어지게 한다. 레이아웃 CSS보다 앞서도록 !important를 쓴다. */
+  :has(.page) > :not(:has(.page), .page) { display: none !important; }
+  :has(.page) { overflow: visible !important; height: auto !important; min-height: 0 !important; padding: 0 !important; }
+  .page { background: var(--bg-surface); }
+  .titleRow { border-bottom: 0; }
+  .titleInner, .content { max-width: none; padding: 0; }
+  .titleInner { padding-bottom: var(--space-16); }
+  /* 화면 조작과 상태 표시는 출력하지 않는다: 뒤로 가기, 도구 줄(히스토리·배포·PDF 버튼과 오류 문구), 제목 옆 상태 배지, 템플릿 이름,
+     상태 화면과 문서 안의 버튼·링크 버튼. 회의명·일시·호스트·참석자·장소 줄은 남긴다. */
+  .backButton, .toolbar, .titleLine > :not(h1), .templateName, .page button, .linkButton { display: none !important; }
+}
