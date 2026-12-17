@@ -248,6 +248,8 @@ export default function ProfileCreatePage() {
       const details = error.response?.data?.data?.detail
       if (error.status === 400 && code === 'INVALID_INPUT' && details?.includes('name')) {
         setNameServerError('이름을 확인해 주세요.')
+      } else if (error.status === 409 && code === 'ORGANIZATION_CHANGE_NOT_ALLOWED') {
+        setOrganizationError('이전에 가입한 회사와 동일한 회사로 프로필을 생성해야 합니다.')
       } else if (error.status === 400 && code === 'INVALID_INPUT' && details?.includes('phone')) {
         setPhoneServerError('올바른 휴대전화 번호를 입력해 주세요.')
       } else if (error.status === 404 && code === 'ORGANIZATION_NOT_FOUND') {

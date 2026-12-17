@@ -26,12 +26,12 @@
 }
 
 .shell::before {
-  top: 0;
-  left: 0;
-  width: 38%;
-  height: 28%;
+  left: -45%;
+  top: -56%;
+  width: 70%;
+  height: 80%;
   border-radius: var(--radius-full);
-  background-color: var(--brand-panel-accent);
+  background: linear-gradient(135deg, var(--key-mint-subtle), var(--brand-panel-accent));
 }
 
 .shell::after {
@@ -154,11 +154,6 @@
 @media (max-width: 767px) {
   .shell {
     padding: var(--space-16);
-  }
-
-  .shell::before {
-    width: 72%;
-    height: 16%;
   }
 
   .content {
