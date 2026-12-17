@@ -1,11 +1,6 @@
 import client, { toApiError, unwrapApiResponse } from './client.js'
-import { exportMeetingMinutesPdfMock, getMeetingMinutesMock } from './meetingMinutesMock.js'
 
 export async function getMeetingMinutes(meetingId, { signal } = {}) {
-  if (import.meta.env.VITE_USE_MOCK === 'true') {
-    return getMeetingMinutesMock(meetingId, { signal })
-  }
-
   try {
     const response = await client.get(
       `/meetings/${encodeURIComponent(meetingId)}/minutes`,
@@ -65,10 +60,6 @@ const invalidExportResponse = (status, message) => ({ status, code: 'INVALID_EXP
 
 // 배포된 회의록의 서버 PDF(BE #51)를 받는다. 돌려주는 값은 { blob, filename }이고 filename은 헤더에 없으면 null이다.
 export async function exportMeetingMinutesPdf(meetingId, { signal } = {}) {
-  if (import.meta.env.VITE_USE_MOCK === 'true') {
-    return exportMeetingMinutesPdfMock(meetingId, { signal })
-  }
-
   try {
     // baseURL이 /api를 포함하므로 요청 경로에는 /api를 다시 쓰지 않는다.
     const response = await client.get(

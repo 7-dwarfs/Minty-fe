@@ -1,10 +1,9 @@
-import { createElement, Fragment } from 'react';
+import { createElement } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { GuestOnly, RequireAuth, RequireProfile } from './guards/RouteGuard.jsx';
 import AuthLayout from './layouts/AuthLayout.jsx';
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx';
 import MeetingMinutesPage from '../features/minutes/pages/MeetingMinutesPage.jsx';
-import MinutesExamples from '../features/minutes/pages/MinutesExamples.jsx';
 import { MEETING_MINUTES_ROUTE } from '../routes.js';
 import CalendarPage from '@/features/schedule/pages/CalendarPage.jsx';
 import MeetingReservationPage from '@/features/schedule/pages/MeetingReservationPage.jsx';
@@ -63,10 +62,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'meetings',
-            element: createElement(Fragment, null,
-              routeElement(MeetingListPage),
-              import.meta.env.VITE_USE_MOCK === 'true' ? routeElement(MinutesExamples) : null,
-            ),
+            element: routeElement(MeetingListPage),
           },
           {
             path: 'meetings/new',
