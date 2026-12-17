@@ -38,8 +38,10 @@ export default function ProfileCreatePage() {
   const departmentTimer = useRef(null)
   const savingRef = useRef(false)
   const navigate = useNavigate()
-  const { completeProfile } = useContext(AuthContext)
+  const { completeProfile, logout } = useContext(AuthContext)
   const [open, setOpen] = useState(true)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
   const [phone, setPhone] = useState('')
   const [query, setQuery] = useState('')
   const [selectedOrganization, setSelectedOrganization] = useState(null)
@@ -64,6 +66,19 @@ export default function ProfileCreatePage() {
   const affiliationError = submitted && !selectedOrganization
   const departmentSelectionError = departmentQuery.trim() && !selectedDepartment
     ? '목록에서 부서를 선택하거나 입력 내용을 지워 주세요.' : ''
+
+  async function handleLogout() {
+    setLoggingOut(true)
+    setLogoutError('')
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch {
+      setLogoutError('로그아웃하지 못했습니다. 잠시 후 다시 시도해 주세요.')
+    } finally {
+      setLoggingOut(false)
+    }
+  }
 
   function editOrganization(value) {
     window.clearTimeout(organizationTimer.current)
@@ -257,7 +272,18 @@ export default function ProfileCreatePage() {
   return (
     <div className={styles.page} ref={page}>
       <h1 className={styles.brand}>Minty</h1>
-      {!open && <Button onClick={() => setOpen(true)}>프로필 입력 계속하기</Button>}
+      {!open && (
+        <div className={styles.actions}>
+          <Button disabled={loggingOut || saving} onClick={() => {
+            setLogoutError('')
+            setOpen(true)
+          }}>프로필 입력 계속하기</Button>
+          <Button variant="secondary" disabled={loggingOut || saving} onClick={handleLogout}>
+            {loggingOut ? '로그아웃 중...' : '로그아웃'}
+          </Button>
+          {logoutError && <p className={styles.error} role="alert">{logoutError}</p>}
+        </div>
+      )}
       <Modal
         open={open}
         title="프로필 정보 입력"

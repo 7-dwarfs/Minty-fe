@@ -27,6 +27,20 @@
   color: var(--active-default);
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-12);
+}
+
+.actions > p {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+}
+
 .page > footer {
   position: fixed;
   inset: auto 0 0;
