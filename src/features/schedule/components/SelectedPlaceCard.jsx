@@ -14,7 +14,7 @@ const MARKER_ANCHOR = { x: 28, y: 65 };
 // 선택한 장소 카드(DESIGN.md card-selected-place): 위쪽 지도 + 아래 장소명·주소.
 // 고른 장소의 좌표(place.lat, place.lng)로 네이버 지도와 핀을 보여 준다. 장소가 바뀌면 지도를 새로 만들지 않고 중심과 핀만 옮긴다.
 // 지도를 못 쓰면(Client ID 없음, 스크립트 실패, 인증 실패, 좌표 없음) 회색 면 + 핀 자리 표시를 보여 준다.
-export default function SelectedPlaceCard({ place }) {
+export default function SelectedPlaceCard({ place, compact = false }) {
   const mapElementRef = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
@@ -94,11 +94,11 @@ export default function SelectedPlaceCard({ place }) {
   const showMap = hasPosition && mapStatus !== 'failed';
 
   return (
-    <div className={styles.card}>
+    <div className={[styles.card, compact && styles.compact].filter(Boolean).join(' ')}>
       {showMap ? (
         <div className={styles.map}>
           <div ref={mapElementRef} className={styles.mapCanvas} aria-label={`${place.name} 위치 지도`} role="img" />
-          {mapStatus === 'ready' && (
+          {mapStatus === 'ready' && !compact && (
             <div className={styles.zoom}>
               <MapZoom onZoomIn={() => zoomBy(1)} onZoomOut={() => zoomBy(-1)} />
             </div>
