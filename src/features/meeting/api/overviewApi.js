@@ -1,4 +1,4 @@
-import client, { toApiError, unwrapApiResponse } from '@/api/client.js'
+import client, { toApiError, unwrapApiResponse } from '@/features/minutes/api/client.js'
 
 // 탭별 회의 목록 경로. 서버가 JWT의 로그인 회원을 기준으로 회의를 고르므로 회원 번호는 보내지 않는다.
 const OVERVIEW_PATHS = {
