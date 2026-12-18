@@ -48,6 +48,7 @@ export default function ProfileCreatePage() {
   const [nameServerError, setNameServerError] = useState('')
   const [phone, setPhone] = useState('')
   const [query, setQuery] = useState('')
+  const [organizationTouched, setOrganizationTouched] = useState(false)
   const [selectedOrganization, setSelectedOrganization] = useState(null)
   const [organizationResults, setOrganizationResults] = useState(null)
   const [organizationSearch, setOrganizationSearch] = useState('')
@@ -62,18 +63,24 @@ export default function ProfileCreatePage() {
   const [position, setPosition] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [phoneTouched, setPhoneTouched] = useState(false)
+  const [phoneInputError, setPhoneInputError] = useState(false)
   const [phoneServerError, setPhoneServerError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
-  const nameError = nameServerError || ((submitted || nameTouched) && (
-    !name.trim() ? '이름을 입력해 주세요.'
-      : name.trim().length > 50 ? '이름은 50자 이내로 입력해 주세요.' : ''
-  ))
-  const phoneError = phoneServerError || ((submitted || phoneTouched) && !/^[0-9]{9,11}$/.test(phone)
-    ? '올바른 휴대전화 번호를 입력해 주세요.' : '')
-  const affiliationError = submitted && !selectedOrganization
+  const nameError = nameServerError || (name.length > 50
+    ? '이름은 50자 이내로 입력해 주세요.'
+    : nameTouched && !name.trim() ? '이름을 입력해 주세요.' : '')
+  const phoneError = phone.length > 11 ? '최대 11자까지 입력할 수 있습니다.'
+    : (phoneInputError ? '숫자만 입력할 수 있습니다.' : '') || phoneServerError || (phoneTouched && !/^[0-9]{9,11}$/.test(phone)
+      ? '올바른 휴대전화 번호를 입력해 주세요.' : '')
+  const positionError = position.length > 50 ? '50자 이내로 입력해 주세요.' : ''
+  const hasOverLimitInput = name.length > 50 || phone.length > 11 || position.length > 50
+  const affiliationError = organizationTouched && !selectedOrganization
   const departmentSelectionError = departmentQuery.trim() && !selectedDepartment
     ? '목록에서 부서를 선택하거나 입력 내용을 지워 주세요.' : ''
+  const hasVisibleInputError = Boolean(nameError || (phoneError !== '숫자만 입력할 수 있습니다.' && phoneError)
+    || positionError || organizationError || departmentError || (submitted && departmentSelectionError) || affiliationError)
+  const hasMissingRequiredInput = !name.trim() || !phone.trim() || !selectedOrganization
 
   async function handleLogout() {
     setLoggingOut(true)
@@ -175,7 +182,7 @@ export default function ProfileCreatePage() {
     setSubmitted(true)
     setSaveError('')
     if (savingRef.current) return
-    if (!name.trim() || name.trim().length > 50) return
+    if (!name.trim() || name.length > 50 || phone.length > 11 || position.length > 50) return
     if (!/^[0-9]{9,11}$/.test(phone)) {
       setSaveError('전화번호를 확인해 주세요.')
       return
@@ -314,7 +321,7 @@ export default function ProfileCreatePage() {
         open={open}
         title="프로필 정보 입력"
         onClose={() => setOpen(false)}
-        footer={<Button size="lg" disabled={saving} onClick={saveProfile}>{saving ? '저장 중...' : '프로필 저장'}</Button>}
+        footer={<Button size="lg" disabled={saving || hasOverLimitInput || hasVisibleInputError || hasMissingRequiredInput} onClick={saveProfile}>{saving ? '저장 중...' : '프로필 저장'}</Button>}
       >
         <div className={styles.section}>
           <div className={styles.heading}>
@@ -322,40 +329,63 @@ export default function ProfileCreatePage() {
             <span><span className={styles.error}>*</span> 필수 입력</span>
           </div>
         </div>
-        <TextField
-          label="이름"
-          required
-          placeholder="이름을 입력해 주세요."
-          value={name}
-          onChange={(event) => {
-            nameEdited.current = true
-            setName(event.target.value.slice(0, 50))
-            setNameServerError('')
-            setSaveError('')
-          }}
-          onBlur={() => setNameTouched(true)}
-          error={nameError}
-        />
-        <TextField
-          label="전화번호"
-          required
-          type="tel"
-          inputMode="numeric"
-          placeholder={phoneError ? '하이픈(-) 없이 숫자만 입력해 주세요.' : '01000000000'}
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value)
-            setPhoneServerError('')
-            setSaveError('')
-          }}
-          onBlur={() => setPhoneTouched(true)}
-          error={phoneError}
-        />
+        <div className={styles.countedField}>
+          <TextField
+            label="이름"
+            required
+            placeholder="이름을 입력해 주세요."
+            value={name}
+            onChange={(event) => {
+              nameEdited.current = true
+              setName(event.target.value)
+              setNameServerError('')
+              setSaveError('')
+            }}
+            onBlur={() => setNameTouched(true)}
+            error={nameError}
+          />
+          <span className={[styles.count, name.length > 50 && styles.countError].filter(Boolean).join(' ')}>{name.length}/50</span>
+        </div>
+        <div className={styles.countedField}>
+          <TextField
+            label="전화번호"
+            required
+            type="tel"
+            inputMode="numeric"
+            placeholder={phoneError ? '하이픈(-) 없이 숫자만 입력해 주세요.' : '01000000000'}
+            value={phone}
+            onBeforeInput={(event) => {
+              if (event.data && /[^0-9]/.test(event.data)) {
+                event.preventDefault()
+                setPhoneInputError(true)
+                setPhoneServerError('')
+                setSaveError('')
+              }
+            }}
+            onChange={(event) => {
+              const input = event.currentTarget.value
+              const digits = input.replace(/[^0-9]/g, '')
+              if (input !== digits) event.currentTarget.value = digits
+              setPhone(digits)
+              setPhoneInputError(input !== digits)
+              setPhoneServerError('')
+              setSaveError('')
+            }}
+            onBlur={() => {
+              setPhoneTouched(true)
+              setPhoneInputError(false)
+            }}
+            error={phoneError}
+          />
+          <span className={[styles.count, phone.length > 11 && styles.countError].filter(Boolean).join(' ')}>{phone.length}/11</span>
+        </div>
         <div className={styles.affiliation}>
           <h3>소속 정보</h3>
           {!affiliationError && <p>소속을 입력하지 않을 시 회의 참석이 어렵습니다.</p>}
         </div>
-        <div>
+        <div onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setOrganizationTouched(true)
+        }}>
           <SearchField
             label="소속"
             showLabel
@@ -447,13 +477,19 @@ export default function ProfileCreatePage() {
             ) : (
               <TextField label={<>부서 <small>(선택)</small></>} placeholder="소속을 먼저 선택해 주세요." disabled />
             )}
-            <TextField
-              label={<>직책 <small>(선택)</small></>}
-              placeholder="예: 팀원"
-              value={position}
-              maxLength={50}
-              onChange={(event) => setPosition(event.target.value)}
-            />
+            <div className={styles.countedField}>
+              <TextField
+                label={<>직책 <small>(선택)</small></>}
+                placeholder="예: 팀원"
+                value={position}
+                onChange={(event) => {
+                  setPosition(event.target.value)
+                  setSaveError('')
+                }}
+                error={positionError}
+              />
+              <span className={[styles.count, position.length > 50 && styles.countError].filter(Boolean).join(' ')}>{position.length}/50</span>
+            </div>
           </div>
           {affiliationError && (
             <p className={styles.error} role="alert">원활한 회의 참여를 위해 소속 정보를 입력해 주세요.</p>
