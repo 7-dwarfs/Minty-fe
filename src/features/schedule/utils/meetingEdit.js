@@ -1,5 +1,3 @@
-import { getVisibleParticipants } from './meetingDetail.js';
-
 export function createMeetingEditForm(meeting) {
   return {
     title: meeting.title,
@@ -11,7 +9,6 @@ export function createMeetingEditForm(meeting) {
     room: meeting.meetingRoomId != null ? { id: meeting.meetingRoomId, name: meeting.meetingRoomName } : null,
     place: meeting.location ? { name: meeting.location } : null,
     placeDetail: meeting.locationDetail ?? '',
-    maxParticipants: String(meeting.maxParticipants),
     agenda: meeting.agenda ?? '',
     eventColor: meeting.eventColor ?? 'GRAY',
   };
@@ -31,7 +28,6 @@ export function buildMeetingChanges(form, meeting) {
   if (form.endDate !== initial.endDate || form.endTime !== initial.endTime) {
     changes.endAt = `${form.endDate}T${form.endTime}:00`;
   }
-  if (Number(form.maxParticipants) !== meeting.maxParticipants) changes.maxParticipants = Number(form.maxParticipants);
   if (form.eventColor !== initial.eventColor) changes.eventColor = form.eventColor;
 
   if (form.meetingType === 'internal') {
@@ -47,6 +43,16 @@ export function buildMeetingChanges(form, meeting) {
   return changes;
 }
 
+// 일시 오류 문구. 예약 폼·Figma(시간 입력 오류)와 같은 문구를 쓴다.
+const TIME_EMPTY_MESSAGE = '회의 일시를 선택해 주세요.';
+const TIME_ORDER_MESSAGE = '종료 시간은 시작 시간 이후로 설정해 주세요.';
+
+// 시간 순서 오류. 빠진 값이 아니라 틀린 값이라 저장을 누르기 전에도 두 시간을 고른 순간 바로 보여 준다(예약 폼과 같은 동작).
+export function getMeetingTimeOrderError(form) {
+  if (!form.date || !form.endDate || !form.startTime || !form.endTime) return undefined;
+  return `${form.endDate}T${form.endTime}` <= `${form.date}T${form.startTime}` ? TIME_ORDER_MESSAGE : undefined;
+}
+
 export function validateMeetingEdit(form, meeting, now = new Date()) {
   const errors = {};
   const changes = buildMeetingChanges(form, meeting);
@@ -54,19 +60,17 @@ export function validateMeetingEdit(form, meeting, now = new Date()) {
   else if (form.title.trim().length > 100) errors.title = '회의명은 100자 이내로 입력해 주세요.';
   const startAt = changes.startAt ?? meeting.startAt;
   const endAt = changes.endAt ?? meeting.endAt;
-  if (!form.date || !form.endDate || !form.startTime || !form.endTime || !Number.isFinite(Date.parse(startAt)) || !Number.isFinite(Date.parse(endAt)) || new Date(endAt) <= new Date(startAt)) {
-    errors.time = '종료 시간을 시작 시간보다 늦게 선택해 주세요.';
+  if (!form.date || !form.endDate || !form.startTime || !form.endTime) {
+    errors.time = TIME_EMPTY_MESSAGE;
+  } else if (!Number.isFinite(Date.parse(startAt)) || !Number.isFinite(Date.parse(endAt)) || new Date(endAt) <= new Date(startAt)) {
+    errors.time = TIME_ORDER_MESSAGE;
   } else if (changes.startAt && new Date(startAt) <= now) {
     errors.time = '시작 시간을 현재 시각 이후로 선택해 주세요.';
   }
-  const count = Number(form.maxParticipants);
-  const participants = getVisibleParticipants(meeting.participants);
-  if (!Number.isInteger(count) || count < Math.max(1, participants.length) || count > 15) {
-    errors.maxParticipants = `최대 참여 인원은 현재 참여자 수(${participants.length}명) 이상, 15명 이하로 입력해 주세요.`;
-  }
+  // 최대 인원은 수정 모달에서 바꾸지 않는다(Figma에 없음). 회의실 수용 인원은 기존 최대 인원으로 확인한다(서버와 같은 기준).
   if (form.meetingType === 'internal') {
     if (!form.room) errors.place = '회의실을 선택해 주세요.';
-    else if (count > form.room.capacity) errors.place = `회의실 수용 인원(${form.room.capacity}명)을 넘습니다.`;
+    else if (meeting.maxParticipants > form.room.capacity) errors.place = `회의실 수용 인원(${form.room.capacity}명)을 넘습니다.`;
   } else {
     if (!form.place?.name) errors.place = '회의 장소를 선택해 주세요.';
     else if (form.place.name.length > 255) errors.place = '회의 장소는 255자 이내로 입력해 주세요.';

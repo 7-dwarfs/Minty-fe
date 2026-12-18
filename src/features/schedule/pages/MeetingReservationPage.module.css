@@ -107,76 +107,7 @@
   gap: var(--space-12);
 }
 
-/* Figma Select/Time은 147이지만, 공통 Select가 양옆 아이콘 자리를 44씩 잡아 「시작 시간」이 잘려 160으로 넓혔다 · 확인 필요 */
-.time {
-  width: 160px;
-}
-
-/* 시간 목록이 아래 「회의 유형」까지 덮지 않게 이 화면에서만 펼친 목록 높이를 줄인다.
-   공통 Select는 고치지 않고 appearance: base-select로 목록을 직접 그린다. 이 속성을 모르는 브라우저(Firefox·Safari)는
-   지금처럼 브라우저 기본 목록을 보여 준다.
-   Figma·DESIGN.md에 시간 목록이 없어 모양은 검색 결과 목록(dropdown-place-search)을 따랐다.
-   최대 높이 172는 시간 칸 아래(4)부터 「회의 유형」 제목 4 위까지를 잰 값이다 · 확인 필요 */
-.time select,
-.time select::picker(select) {
-  appearance: base-select;
-}
-
-/* base-select가 되면 select가 flex 상자가 되고 위아래 안쪽 여백이 생겨 글자가 위로 붙는다.
-   기본 select처럼 글자를 세로 가운데에 둔다 */
-.time select {
-  align-items: center;
-  padding-block: 0;
-}
-
-/* 펼침 화살표는 공통 Select가 아이콘으로 그리므로 브라우저 화살표는 숨긴다 */
-.time select::picker-icon {
-  display: none;
-}
-
-.time select::picker(select) {
-  max-height: 172px;
-  margin-block: var(--space-4);
-  padding: 0;
-  overflow-y: auto;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
-  box-shadow: var(--elevation-dropdown);
-}
-
-.time option {
-  padding: var(--space-8) var(--control-padding-x-lg);
-  font: var(--font-typography-control-m-regular);
-  color: var(--text-primary);
-}
-
-.time option::checkmark {
-  display: none;
-}
-
-.time option:hover {
-  background-color: var(--bg-subtle);
-}
-
-/* 오늘의 지난 시간: 회색 글자이고 고를 수 없다(공통 Select의 disabled 항목) */
-.time option:disabled {
-  color: var(--text-disabled);
-  cursor: not-allowed;
-}
-
-.time option:disabled:hover {
-  background-color: transparent;
-}
-
-.time option:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--key-deep-mint);
-}
-
-.time option:checked {
-  background-color: var(--key-mint-subtle);
-}
+/* 시작·종료 시간 칸의 너비와 펼친 목록 모양은 components/timeSelect.module.css(수정 모달과 공유)에 있다 */
 
 .timeDivider {
   font: var(--font-typography-body-l-regular);

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
+import { AuthContext } from '@/features/auth/authContext.js';
 import { getProfile, toProfile } from '@/features/profile/api/profileApi.js';
 import useMyLiveMeeting from '@/features/meeting/hooks/useMyLiveMeeting.js';
 import NotificationPanel from '@/features/notification/components/NotificationPanel.jsx';
@@ -60,6 +61,7 @@ function useDashboard() {
 export default function WorkspaceLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { logout } = useContext(AuthContext);
   const contentInset = useContentInset();
   const [profile, setProfile] = useState(emptyProfile);
   const [photoPreview, setPhotoPreview] = useState();
@@ -67,6 +69,8 @@ export default function WorkspaceLayout() {
   const isDashboard = useDashboard();
   // 사이드바 접기·펴기(#113). 사이드바의 메뉴 버튼으로 접고, 접히면 헤더 왼쪽에 나오는 메뉴 버튼으로 다시 편다.
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   // 헤더 회의실 입장: 내가 주최하거나 수락한 회의가 진행 중일 때만 켜고, 목록의 입장 버튼과 같은 경로로 바로 간다.
   const liveMeeting = useMyLiveMeeting(pathname);
   // 헤더 알림(F-002-003). 읽지 않은 알림이 있을 때만 숫자를 띄운다(0이면 NotificationButton이 숫자를 숨긴다).
@@ -86,6 +90,31 @@ export default function WorkspaceLayout() {
     setNotificationOpen(false);
     if (item.meetingId) navigate(`/meetings/${item.meetingId}`);
   }
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError('');
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch {
+      setLogoutError('로그아웃하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!logoutError) return;
+    const dismissError = () => setLogoutError('');
+    window.addEventListener('pointerdown', dismissError);
+    window.addEventListener('keydown', dismissError);
+    return () => {
+      window.removeEventListener('pointerdown', dismissError);
+      window.removeEventListener('keydown', dismissError);
+    };
+  }, [logoutError]);
 
   useEffect(() => {
     let active = true;
@@ -108,6 +137,9 @@ export default function WorkspaceLayout() {
           user={profile}
           showPhoto={showPhoto}
           onProfileClick={() => navigate('/profile')}
+          onLogout={handleLogout}
+          loggingOut={loggingOut}
+          logoutError={logoutError}
           onToggle={() => setSidebarCollapsed(true)}
           onLogoClick={() => navigate('/')}
         />

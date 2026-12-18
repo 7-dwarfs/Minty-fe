@@ -20,6 +20,7 @@ const basicFields = [
   { key: 'phone', label: '전화번호', placeholder: '하이픈(-) 없이 숫자만 입력해 주세요', type: 'tel' },
   { key: 'email', label: '이메일', placeholder: '이메일을 입력해 주세요', type: 'email' },
 ];
+const fieldLimits = { name: 50, nickname: 50, phone: 11, email: 255, position: 50 };
 const WITHDRAWAL_FAILURE_TYPES = new Set([
   'MINTY_WITHDRAWAL_INVALID_STATE',
   'OAUTH_CANCELLED',
@@ -45,7 +46,8 @@ export default function ProfilePage() {
   const initialProfileData = useRef(location.state?.profileData ?? null);
   const [editing, setEditing] = useState(location.state?.openEditing === true);
   const [draft, setDraft] = useState(profile);
-  const [showErrors, setShowErrors] = useState(false);
+  const [touchedFields, setTouchedFields] = useState({});
+  const [phoneInputError, setPhoneInputError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -67,6 +69,7 @@ export default function ProfilePage() {
   const departmentRequest = useRef(0);
   const departmentTimer = useRef(null);
   const fieldProps = editing ? {} : { readOnly: true, tabIndex: -1 };
+  const hasOverLimitInput = Object.entries(fieldLimits).some(([key, limit]) => draft[key].length > limit);
 
   const loadProfile = useCallback(async () => {
     try {
@@ -176,7 +179,8 @@ export default function ProfilePage() {
     window.clearTimeout(departmentTimer.current);
     departmentRequest.current += 1;
     setDraft(profile);
-    setShowErrors(false);
+    setTouchedFields({});
+    setPhoneInputError(false);
     setSaveError('');
     setDepartmentError('');
     setDepartmentOptions(null);
@@ -206,9 +210,9 @@ export default function ProfilePage() {
   }
 
   async function previewSave() {
-    setShowErrors(true);
     setSaveError('');
-    if (basicFields.some(field => !field.optional && !draft[field.key].trim())
+    if (hasOverLimitInput
+      || basicFields.some(field => !field.optional && !draft[field.key].trim())
       || !/^[0-9]{9,11}$/.test(draft.phone.trim())
       || !/^\S+@\S+\.\S+$/.test(draft.email.trim())) {
       return;
@@ -230,7 +234,7 @@ export default function ProfilePage() {
       setProfile({ ...draft, showPhoto });
       setPhotoPreview(undefined);
       setEditing(false);
-      setShowErrors(false);
+      setTouchedFields({});
       return;
     }
 
@@ -242,7 +246,7 @@ export default function ProfilePage() {
       setDraft(nextProfile);
       if (nextProfile.profileCompleted) completeProfile();
       setPhotoPreview(undefined);
-      setShowErrors(false);
+      setTouchedFields({});
       setEditing(false);
     } catch (error) {
       setSaveError(error.status === 400
@@ -292,16 +296,28 @@ export default function ProfilePage() {
   }
 
   function showBasicFieldError(key, optional, placeholder) {
-    if (!showErrors || optional) return undefined;
+    if (!editing) return undefined;
+    if (draft[key].length > fieldLimits[key]) return `최대 ${fieldLimits[key]}자까지 입력할 수 있습니다.`;
+    if (key === 'phone' && phoneInputError) return '숫자만 입력할 수 있습니다.';
+    if (key === 'email' && draft.email && !/^\S+@\S+\.\S+$/.test(draft.email.trim())) return '유효한 이메일 주소를 입력해 주세요.';
+    if (optional) return undefined;
     if (!draft[key].trim()) return key === 'phone' ? '올바른 휴대전화 번호를 입력해 주세요.' : placeholder + '.';
+    if (!touchedFields[key]) return undefined;
     if (key === 'phone' && !/^[0-9]{9,11}$/.test(draft.phone.trim())) return '올바른 휴대전화 번호를 입력해 주세요.';
-    if (key === 'email' && !/^\S+@\S+\.\S+$/.test(draft.email.trim())) return '올바른 이메일 주소를 입력해 주세요.';
     return undefined;
+  }
+
+  function hasSummaryError(key) {
+    if (!editing) return false;
+    const field = basicFields.find(item => item.key === key);
+    const error = showBasicFieldError(key, field.optional, field.placeholder);
+    return Boolean(error && error !== '숫자만 입력할 수 있습니다.');
   }
 
   function startEditing() {
     setDraft(profile);
-    setShowErrors(false);
+    setTouchedFields({});
+    setPhoneInputError(false);
     setSaveError('');
     setEditing(true);
   }
@@ -360,6 +376,12 @@ export default function ProfilePage() {
     }
   }
 
+  const hasVisibleInputError = basicFields.some(({ key, optional, placeholder }) => {
+    const error = showBasicFieldError(key, optional, placeholder);
+    return Boolean(error && error !== '숫자만 입력할 수 있습니다.');
+  }) || Boolean(departmentError) || draft.position.length > fieldLimits.position;
+  const hasMissingRequiredInput = basicFields.some(({ key, optional }) => !optional && !draft[key].trim());
+
   return (
     <div className={styles.page} data-editing={editing}>
       <div className={styles.title}>
@@ -370,13 +392,26 @@ export default function ProfilePage() {
       </div>
       <Card>
         <div className={styles.summary}>
-          <Avatar size={36} name={profile.name} src={showPhoto ? profile.photoSrc : undefined} />
+          <Avatar size={36} name={draft.name} src={showPhoto ? profile.photoSrc : undefined} />
           <div className={styles.identity}>
             <div className={styles.name}>
-              <strong>{profile.name}</strong>
-              <span>{[profile.department, profile.position].filter(Boolean).join(' · ')}</span>
+              <strong className={hasSummaryError('name') ? styles.summaryError : undefined}>
+                {draft.name || (hasSummaryError('name') ? '이름' : '')}
+              </strong>
+              {editing ? (
+                <>
+                  {draft.department && <span className={departmentError ? styles.summaryError : undefined}>{draft.department}</span>}
+                  {draft.position && <span className={draft.position.length > fieldLimits.position ? styles.summaryError : undefined}>{draft.position}</span>}
+                </>
+              ) : <span>{[draft.department, draft.position].filter(Boolean).join(' · ')}</span>}
             </div>
-            {profile.email}
+            {editing && draft.nickname && <span className={hasSummaryError('nickname') ? styles.summaryError : undefined}>{draft.nickname}</span>}
+            {editing && (draft.phone || hasSummaryError('phone')) && (
+              <span className={hasSummaryError('phone') ? styles.summaryError : undefined}>{draft.phone || '전화번호'}</span>
+            )}
+            <span className={hasSummaryError('email') ? styles.summaryError : undefined}>
+              {draft.email || (hasSummaryError('email') ? '이메일' : '')}
+            </span>
           </div>
           <div className={editing ? styles.settings : styles.actions}>
             계정 상태: 활성화
@@ -397,21 +432,36 @@ export default function ProfilePage() {
             {editing && <span><b>*</b> 필수 입력</span>}
           </div>
           {basicFields.map(({ key, label, placeholder, optional, type }) => (
-            <TextField
-              key={key}
-              type={type}
-              label={optional ? optionalLabel(label) : label}
-              required={editing && !optional}
-              maxLength={editing ? (key === 'email' ? 255 : key === 'phone' ? 11 : 50) : undefined}
-              {...fieldProps}
-              value={draft[key]}
-              placeholder={editing ? placeholder : undefined}
-              onChange={event => {
-                update(key, event.target.value);
-                setSaveError('');
-              }}
-              error={showBasicFieldError(key, optional, placeholder)}
-            />
+            <div key={key} className={styles.countedField}>
+              <TextField
+                type={type}
+                inputMode={key === 'phone' ? 'numeric' : undefined}
+                label={optional ? optionalLabel(label) : label}
+                required={editing && !optional}
+                {...fieldProps}
+                value={draft[key]}
+                placeholder={editing ? placeholder : undefined}
+                onBlur={() => {
+                  if (editing && !optional) {
+                    setTouchedFields(current => ({ ...current, [key]: true }));
+                    if (key === 'phone') setPhoneInputError(false);
+                  }
+                }}
+                onChange={event => {
+                  if (key === 'phone') {
+                    const input = event.target.value;
+                    const digits = input.replace(/[^0-9]/g, '');
+                    update(key, digits);
+                    setPhoneInputError(input !== digits);
+                  } else {
+                    update(key, event.target.value);
+                  }
+                  setSaveError('');
+                }}
+                error={showBasicFieldError(key, optional, placeholder)}
+              />
+              {editing && <span className={[styles.count, draft[key].length > fieldLimits[key] && styles.countError].filter(Boolean).join(' ')}>{draft[key].length}/{fieldLimits[key]}</span>}
+            </div>
           ))}
           <h2 className={styles.organization}>소속 정보</h2>
           <TextField label="소속" value={draft.company} readOnly />
@@ -448,18 +498,22 @@ export default function ProfilePage() {
               )}
             </div>
           ) : <TextField label={optionalLabel('부서')} value={draft.department} {...fieldProps} />}
-          <TextField label={optionalLabel('직책')} value={draft.position} maxLength={editing ? 50 : undefined} {...fieldProps}
-            onChange={event => {
-              update('position', event.target.value);
-              setSaveError('');
-            }} />
+          <div className={styles.countedField}>
+            <TextField label={optionalLabel('직책')} value={draft.position} {...fieldProps}
+              onChange={event => {
+                update('position', event.target.value);
+                setSaveError('');
+              }} error={draft.position.length > fieldLimits.position
+                ? `최대 ${fieldLimits.position}자까지 입력할 수 있습니다.` : undefined} />
+            {editing && <span className={[styles.count, draft.position.length > fieldLimits.position && styles.countError].filter(Boolean).join(' ')}>{draft.position.length}/{fieldLimits.position}</span>}
+          </div>
           {saveError && <p className={styles.formError} role="alert">{saveError}</p>}
           <div className={styles.submit}>
             {!editing && <Button variant="danger" size="lg" disabled={saving || withdrawing} onClick={() => {
               setWithdrawalError('');
               setWithdrawalOpen(true);
             }}>회원 탈퇴</Button>}
-            <Button size="lg" disabled={saving} onClick={editing ? previewSave : startEditing}>
+            <Button size="lg" disabled={saving || (editing && (hasOverLimitInput || hasVisibleInputError || hasMissingRequiredInput))} onClick={editing ? previewSave : startEditing}>
               {editing && saving ? '저장 중...' : `프로필 ${editing ? '저장' : '수정'}`}
             </Button>
           </div>

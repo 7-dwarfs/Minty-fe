@@ -102,3 +102,32 @@
 .error {
   color: var(--status-danger);
 }
+
+.countedField {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.count {
+  align-self: flex-end;
+  margin-top: var(--space-4);
+  font: var(--font-typography-control-m-regular);
+  color: var(--text-tertiary);
+}
+
+.countError {
+  color: var(--status-danger);
+}
+
+.countedField:has(input[aria-invalid='true']) > div > div:last-child {
+  padding-right: calc(var(--space-40) + var(--space-8));
+}
+
+.countedField:has(input[aria-invalid='true']) .count {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin-top: 0;
+}
