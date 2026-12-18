@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import AttendeeChip from '@/shared/components/AttendeeChip';
 import Avatar from '@/shared/components/Avatar';
 import Button from '@/shared/components/Button';
@@ -68,6 +68,7 @@ export default function LiveMeetingPage() {
   const chatListRef = useRef(null);
   const [elapsed, setElapsed] = useState(0);
   const [endConfirmOpen, setEndConfirmOpen] = useState(false);
+  const allowLeaveRef = useRef(false);
   const [ending, setEnding] = useState(false);
   const [participantListOpen, setParticipantListOpen] = useState(false);
   const participantWrapRef = useRef(null);
@@ -254,12 +255,42 @@ export default function LiveMeetingPage() {
     }
   };
 
+
+  // 회의 중 다른 화면으로 이동하면 확인 팝업을 띄운다.
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      phase === 'joined' &&
+      !allowLeaveRef.current &&
+      currentLocation.pathname !== nextLocation.pathname,
+  );
+
+  const handleConfirmLeave = async () => {
+    allowLeaveRef.current = true;
+    if (isHost) {
+      await handleEndMeeting();
+    } else {
+      leave();
+    }
+    blocker.proceed?.();
+  };
+
+  useEffect(() => {
+    if (phase !== 'joined') return undefined;
+    const onBeforeUnload = (event) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [phase]);
+
   const handleLeave = () => {
+    allowLeaveRef.current = true;
     leave();
     navigate('/');
   };
 
   const handleEndMeeting = async () => {
+    allowLeaveRef.current = true;
     setEnding(true);
     try {
       // 마지막 녹음 조각까지 보내고 녹음 소켓을 닫은 뒤 회의를 종료한다.
@@ -617,6 +648,21 @@ export default function LiveMeetingPage() {
         title="회의를 종료할까요?"
         description="종료하면 참석자 전원의 연결이 닫히고 다시 입장할 수 없어요."
         confirmLabel={ending ? '종료 중…' : '회의 종료'}
+        cancelLabel="취소"
+        tone="primary"
+      />
+
+      <ConfirmDialog
+        open={blocker.state === 'blocked'}
+        onClose={() => blocker.reset?.()}
+        onConfirm={handleConfirmLeave}
+        title={isHost ? '회의를 종료하시겠습니까?' : '회의에서 나가시겠습니까?'}
+        description={
+          isHost
+            ? '다른 화면으로 이동하면 회의가 종료되고 참석자 전원의 연결이 닫혀요.'
+            : '다른 화면으로 이동하면 회의에서 나가게 돼요.'
+        }
+        confirmLabel={isHost ? '회의 종료' : '나가기'}
         cancelLabel="취소"
         tone="primary"
       />
