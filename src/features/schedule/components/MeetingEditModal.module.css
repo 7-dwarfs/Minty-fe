@@ -39,16 +39,11 @@
   min-width: 0;
 }
 
-/* Figma Time Range는 시간 칸 124씩이지만, 공통 Select의 양옆 아이콘 여백(각 44) 때문에 「14:00」이 잘린다.
-   예약 화면(.time 160, Figma 128)과 같은 너비를 쓴다 · 확인 필요 */
+/* 시작·종료 시간 칸의 너비(160)와 펼친 목록 모양은 timeSelect.module.css(예약 화면과 공유)에 있다 */
 .times {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-}
-
-.time {
-  width: 160px;
 }
 
 /* 라벨 뒤 작은 회색 「(선택)」 — 예약 화면 .optional과 같은 모양 */

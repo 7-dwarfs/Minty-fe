@@ -18,14 +18,14 @@ import useMediaQuery from '../hooks/useMediaQuery.js';
 import useMeetingRooms from '../hooks/useMeetingRooms.js';
 import useParticipantConflicts from '../hooks/useParticipantConflicts.js';
 import { createReservation, getReservationHost } from '../api/reservationApi.js';
-import { toDateKey } from '../utils/calendar.js';
 import {
   CONFLICT_CHECK_FAILED_MESSAGE,
   getConflictMessage,
   getConflictTimeRange,
   PARTICIPANT_CONFLICT_REASON,
 } from '../utils/participantConflict.js';
-import { buildReservationRequest, END_TIMES, START_TIMES } from '../utils/reservation.js';
+import { buildReservationRequest, END_TIMES, isPastTime, START_TIMES } from '../utils/reservation.js';
+import timeSelectStyles from '../components/timeSelect.module.css';
 import styles from './MeetingReservationPage.module.css';
 
 // 사용자 조회가 끝나면 실제 주최자 정보로 교체한다.
@@ -34,20 +34,14 @@ const PENDING_HOST = { id: 'me', name: '주최자' };
 // Figma 모바일(390) 화면: 767 이하. 카드 안쪽 16, 하단 버튼 전체 너비
 const MOBILE_QUERY = '(max-width: 767px)';
 
-// 고른 날짜가 오늘이고 시간이 지금 시각보다 이른지(#12 입력 검증).
-// 예: 14:10이면 14:00은 지난 시간이고 14:30은 아니다.
-function isPastTime(dateKey, time) {
-  const now = new Date();
-  if (dateKey !== toDateKey(now)) return false;
-  const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return time < nowTime;
-}
-
-// 시간 목록. 지난 시간은 회색으로 두고 고를 수 없게 한다.
-function buildTimeOptions(placeholder, times, dateKey) {
+// 시간 목록. 오늘의 지난 시간은 목록에서 뺀다.
+// 이미 고른 값은 화면을 열어 둔 사이 지났더라도 남겨 select 표시와 상태가 어긋나지 않게 한다(제출 검증이 막는다).
+function buildTimeOptions(placeholder, times, dateKey, selected) {
   return [
     { value: '', label: placeholder },
-    ...times.map((time) => ({ value: time, label: time, disabled: isPastTime(dateKey, time) })),
+    ...times
+      .filter((time) => time === selected || !isPastTime(dateKey, time))
+      .map((time) => ({ value: time, label: time })),
   ];
 }
 
@@ -359,11 +353,11 @@ export default function MeetingReservationPage() {
             >
               <div className={styles.dateTime}>
                 <DateField value={form.date} onChange={changeDate} />
-                <div className={styles.time}>
+                <div className={timeSelectStyles.time}>
                   <Select
                     label="시작 시간"
                     icon="schedule"
-                    options={buildTimeOptions('시작 시간', START_TIMES, form.date)}
+                    options={buildTimeOptions('시작 시간', START_TIMES, form.date, form.startTime)}
                     value={form.startTime}
                     onChange={(event) => updateForm('startTime', event.target.value)}
                   />
@@ -371,11 +365,11 @@ export default function MeetingReservationPage() {
                 <span className={styles.timeDivider} aria-hidden="true">
                   -
                 </span>
-                <div className={styles.time}>
+                <div className={timeSelectStyles.time}>
                   <Select
                     label="종료 시간"
                     icon="schedule"
-                    options={buildTimeOptions('종료 시간', END_TIMES, form.date)}
+                    options={buildTimeOptions('종료 시간', END_TIMES, form.date, form.endTime)}
                     value={form.endTime}
                     onChange={(event) => updateForm('endTime', event.target.value)}
                   />
