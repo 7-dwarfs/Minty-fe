@@ -9,7 +9,7 @@ import Textarea from '@/shared/components/Textarea';
 import { updateMeeting } from '../api/meetingApi.js';
 import useMeetingRooms from '../hooks/useMeetingRooms.js';
 import { getVisibleParticipants } from '../utils/meetingDetail.js';
-import { buildMeetingChanges, createMeetingEditForm, getMeetingEditError, validateMeetingEdit } from '../utils/meetingEdit.js';
+import { buildMeetingChanges, createMeetingEditForm, getMeetingEditError, getMeetingTimeOrderError, validateMeetingEdit } from '../utils/meetingEdit.js';
 import { END_TIMES, START_TIMES } from '../utils/reservation.js';
 import DateField from './DateField.jsx';
 import FormField from './FormField.jsx';
@@ -124,7 +124,7 @@ export default function MeetingEditModal({ meeting, onClose, onSaved }) {
           <div className={styles.columns}>
             <div className={styles.column}>
               <TextField label="회의명" required value={form.title} onChange={(event) => change('title', event.target.value)} error={errors.title} />
-              <FormField label="일시" required error={errors.time}>
+              <FormField label="일시" required error={errors.time ?? getMeetingTimeOrderError(form)}>
                 <DateField value={form.date} onChange={changeDate} fullWidth />
                 {meeting.startAt.slice(0, 10) !== meeting.endAt.slice(0, 10) && (
                   <DateField label="종료 날짜" value={form.endDate} onChange={(value) => change('endDate', value)} fullWidth />
@@ -147,7 +147,6 @@ export default function MeetingEditModal({ meeting, onClose, onSaved }) {
                 </ul>
                 <p className={styles.note}>참여자 목록은 이 화면에서 변경할 수 없습니다.</p>
               </FormField>
-              <TextField label="최대 참여 인원" type="number" required min={participants.length || 1} max={15} step={1} value={form.maxParticipants} onChange={(event) => change('maxParticipants', event.target.value)} error={errors.maxParticipants} />
               <FormField label="캘린더 표시 색상">
                 <div className={styles.colors}>
                   {COLORS.map(([color, label]) => <EventSwatch key={color} color={color.toLowerCase()} label={label} selected={form.eventColor === color} onClick={() => change('eventColor', color)} />)}
