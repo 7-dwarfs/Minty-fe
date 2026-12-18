@@ -171,12 +171,11 @@ export default function WorkspaceLayout() {
           onMenuClick={() => setSidebarCollapsed(false)}
           onLogoClick={() => navigate('/')}
         />
-        {/* 홈 대시보드(F-003-005)는 본문 위쪽 여백 32px만 홈 전용으로 맞춘다(Figma 홈 기준). 홈 푸터는 저작권만 표시한다. */}
+        {/* 본문 여백은 홈 대시보드(F-003-005)도 다른 화면과 같은 기본값을 쓴다(mainDashboard를 붙이지 않음, #128). 홈 푸터는 저작권만 표시한다. */}
         <main
           className={[
             styles.main,
             contentInset === 'wide' && styles.mainWide,
-            isDashboard && styles.mainDashboard,
           ]
             .filter(Boolean)
             .join(' ')}
