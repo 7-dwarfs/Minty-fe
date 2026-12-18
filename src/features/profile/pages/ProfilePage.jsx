@@ -398,28 +398,21 @@ export default function ProfilePage() {
               <strong className={hasSummaryError('name') ? styles.summaryError : undefined}>
                 {draft.name || (hasSummaryError('name') ? '이름' : '')}
               </strong>
-              {editing ? (
-                <>
-                  {draft.department && <span className={departmentError ? styles.summaryError : undefined}>{draft.department}</span>}
-                  {draft.position && <span className={draft.position.length > fieldLimits.position ? styles.summaryError : undefined}>{draft.position}</span>}
-                </>
-              ) : <span>{[draft.department, draft.position].filter(Boolean).join(' · ')}</span>}
+              <span className={editing && (departmentError || draft.position.length > fieldLimits.position)
+                ? styles.summaryError : undefined}>
+                {[draft.department, draft.position].filter(Boolean).join(' · ')}
+              </span>
             </div>
-            {editing && draft.nickname && <span className={hasSummaryError('nickname') ? styles.summaryError : undefined}>{draft.nickname}</span>}
-            {editing && (draft.phone || hasSummaryError('phone')) && (
-              <span className={hasSummaryError('phone') ? styles.summaryError : undefined}>{draft.phone || '전화번호'}</span>
-            )}
             <span className={hasSummaryError('email') ? styles.summaryError : undefined}>
               {draft.email || (hasSummaryError('email') ? '이메일' : '')}
             </span>
           </div>
           <div className={editing ? styles.settings : styles.actions}>
             계정 상태: 활성화
-            {editing
-              ? <Toggle label="사진 표시" checked={showPhoto} onChange={setPhotoPreview} />
-              : <Button variant="secondary" size="lg" disabled={loggingOut} onClick={handleLogout}>
-                {loggingOut ? '로그아웃 중...' : '로그아웃'}
-              </Button>}
+            {editing && <Toggle label="사진 표시" checked={showPhoto} onChange={setPhotoPreview} />}
+            {!editing && <Button variant="secondary" size="lg" disabled={loggingOut} onClick={handleLogout}>
+              {loggingOut ? '로그아웃 중...' : '로그아웃'}
+            </Button>}
           </div>
         </div>
         {logoutError && <p className={styles.formError} role="alert">{logoutError}</p>}
