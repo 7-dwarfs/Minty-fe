@@ -47,7 +47,6 @@ export default function AuthEntryPage() {
 
       clearCloseTimer()
       popupRef.current = null
-      setNotice('로그인 상태를 확인하는 중입니다.')
       try {
         const response = await apiClient.get('/users/me', {
           headers: { Authorization: `Bearer ${data.accessToken}` },
