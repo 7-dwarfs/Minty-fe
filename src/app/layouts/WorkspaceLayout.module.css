@@ -11,6 +11,24 @@
   flex-shrink: 0;
 }
 
+/* 사이드바 프로필 칸(공통 Sidebar의 마지막 버튼)은 홈 대시보드에서도 다른 화면과 같은 크기로 둔다(#128).
+   공통 Sidebar의 대시보드 전용 프로필 여백·간격 8(.dashboard .profile)보다 우선하도록 여기서 기본값 12로 덮어쓴다. */
+.sidebar aside > button:last-child {
+  gap: var(--space-12);
+  padding: var(--space-12);
+}
+
+/* 헤더 알림 버튼(공통 NotificationButton)의 종 색·채움도 홈 대시보드에서 다른 화면과 같게 둔다(#128).
+   공통 컴포넌트의 대시보드 전용 값(진한 글자색·채움 없음)보다 우선하도록 기본값(text-secondary·FILL 1)으로 덮어쓴다.
+   아이콘 모양(notifications_active)은 글자로 그려져 CSS로 바꿀 수 없다. */
+.column header button[aria-expanded][aria-label^='알림'] {
+  color: var(--text-secondary);
+}
+
+.column header button[aria-expanded][aria-label^='알림'] > span:first-child {
+  font-variation-settings: 'FILL' 1;
+}
+
 .column {
   flex: 1;
   min-width: 0;

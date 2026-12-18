@@ -11,7 +11,7 @@ import styles from './Header.module.css'
 // notificationPanel: 알림 버튼 아래에 띄울 내용(<NotificationDropdown />). notificationOpen일 때만 보인다
 // compact: 모바일 헤더(높이 56, 메뉴 버튼 48×48, 로고 없음, 버튼은 아이콘 없이 글자만)
 // dashboard: 홈 대시보드 헤더(Figma 홈 기본 화면). 회의실 입장과 새 회의 예약 사이에 구분선, 버튼 사이 간격 20,
-//            새 회의 예약·알림 묶음 간격 12, 입장 아이콘 상자 없음, 알림 종은 notifications_active
+//            새 회의 예약·알림 묶음 간격 12, 입장 아이콘 상자 없음. 알림 종 모양은 다른 화면과 같은 notifications다(#128)
 // onLogoClick: 넘기면 사이드바를 접었을 때 나오는 로고(M)가 버튼이 된다(대시보드로 이동 등, #125)
 export default function Header({
   hasLiveMeeting = false,
@@ -46,7 +46,7 @@ export default function Header({
       <NotificationButton
         count={notificationCount}
         expanded={notificationOpen}
-        icon={dashboard ? 'notifications_active' : 'notifications'}
+        icon="notifications"
         filled={!dashboard}
         dashboard={dashboard}
         onClick={onNotificationClick}
