@@ -7,13 +7,14 @@
 .sidebar {
   position: sticky;
   top: 0;
+  z-index: 1;
   height: 100dvh;
   flex-shrink: 0;
 }
 
-/* 사이드바 프로필 칸(공통 Sidebar의 마지막 버튼)은 홈 대시보드에서도 다른 화면과 같은 크기로 둔다(#128).
+/* 사이드바 프로필 칸(공통 Sidebar 하단 그룹의 첫 버튼)은 홈 대시보드에서도 다른 화면과 같은 크기로 둔다(#128).
    공통 Sidebar의 대시보드 전용 프로필 여백·간격 8(.dashboard .profile)보다 우선하도록 여기서 기본값 12로 덮어쓴다. */
-.sidebar aside > button:last-child {
+.sidebar aside > div:last-child > button:first-child {
   gap: var(--space-12);
   padding: var(--space-12);
 }
