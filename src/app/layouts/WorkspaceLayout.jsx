@@ -110,16 +110,14 @@ export default function WorkspaceLayout() {
           onProfileClick={() => navigate('/profile')}
           onToggle={() => setSidebarCollapsed(true)}
           onLogoClick={() => navigate('/')}
-          dashboard={isDashboard}
         />
         )}
       </div>
       <InvitationToasts notifications={notifications.invitations} onDismiss={notifications.dismissInvitation} />
       <div className={styles.column}>
-        {/* 회의실 입장은 홈 대시보드(F-003-005)에서도 진행 중(IN_PROGRESS)인 내 회의가 있을 때만 켜고 그 회의실로 바로 간다.
-            없으면 회색이고 누를 수 없다. */}
+        {/* 사이드바·헤더는 홈 대시보드에서도 다른 화면과 같은 공통 기본 모양을 쓴다(dashboard를 넘기지 않음, #128).
+            회의실 입장은 진행 중(IN_PROGRESS)인 내 회의가 있을 때만 켜고 그 회의실로 바로 간다. 없으면 회색이고 누를 수 없다. */}
         <Header
-          dashboard={isDashboard}
           notificationCount={notifications.unreadCount}
           notificationOpen={notificationOpen}
           onNotificationClick={toggleNotifications}
