@@ -10,7 +10,7 @@ import { updateMeeting } from '../api/meetingApi.js';
 import useMeetingRooms from '../hooks/useMeetingRooms.js';
 import { getVisibleParticipants } from '../utils/meetingDetail.js';
 import { buildMeetingChanges, createMeetingEditForm, getMeetingEditError, validateMeetingEdit } from '../utils/meetingEdit.js';
-import { END_TIMES, START_TIMES } from '../utils/reservation.js';
+import { END_TIMES, isPastTime, START_TIMES } from '../utils/reservation.js';
 import DateField from './DateField.jsx';
 import FormField from './FormField.jsx';
 import MeetingTypeOptions from './MeetingTypeOptions.jsx';
@@ -18,21 +18,31 @@ import PlaceSearch from './PlaceSearch.jsx';
 import RoomSelect from './RoomSelect.jsx';
 import SelectedPlaceCard from './SelectedPlaceCard.jsx';
 import styles from './MeetingEditModal.module.css';
+import timeSelectStyles from './timeSelect.module.css';
 
 const COLORS = [
   ['MINT', '민트'], ['SKY', '하늘'], ['PURPLE', '보라'],
   ['PINK', '분홍'], ['AMBER', '노랑'], ['GRAY', '회색'],
 ];
 
-// 기존 데이터에 예약 폼의 30분 간격 밖 시각이 있어도 처음 값을 잃지 않는다.
-function timeOptions(times, selected) {
-  return [...new Set([...times, selected])].sort().map((value) => ({ value, label: value }));
+// 시간 목록. 예약 폼처럼 오늘의 지난 시간은 목록에서 뺀다.
+// 저장된 시각(예약 폼의 10분 간격 밖이거나 이미 지났어도)과 지금 고른 값은 잃지 않게 남긴다.
+// 날짜를 바꿔 고른 값이 비면 안내 문구를 맨 앞에 둔다.
+function timeOptions(placeholder, times, dateKey, selected, initial) {
+  const values = [...new Set([...times.filter((time) => !isPastTime(dateKey, time)), initial, selected])]
+    .filter(Boolean)
+    .sort();
+  return [
+    ...(selected ? [] : [{ value: '', label: placeholder }]),
+    ...values.map((value) => ({ value, label: value })),
+  ];
 }
 
 // 열 때만 마운트한다. 취소 후 다시 열면 서버에서 받은 회의 정보로 새 폼을 만든다.
 export default function MeetingEditModal({ meeting, onClose, onSaved }) {
   const titleId = useId();
-  const [form, setForm] = useState(() => createMeetingEditForm(meeting));
+  const [initialForm] = useState(() => createMeetingEditForm(meeting));
+  const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -56,12 +66,18 @@ export default function MeetingEditModal({ meeting, onClose, onSaved }) {
     setSaveError('');
   }
 
+  // 날짜를 오늘로 바꾸면 이미 지난 시간이 남을 수 있어, 그 시간은 지우고 다시 고르게 한다(예약 폼과 같은 동작).
   function changeDate(date) {
-    setForm((previous) => ({
-      ...previous,
-      date,
-      endDate: previous.date === previous.endDate ? date : previous.endDate,
-    }));
+    setForm((previous) => {
+      const endDate = previous.date === previous.endDate ? date : previous.endDate;
+      return {
+        ...previous,
+        date,
+        endDate,
+        startTime: isPastTime(date, previous.startTime) ? '' : previous.startTime,
+        endTime: isPastTime(endDate, previous.endTime) ? '' : previous.endTime,
+      };
+    });
     setErrors({});
     setSaveError('');
   }
@@ -130,12 +146,12 @@ export default function MeetingEditModal({ meeting, onClose, onSaved }) {
                   <DateField label="종료 날짜" value={form.endDate} onChange={(value) => change('endDate', value)} fullWidth />
                 )}
                 <div className={styles.times}>
-                  <div className={styles.time}>
-                    <Select label="시작 시간" icon="schedule" value={form.startTime} options={timeOptions(START_TIMES, form.startTime)} onChange={(event) => change('startTime', event.target.value)} />
+                  <div className={timeSelectStyles.time}>
+                    <Select label="시작 시간" icon="schedule" value={form.startTime} options={timeOptions('시작 시간', START_TIMES, form.date, form.startTime, initialForm.startTime)} onChange={(event) => change('startTime', event.target.value)} />
                   </div>
                   <span aria-hidden="true">-</span>
-                  <div className={styles.time}>
-                    <Select label="종료 시간" icon="schedule" value={form.endTime} options={timeOptions(END_TIMES, form.endTime)} onChange={(event) => change('endTime', event.target.value)} />
+                  <div className={timeSelectStyles.time}>
+                    <Select label="종료 시간" icon="schedule" value={form.endTime} options={timeOptions('종료 시간', END_TIMES, form.endDate, form.endTime, initialForm.endTime)} onChange={(event) => change('endTime', event.target.value)} />
                   </div>
                 </div>
               </FormField>
