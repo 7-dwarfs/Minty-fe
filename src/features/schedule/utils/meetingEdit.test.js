@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildMeetingChanges, createMeetingEditForm, getMeetingEditError, validateMeetingEdit } from './meetingEdit.js';
+import { buildMeetingChanges, createMeetingEditForm, getMeetingEditError, getMeetingTimeOrderError, validateMeetingEdit } from './meetingEdit.js';
 
 const meeting = {
   meetingId: 16,
@@ -61,11 +61,24 @@ test('기존 시작 시간이 지나도 제목 수정은 허용하고, 시작을
   assert.ok(validateMeetingEdit({ ...form, startTime: '13:00' }, meeting, new Date('2030-12-20T14:30:00')).time);
 });
 
-test('거절한 참여자는 최소 인원 계산에서 빼고 현재 참여자보다 적은 최대 인원은 막는다', () => {
+test('최대 인원은 수정 폼에 없고 수정 요청에도 보내지 않는다', () => {
   const form = createMeetingEditForm(meeting);
-  assert.deepEqual(validateMeetingEdit({ ...form, maxParticipants: '2' }, meeting, now), {});
-  assert.ok(validateMeetingEdit({ ...form, maxParticipants: '1' }, meeting, now).maxParticipants);
-  assert.ok(validateMeetingEdit({ ...form, maxParticipants: '1.5' }, meeting, now).maxParticipants);
+  assert.equal('maxParticipants' in form, false);
+  assert.equal('maxParticipants' in buildMeetingChanges({ ...form, title: '새 회의' }, meeting), false);
+});
+
+test('시간이 비면 일시 선택 문구, 순서가 틀리면 Figma 문구를 보여 준다', () => {
+  const form = createMeetingEditForm(meeting);
+  assert.equal(validateMeetingEdit({ ...form, startTime: '' }, meeting, now).time, '회의 일시를 선택해 주세요.');
+  assert.equal(validateMeetingEdit({ ...form, endTime: '13:00' }, meeting, now).time, '종료 시간은 시작 시간 이후로 설정해 주세요.');
+});
+
+test('시간 순서 오류는 두 시간을 모두 골랐을 때만 바로 보여 주고, 여러 날 회의는 날짜까지 비교한다', () => {
+  const form = createMeetingEditForm(meeting);
+  assert.equal(getMeetingTimeOrderError(form), undefined);
+  assert.equal(getMeetingTimeOrderError({ ...form, endTime: '14:00' }), '종료 시간은 시작 시간 이후로 설정해 주세요.');
+  assert.equal(getMeetingTimeOrderError({ ...form, endTime: '' }), undefined);
+  assert.equal(getMeetingTimeOrderError({ ...form, endDate: '2030-12-21', endTime: '09:00' }), undefined);
 });
 
 test('종료 시간 역전·수용 인원 초과·긴 내용은 전송 전에 막는다', () => {

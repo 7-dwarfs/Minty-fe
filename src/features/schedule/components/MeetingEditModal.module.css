@@ -85,6 +85,12 @@
   flex-shrink: 0;
 }
 
+/* Figma 회의 수정 모달(373:3216·373:3217)은 이 화면의 버튼만 좌우 여백을 Spacing/24로 덮어써 「취소」 78·「변경사항 저장」 140이다.
+   공통 Button LG(Control/Padding X/LG 16)는 Figma 원본 컴포넌트와 같아 고치지 않고 이 화면에서만 맞춘다 */
+.buttons > button {
+  padding-inline: var(--space-24);
+}
+
 .error {
   margin: var(--space-16) 0 0;
   color: var(--status-danger);
